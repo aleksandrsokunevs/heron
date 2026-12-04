@@ -13,6 +13,11 @@ pieņemtas 0BSD, BlueOak-1.0.0, Python-2.0 un CC-BY-4.0 (autora lēmums 2026-12-
 | Pakotne | Licence | Kam vajadzīga |
 |---|---|---|
 | lit | BSD-3-Clause | modeļu un atskaņotāja Web Components |
+| katex (kods, CSS) | MIT | formulas |
+| katex (fonti) | OFL-1.1 | formulu fonti; npm pakotne norāda MIT, bet fontu failos ir OFL-1.1 (autora lēmums 2026-12-04) |
+| markdown-it | MIT | teksta bloki. Tā atkarība argparse (Python-2.0) vajadzīga tikai komandrindai un failā nenonāk |
+
+Šo pakotņu licenču teksti tiek iekļauti katrā eksportētajā failā.
 
 ### Nodarbības pārbaude un eksports (komandrinda, nenonāk eksportētajā failā)
 
@@ -26,6 +31,8 @@ pieņemtas 0BSD, BlueOak-1.0.0, Python-2.0 un CC-BY-4.0 (autora lēmums 2026-12-
 |---|---|---|
 | typescript | Apache-2.0 | tipu pārbaude |
 | vite | MIT | būvēšana un izstrādes serveris |
+| vite-plugin-singlefile | MIT | atskaņotājs vienā HTML failā |
+| @playwright/test | Apache-2.0 | eksportētā faila pārbaude pārlūkos |
 | vitest | MIT | vienību testi |
 | eslint, @eslint/js, typescript-eslint, eslint-config-prettier, globals | MIT | koda pārbaude |
 | happy-dom | MIT | DOM vide komponentu testiem |
@@ -38,7 +45,7 @@ pieņemtas 0BSD, BlueOak-1.0.0, Python-2.0 un CC-BY-4.0 (autora lēmums 2026-12-
 
 | Licence | Pakotnes |
 |---|---|
-| Apache-2.0 | @eslint/config-array, @eslint/config-helpers, @eslint/core, @eslint/object-schema, @eslint/plugin-kit, @humanfs/core, @humanfs/node, @humanfs/types, @humanwhocodes/module-importer, @humanwhocodes/retry, detect-libc, eslint-visitor-keys, expect-type, typescript |
+| Apache-2.0 | @eslint/config-array, @eslint/config-helpers, @eslint/core, @eslint/object-schema, @eslint/plugin-kit, @humanfs/core, @humanfs/node, @humanfs/types, @humanwhocodes/module-importer, @humanwhocodes/retry, @playwright/test, detect-libc, eslint-visitor-keys, expect-type, playwright, playwright-core, typescript |
 | BSD-2-Clause | entities, eslint-scope, espree, esrecurse, estraverse, esutils, uri-js |
 | BSD-3-Clause | esquery, source-map-js |
 | BlueOak-1.0.0 (tikai izstrādes rīkos) | @isaacs/nonrecursive-glob-match, minimatch |

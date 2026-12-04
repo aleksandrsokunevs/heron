@@ -31,6 +31,7 @@ teoriju, pašpārbaudēm un veidlapām).
 5. **Latviešu valoda pirmajā vietā.** Viss UI teksts latviski, caur i18n atslēgām (angļu vēlāk).
 6. **Licenču saderība.** Pirms jebkuras atkarības pievienošanas pārbaudīt licenci.
    Pieņemamas: MIT, BSD, Apache-2.0, ISC, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0, EUPL.
+   Fontiem arī OFL-1.1 (autora lēmums 2026-12-04, KaTeX fonti).
    Apšaubāmas: "GPL-2.0-only" — jautāt autoram. Nepieņemamas: bez licences, nekomerciālas (CC NC).
 7. **Tiesību metadati.** Katram materiālam: autors, tiesību īpašnieks, licence, izcelsme
    (piem., "ESF 4.2.2.9, atbildīgā skola: RTK"). Eksportā tie tiek iekļauti.

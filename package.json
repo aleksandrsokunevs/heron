@@ -10,6 +10,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm --filter @heron/player dev",
     "test": "vitest run",
     "build": "pnpm typecheck && pnpm -r --if-present build",
     "typecheck": "tsc --noEmit",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
