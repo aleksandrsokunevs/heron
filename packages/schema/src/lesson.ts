@@ -1,0 +1,94 @@
+import { pidConfigSchema, pidParamSchema } from '@heron/models/pid/schema';
+import { z } from 'zod';
+import { t } from './messages.ts';
+
+/** Page id that would clash with the `#presenter` address. */
+export const RESERVED_PAGE_ID = 'presenter';
+
+const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, t('id'));
+const text = z.string().trim().min(1, t('empty'));
+
+const textBlock = z.strictObject({ id, type: z.literal('text'), markdown: text });
+const formulaBlock = z.strictObject({ id, type: z.literal('formula'), latex: text });
+const teacherNoteBlock = z.strictObject({ id, type: z.literal('teacherNote'), markdown: text });
+
+const modelBlock = z.strictObject({
+  id,
+  type: z.literal('model'),
+  model: z.literal('pid-step'),
+  version: z.literal(1),
+  config: pidConfigSchema,
+  locked: z.array(pidParamSchema).optional(),
+});
+
+const quizBlock = z
+  .strictObject({
+    id,
+    type: z.literal('quiz'),
+    question: text,
+    options: z.array(text).min(2, t('options')),
+    /** Zero-based index into `options`. */
+    correct: z.int().min(0, t('correctMin')),
+    explanation: text,
+  })
+  .superRefine((quiz, ctx) => {
+    if (quiz.correct >= quiz.options.length) {
+      const message = t('correct', { max: quiz.options.length - 1 });
+      ctx.addIssue({ code: 'custom', path: ['correct'], message });
+    }
+  });
+
+export const blockSchema = z.discriminatedUnion('type', [
+  textBlock,
+  formulaBlock,
+  modelBlock,
+  quizBlock,
+  teacherNoteBlock,
+]);
+
+export const pageSchema = z.strictObject({
+  id: id.refine((value) => value !== RESERVED_PAGE_ID, t('reserved', { id: RESERVED_PAGE_ID })),
+  title: text,
+  blocks: z.array(blockSchema).min(1, t('blocks')),
+});
+
+export const metaSchema = z.strictObject({
+  authors: z.array(text).min(1, t('authors')),
+  rightsHolder: text,
+  license: text,
+  origin: text.optional(),
+  createdAt: z.iso.date(t('date')),
+});
+
+export const lessonSchema = z
+  .strictObject({
+    $schema: z.string().optional(),
+    schemaVersion: z.literal(0),
+    id,
+    title: text,
+    language: z.literal('lv'),
+    meta: metaSchema,
+    pages: z.array(pageSchema).min(1, t('pages')),
+  })
+  .superRefine((lesson, ctx) => {
+    const pageIds = new Set<string>();
+    const blockIds = new Set<string>();
+    const check = (seen: Set<string>, value: string, path: (string | number)[]) => {
+      if (seen.has(value)) {
+        ctx.addIssue({ code: 'custom', path, message: t('duplicate', { id: value }) });
+      }
+      seen.add(value);
+    };
+    lesson.pages.forEach((page, p) => {
+      check(pageIds, page.id, ['pages', p, 'id']);
+      page.blocks.forEach((block, b) => {
+        check(blockIds, block.id, ['pages', p, 'blocks', b, 'id']);
+      });
+    });
+  });
+
+export type Lesson = z.infer<typeof lessonSchema>;
+export type LessonMeta = z.infer<typeof metaSchema>;
+export type Page = z.infer<typeof pageSchema>;
+export type Block = z.infer<typeof blockSchema>;
+export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;

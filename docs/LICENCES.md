@@ -13,6 +13,12 @@ pieņemtas 0BSD, BlueOak-1.0.0, Python-2.0 un CC-BY-4.0 (autora lēmums 2026-12-
 | Pakotne | Licence | Kam vajadzīga |
 |---|---|---|
 
+### Nodarbības pārbaude un eksports (komandrinda, nenonāk eksportētajā failā)
+
+| Pakotne | Licence | Kam vajadzīga |
+|---|---|---|
+| zod | MIT | nodarbības shēma, pārbaude, JSON Schema |
+
 ### Izstrāde un būvēšana
 
 | Pakotne | Licence | Kam vajadzīga |

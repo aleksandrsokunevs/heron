@@ -5,6 +5,11 @@
   "license": "EUPL-1.2",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    "./i18n": "./src/i18n.ts",
+    "./pid": "./src/pid/index.ts",
+    "./pid/schema": "./src/pid/schema.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

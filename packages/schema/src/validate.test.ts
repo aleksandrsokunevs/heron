@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { lessonJsonSchema } from './json-schema.ts';
+import { validateLesson } from './validate.ts';
+
+// Loosely typed on purpose: every test breaks the document in a different way.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lesson(): any {
+  return {
+    schemaVersion: 0,
+    id: 'tests',
+    title: 'Tests',
+    language: 'lv',
+    meta: {
+      authors: ['Autors'],
+      rightsHolder: 'Autors',
+      license: 'CC-BY-SA-4.0',
+      createdAt: '2026-12-04',
+    },
+    pages: [
+      {
+        id: 'ievads',
+        title: 'Ievads',
+        blocks: [{ id: 'teksts', type: 'text', markdown: 'Sveiki' }],
+      },
+      {
+        id: 'modelis',
+        title: 'Modelis',
+        blocks: [
+          {
+            id: 'pid',
+            type: 'model',
+            model: 'pid-step',
+            version: 1,
+            config: { kp: 2 },
+            locked: ['ki'],
+          },
+          {
+            id: 'jautajums',
+            type: 'quiz',
+            question: 'Kas?',
+            options: ['A', 'B'],
+            correct: 1,
+            explanation: 'Tāpēc.',
+          },
+          { id: 'formula', type: 'formula', latex: 'e = mc^2' },
+          { id: 'piezime', type: 'teacherNote', markdown: 'Piezīme' },
+        ],
+      },
+    ],
+  };
+}
+
+function issuesOf(change: (l: ReturnType<typeof lesson>) => void): string[] {
+  const input = lesson();
+  change(input);
+  const result = validateLesson(input);
+  return result.ok ? [] : result.issues.map((i) => `${i.path}: ${i.message}`);
+}
+
+describe('validateLesson', () => {
+  it('accepts a lesson with every block type', () => {
+    expect(validateLesson(lesson())).toMatchObject({ ok: true });
+  });
+
+  it.each<[string, (l: ReturnType<typeof lesson>) => void, string]>([
+    [
+      'range',
+      (l) => (l.pages[1].blocks[0].config.kp = 51),
+      'pages[1].blocks[0].config.kp: jābūt 0–50',
+    ],
+    [
+      'wrong type',
+      (l) => (l.pages[1].blocks[0].config.kp = '2'),
+      'pages[1].blocks[0].config.kp: jābūt skaitlim',
+    ],
+    [
+      'unknown parameter',
+      (l) => (l.pages[1].blocks[0].config.kpp = 2),
+      'pages[1].blocks[0].config: nezināms lauks: kpp',
+    ],
+    [
+      'equal limits',
+      (l) => Object.assign(l.pages[1].blocks[0].config, { uMin: 0, uMax: 0 }),
+      'pages[1].blocks[0].config.uMax: uMin jābūt mazākam par uMax',
+    ],
+    [
+      'missing field',
+      (l) => delete l.meta.rightsHolder,
+      'meta.rightsHolder: trūkst obligātā lauka',
+    ],
+    [
+      'missing block type',
+      (l) => delete l.pages[0].blocks[0].type,
+      'pages[0].blocks[0].type: trūkst obligātā lauka',
+    ],
+    [
+      'unknown block type',
+      (l) => (l.pages[0].blocks[0].type = 'video'),
+      'pages[0].blocks[0].type: jābūt vienam no: "text", "formula", "model", "quiz", "teacherNote"',
+    ],
+    ['schema version', (l) => (l.schemaVersion = 1), 'schemaVersion: jābūt 0'],
+    [
+      'duplicate block id',
+      (l) => (l.pages[1].blocks[0].id = 'teksts'),
+      'pages[1].blocks[0].id: id "teksts" jau ir izmantots, tam jābūt unikālam',
+    ],
+    [
+      'duplicate page id',
+      (l) => (l.pages[1].id = 'ievads'),
+      'pages[1].id: id "ievads" jau ir izmantots, tam jābūt unikālam',
+    ],
+    [
+      'reserved page id',
+      (l) => (l.pages[0].id = 'presenter'),
+      'pages[0].id: "presenter" ir rezervēts vārds, izvēlies citu',
+    ],
+    [
+      'quiz answer',
+      (l) => (l.pages[1].blocks[1].correct = 2),
+      'pages[1].blocks[1].correct: nav tāda atbildes varianta; numurus skaita no 0, lielākais ir 1',
+    ],
+    [
+      'fractional quiz answer',
+      (l) => (l.pages[1].blocks[1].correct = 0.5),
+      'pages[1].blocks[1].correct: jābūt veselam skaitlim',
+    ],
+    [
+      'date',
+      (l) => (l.meta.createdAt = '04.12.2026'),
+      'meta.createdAt: jābūt datumam formātā GGGG-MM-DD',
+    ],
+  ])('reports a Latvian message with a path: %s', (_name, change, expected) => {
+    expect(issuesOf(change)).toEqual([expected]);
+  });
+
+  it('reports an unknown locked parameter', () => {
+    const [issue] = issuesOf((l) => (l.pages[1].blocks[0].locked = ['kx']));
+    expect(issue).toMatch(/^pages\[1\]\.blocks\[0\]\.locked\[0\]: jābūt vienam no: "kp"/);
+  });
+
+  it('handles input that is not an object', () => {
+    expect(validateLesson(null)).toEqual({
+      ok: false,
+      issues: [{ path: 'nodarbība', message: 'jābūt objektam' }],
+    });
+  });
+});
+
+it('lesson.schema.json is up to date', () => {
+  const file = new URL('../lesson.schema.json', import.meta.url);
+  expect(readFileSync(file, 'utf8')).toBe(lessonJsonSchema());
+});

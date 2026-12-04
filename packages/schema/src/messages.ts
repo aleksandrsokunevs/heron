@@ -1,0 +1,27 @@
+import { createTranslator } from '@heron/models/i18n';
+
+export const t = createTranslator({
+  id: 'drīkst saturēt tikai mazos latīņu burtus, ciparus un defises (piem., "p-regulators")',
+  empty: 'nedrīkst būt tukšs',
+  options: 'vajag vismaz 2 atbilžu variantus',
+  correctMin: 'jābūt pareizās atbildes kārtas numuram, skaitot no 0',
+  correct: 'nav tāda atbildes varianta; numurus skaita no 0, lielākais ir {max}',
+  reserved: '"{id}" ir rezervēts vārds, izvēlies citu',
+  blocks: 'lapā vajag vismaz vienu bloku',
+  authors: 'vajag vismaz vienu autoru',
+  date: 'jābūt datumam formātā GGGG-MM-DD',
+  pages: 'nodarbībā vajag vismaz vienu lapu',
+  duplicate: 'id "{id}" jau ir izmantots, tam jābūt unikālam',
+  missing: 'trūkst obligātā lauka',
+  expected: 'jābūt {type}',
+  oneOf: 'jābūt vienam no: {values}',
+  exactly: 'jābūt {values}',
+  unknownKeys: 'nezināms lauks: {keys}',
+  invalid: 'nederīga vērtība',
+  root: 'nodarbība',
+  typeString: 'tekstam',
+  typeNumber: 'skaitlim',
+  typeInt: 'veselam skaitlim',
+  typeArray: 'sarakstam',
+  typeObject: 'objektam',
+});
