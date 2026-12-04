@@ -37,11 +37,36 @@ export class ContentRenderer {
             katex.renderToString(block.latex, { displayMode: true, throwOnError: false }),
           )}
         </div>`;
+      case 'image':
+        return this.image(block);
       case 'model':
         return this.model(block);
       default:
         return nothing;
     }
+  }
+
+  /** Address or data of an image that the lesson names. */
+  source(src: string): string {
+    return this.assets[src] ?? src;
+  }
+
+  /** A drawing can be enlarged without loss, a photo cannot. */
+  isDrawing(src: string): boolean {
+    return /^data:image\/svg|\.svg$/.test(this.source(src));
+  }
+
+  private image({ src, alt, caption, credit }: BlockOf<'image'>) {
+    return html`<figure class="image ${this.isDrawing(src) ? 'drawing' : ''}">
+      <img src=${this.source(src)} alt=${alt} />
+      ${
+        caption || credit
+          ? html`<figcaption>
+              ${caption} ${credit ? html`<small>${credit}</small>` : nothing}
+            </figcaption>`
+          : nothing
+      }
+    </figure>`;
   }
 
   markdown(block: { id: string; markdown: string }): unknown {

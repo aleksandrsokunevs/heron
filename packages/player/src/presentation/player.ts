@@ -1,4 +1,5 @@
 import type { Brand, Lesson } from '@heron/schema';
+import { slidesOf, type Slide } from '@heron/schema/targets';
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { ContentRenderer } from '../content.ts';
@@ -81,8 +82,10 @@ export class HeronPresentation extends LitElement {
     this.deck?.close();
   }
 
-  private pageIndex(id: string): number {
-    return this.lesson?.pages.findIndex((page) => page.id === id) ?? -1;
+  private slides: Slide[] = [];
+
+  private slideIndex(id: string): number {
+    return this.slides.findIndex((slide) => slide.id === id);
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -90,11 +93,12 @@ export class HeronPresentation extends LitElement {
     if (!changed.has('lesson') || !lesson) return;
     this.content = new ContentRenderer(this.assets);
     this.deck?.close();
-    const fromAddress = this.pageIndex(location.hash.slice(1));
-    const slide = fromAddress >= 0 ? fromAddress : this.pageIndex(storedPage(lesson.id));
+    this.slides = slidesOf(lesson);
+    const fromAddress = this.slideIndex(location.hash.slice(1));
+    const slide = fromAddress >= 0 ? fromAddress : this.slideIndex(storedPage(lesson.id));
     const deck = new Deck({
       lessonId: lesson.id,
-      slideCount: lesson.pages.length,
+      slideCount: this.slides.length,
       slide: Math.max(0, slide),
       follower: this.presenter,
       onChange: () => (this.state = deck.state),
@@ -105,16 +109,16 @@ export class HeronPresentation extends LitElement {
   }
 
   protected override updated(): void {
-    const page = this.lesson?.pages[this.state?.slide ?? 0];
-    if (!page || !this.lesson || this.presenter) return;
-    storePage(this.lesson.id, page.id);
+    const slide = this.slides[this.state?.slide ?? 0];
+    if (!slide || !this.lesson || this.presenter) return;
+    storePage(this.lesson.id, slide.id);
     // Replaces the address, so that "back" leaves the presentation instead of turning slides.
-    if (location.hash !== `#${page.id}`) location.replace(`#${page.id}`);
+    if (location.hash !== `#${slide.id}`) location.replace(`#${slide.id}`);
   }
 
   private readonly onHashChange = (): void => {
-    const page = this.pageIndex(location.hash.slice(1));
-    if (page >= 0) this.deck?.go(page);
+    const slide = this.slideIndex(location.hash.slice(1));
+    if (slide >= 0) this.deck?.go(slide);
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -171,16 +175,16 @@ export class HeronPresentation extends LitElement {
       ${this.overview ? this.renderOverviewBar(lesson) : nothing}
       <div class="slides">
         ${repeat(
-          lesson.pages,
-          (page) => page.id,
-          (page, index) =>
+          this.slides,
+          (slide) => slide.id,
+          (slide, index) =>
             html`<div
               class="frame ${index === state.slide ? 'current' : ''}"
               ?inert=${!this.overview && index !== state.slide}
             >
               <heron-slide
-                .page=${page}
-                .meta=${lesson.meta}
+                .page=${slide.page}
+                .lesson=${lesson}
                 .brand=${this.brand}
                 .content=${this.content}
                 .deck=${deck}
@@ -192,7 +196,7 @@ export class HeronPresentation extends LitElement {
                   ? html`<button
                       type="button"
                       class="choose"
-                      aria-label=${t('slide.go', { current: index + 1, title: page.title })}
+                      aria-label=${t('slide.go', { current: index + 1, title: slide.title })}
                       aria-current=${index === state.slide ? 'true' : nothing}
                       @click=${() => this.choose(index)}
                     ></button>`
@@ -200,14 +204,14 @@ export class HeronPresentation extends LitElement {
               }
             </div>`,
         )}
-        ${this.overview ? nothing : this.renderBar(lesson, deck, state)}
+        ${this.overview ? nothing : this.renderBar(deck, state)}
       </div>
       ${state.black ? html`<div class="black" @click=${() => deck.update({ black: false })}></div>` : nothing}
     </div>`;
   }
 
-  private renderBar(lesson: Lesson, deck: Deck, { slide }: DeckState) {
-    const total = lesson.pages.length;
+  private renderBar(deck: Deck, { slide }: DeckState) {
+    const total = this.slides.length;
     return html`<div class="bar">
       <span class="message" role="status">${this.message}</span>
       <button

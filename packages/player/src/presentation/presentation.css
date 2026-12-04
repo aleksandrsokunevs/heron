@@ -81,6 +81,182 @@ heron-slide {
 .slide .aside .formula {
   font-size: 0.95em;
 }
+.slide .halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+.slide .halves > * + * {
+  margin-top: 0;
+}
+.slide .halves > div > * + * {
+  margin-top: 24px;
+}
+.image {
+  margin: 0;
+}
+.slide .image img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--image-height, 300px);
+}
+.slide .image.drawing img {
+  width: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+.slide .image figcaption {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.slide .aside .image {
+  --image-height: 180px;
+}
+
+/* The opening slide. */
+.title-slide .body {
+  display: flex;
+  flex-direction: column;
+  padding: 48px 56px 0;
+}
+.title-slide .mark {
+  flex: none;
+  height: 60px;
+}
+.title-slide .mark svg {
+  height: 60px;
+  margin-left: -3px;
+}
+.title-slide .logo {
+  position: static;
+  max-width: 300px;
+  max-height: 60px;
+  font-size: 24px;
+  text-align: left;
+}
+.title-slide .blocks {
+  max-width: 1000px;
+  margin-block: auto;
+}
+.title-slide h2 {
+  margin: 0;
+  font-size: 64px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.title-slide .goal h3 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 20px;
+}
+.title-slide .goal :is(p, ul) {
+  margin: 0;
+}
+.title-slide .goal ul {
+  padding-left: 1.1em;
+}
+.title-slide .goal li + li {
+  margin-top: 4px;
+}
+.title-slide .date {
+  color: var(--muted);
+  font-size: 22px;
+}
+.title-slide.dark {
+  --muted: color-mix(in srgb, var(--on-fill) 88%, var(--fill));
+  background: var(--fill);
+  color: var(--on-fill);
+  print-color-adjust: exact;
+}
+.title-slide.dark :is(h2, h3) {
+  color: inherit;
+}
+/* The inverse icon of the brand. */
+.title-slide.dark .made-with [stroke] {
+  stroke: currentcolor;
+}
+.title-slide.dark .made-with :is(circle[r='3'], rect) {
+  fill: currentcolor;
+}
+.title-slide .goal {
+  padding-left: 22px;
+  border-left: 4px solid var(--bronze);
+}
+.branded .title-slide .goal {
+  border-color: var(--fill);
+}
+.branded .title-slide.dark .goal {
+  border-color: currentcolor;
+}
+/* The logo of a school may have any colours, so it stays on white. */
+.title-slide.dark img.logo {
+  margin: -10px 0 0 -14px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #fff;
+}
+.title-slide.picture .body {
+  right: 520px;
+}
+.title-slide.picture h2 {
+  font-size: 54px;
+}
+.title-slide .picture {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 520px;
+  overflow: hidden;
+  background: var(--panel);
+  print-color-adjust: exact;
+}
+.title-slide .picture :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Cutting off a part of a drawing would change its meaning. */
+.title-slide .picture.drawing img {
+  box-sizing: border-box;
+  padding: 24px;
+  object-fit: contain;
+}
+.title-slide .picture small {
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: 440px;
+  padding: 4px 10px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13px;
+}
+.title-slide.picture .rights {
+  width: 640px;
+}
+.picture .slab {
+  fill: var(--fill);
+}
+.picture .tile {
+  fill: var(--line);
+}
+.picture .band {
+  fill: var(--signal);
+}
+.picture .ball {
+  fill: var(--bronze);
+}
+.picture .jet {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.picture .steam {
+  fill: var(--muted);
+}
+
 .rights {
   position: absolute;
   bottom: 8px;
@@ -182,6 +358,13 @@ heron-slide {
     color: var(--muted);
     font-size: 1.2cqw;
   }
+  .slides:has(.current .title-slide.dark) .bar {
+    color: var(--on-fill);
+  }
+  .slides:has(.current .title-slide.picture) .bar {
+    border-radius: 4px;
+    background: var(--paper);
+  }
   .bar button {
     padding: 0.25em 0.7em;
   }
@@ -189,6 +372,9 @@ heron-slide {
     min-width: 3.6em;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+  .bar button {
+    color: var(--ink);
   }
   .bar .message {
     position: absolute;

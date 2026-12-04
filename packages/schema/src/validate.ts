@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { lessonSchema, type Lesson } from './lesson.ts';
+import { BLOCK_TYPES, lessonSchema, type Lesson } from './lesson.ts';
 import { t } from './messages.ts';
 
 export type LessonIssue = { path: string; message: string };
@@ -58,7 +58,7 @@ const latvianErrors =
         return {
           path,
           message: t('oneOf', {
-            values: listValues(['text', 'formula', 'model', 'quiz', 'teacherNote']),
+            values: listValues(BLOCK_TYPES),
           }),
         };
       case 'unrecognized_keys':

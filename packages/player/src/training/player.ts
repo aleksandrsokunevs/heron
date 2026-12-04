@@ -148,12 +148,20 @@ export class HeronTraining extends LitElement {
           (page, index) =>
             html`<section class="page" id=${`page-${page.id}`} ?hidden=${index !== this.page}>
               <h2 tabindex="-1">${page.title}</h2>
+              ${index === 0 && lesson.goal ? this.renderGoal(lesson.goal) : nothing}
               ${page.blocks.map((block) => this.renderBlock(block))}
             </section>`,
         )}
         ${this.renderPager(lesson)}
       </main>
       <footer>${renderRights(lesson.meta)}</footer>
+    </div>`;
+  }
+
+  private renderGoal(goal: string) {
+    return html`<div class="goal">
+      <h3>${t('goal')}</h3>
+      ${goal.split('\n').map((line) => html`<p>${line}</p>`)}
     </div>`;
   }
 

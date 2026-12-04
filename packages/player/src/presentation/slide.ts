@@ -1,12 +1,14 @@
 import type { PidViewEvent } from '@heron/models/pid/element';
-import type { Block, Brand, LessonMeta, Page } from '@heron/schema';
+import type { Block, Brand, Lesson, Page } from '@heron/schema';
 import { html, LitElement, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { renderLogo } from '../brand.ts';
 import type { ContentRenderer } from '../content.ts';
 import { renderRights } from '../rights.ts';
+import { arrange, imageLimit } from './arrange.ts';
 import type { Deck, DeckState } from './deck.ts';
 import { renderClassQuiz } from './quiz.ts';
+import { renderTitleSlide } from './title-slide.ts';
 
 /** Slides are laid out at this size and scaled as a whole, so they look the same everywhere. */
 export const SLIDE_WIDTH = 1280;
@@ -18,15 +20,16 @@ const ENLARGED = 1.2;
 export class HeronSlide extends LitElement {
   static override properties = {
     page: { attribute: false },
-    meta: { attribute: false },
+    lesson: { attribute: false },
     brand: { attribute: false },
     content: { attribute: false },
     deck: { attribute: false },
     state: { attribute: false },
   };
 
-  declare page: Page;
-  declare meta: LessonMeta;
+  /** Null for the opening slide. */
+  declare page: Page | null;
+  declare lesson: Lesson;
   declare brand: Brand | null;
   declare content: ContentRenderer;
   declare deck: Deck;
@@ -61,7 +64,8 @@ export class HeronSlide extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (!this.blocks || !(changed.has('page') || changed.has('brand'))) return;
+    const redrawn = changed.has('page') || changed.has('brand') || changed.has('lesson');
+    if (!this.blocks || !redrawn) return;
     this.fit();
     for (const block of this.blocks.children) this.resize?.observe(block);
     // Formula fonts change the height of the content once they are loaded.
@@ -72,7 +76,7 @@ export class HeronSlide extends LitElement {
     const { blocks } = this;
     if (!blocks) return;
     // Text and questions are enlarged if there is room. Models already use the whole slide.
-    const plain = this.page.blocks.every((block) => block.type !== 'model');
+    const plain = this.page?.blocks.every((block) => block.type !== 'model') ?? false;
     blocks.style.zoom = String(plain ? ENLARGED : 1);
     this.shrinkToFit();
   }
@@ -107,25 +111,31 @@ export class HeronSlide extends LitElement {
   }
 
   protected override render() {
-    const visible = this.page.blocks.filter((block) => block.type !== 'teacherNote');
-    // Text beside a model goes next to the sliders, so the task and the chart are seen together.
-    const model = visible.filter((block) => block.type === 'model').length === 1;
-    const isAside = (block: Block) => model && (block.type === 'text' || block.type === 'formula');
-    const aside = visible.filter(isAside);
-    const main = visible.filter((block) => !isAside(block));
+    const { page, lesson, brand } = this;
+    if (!page) return renderTitleSlide(lesson, brand, this.content);
+    const { columns, aside } = arrange(page);
+    const column = (blocks: Block[]) =>
+      repeat(
+        blocks,
+        (block) => block.id,
+        (block) => this.renderBlock(block, aside),
+      );
+    const limit = (blocks: Block[]) => `--image-height:${imageLimit(blocks)}px`;
     return html`<div class="slide">
       <div class="body">
-        <h2>${this.page.title}</h2>
-        <div class="blocks">
-          ${repeat(
-            main,
-            (block) => block.id,
-            (block) => this.renderBlock(block, aside),
-          )}
-        </div>
+        <h2>${page.title}</h2>
+        ${
+          columns.length === 1
+            ? html`<div class="blocks" style=${limit(columns.flat())}>
+                ${column(columns.flat())}
+              </div>`
+            : html`<div class="blocks halves">
+                ${columns.map((blocks) => html`<div style=${limit(blocks)}>${column(blocks)}</div>`)}
+              </div>`
+        }
       </div>
-      ${renderLogo(this.brand)}
-      <div class="rights">${renderRights(this.meta)}</div>
+      ${renderLogo(brand)}
+      <div class="rights">${renderRights(lesson.meta)}</div>
     </div>`;
   }
 

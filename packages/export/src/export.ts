@@ -1,5 +1,5 @@
 import type { Assets } from '@heron/player/embed';
-import { imageSources } from '@heron/player/markdown';
+import { imagesOf } from '@heron/player/images';
 import {
   lessonFor,
   validateBrand,
@@ -92,17 +92,14 @@ function collectImages(lesson: Lesson, target: Target, folder: string) {
   const assets: Assets = {};
   const issues: LessonIssue[] = [];
   const shown = new Set(lessonFor(lesson, target).pages.flatMap((p) => p.blocks.map((b) => b.id)));
-  lesson.pages.forEach((page, p) => {
-    page.blocks.forEach((block, b) => {
-      if (!('markdown' in block) || !shown.has(block.id)) return;
-      for (const src of imageSources(block.markdown)) {
-        if (src in assets || src.startsWith('data:')) continue;
-        const image = loadImage(src, folder);
-        if ('data' in image) assets[src] = image.data;
-        else issues.push({ path: `pages[${p}].blocks[${b}].markdown`, message: image.problem });
-      }
-    });
-  });
+  const { titleSlide: _slide, ...withoutTitle } = lesson;
+  const seen = target === 'presentation' ? lesson : withoutTitle;
+  for (const { src, path } of imagesOf(seen, (block) => shown.has(block.id))) {
+    if (src in assets || src.startsWith('data:')) continue;
+    const image = loadImage(src, folder);
+    if ('data' in image) assets[src] = image.data;
+    else issues.push({ path, message: image.problem });
+  }
   return { assets, issues };
 }
 

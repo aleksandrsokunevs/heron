@@ -7,7 +7,9 @@
   "exports": {
     "./embed": "./src/embed.ts",
     "./brand": "./src/brand.ts",
+    "./arrange": "./src/presentation/arrange.ts",
     "./fonts": "./src/fonts.ts",
+    "./images": "./src/images.ts",
     "./logo/*": "./src/logo/*",
     "./markdown": "./src/markdown.ts",
     "./training": "./src/training/player.ts",

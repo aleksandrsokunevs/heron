@@ -31,10 +31,11 @@ export function textField(
   </label>`;
 }
 
-function textArea(label: string, value: string, change: (value: string) => void) {
+export function textArea(label: string, value: string, change: (value: string) => void, hint = '') {
   return html`<label class="field">
     <span>${label}</span>
     <textarea rows="2" .value=${live(value)} @input=${(e: Event) => change(valueOf(e))}></textarea>
+    ${hint ? html`<small>${hint}</small>` : nothing}
   </label>`;
 }
 
@@ -53,6 +54,8 @@ export function renderBlockForm(block: Block, change: Change<Block>) {
         .label=${t('field.latex')}
         @heron-formula=${(e: FormulaChangeEvent) => change({ ...block, latex: e.detail }, 'latex')}
       ></heron-formula>`;
+    case 'image':
+      return nothing;
     case 'quiz':
       return renderQuizForm(block, change);
     case 'model':

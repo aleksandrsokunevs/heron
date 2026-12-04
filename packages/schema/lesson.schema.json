@@ -18,6 +18,52 @@
       "type": "string",
       "minLength": 1
     },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "titleSlide": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "light",
+            "picture"
+          ]
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alt": {
+              "type": "string"
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "src"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "layout"
+      ],
+      "additionalProperties": false
+    },
     "language": {
       "type": "string",
       "const": "lv"
@@ -83,6 +129,14 @@
                 "presentation"
               ]
             }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "columns",
+              "image-left",
+              "image-right"
+            ]
           },
           "blocks": {
             "minItems": 1,
@@ -154,6 +208,53 @@
                     "id",
                     "type",
                     "latex"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "image"
+                    },
+                    "src": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "alt": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "caption": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "src",
+                    "alt"
                   ],
                   "additionalProperties": false
                 },

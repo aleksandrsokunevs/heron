@@ -1,8 +1,10 @@
 // Estimates slide heights without a browser, so that the command line can warn about slides that
 // are too full. The browser tests compare the estimates with real measurements.
 import { paramLimits, PID_PARAM_NAMES, type PidParam } from '@heron/models/pid';
+import { arrange, imageLimit } from '@heron/player/arrange';
 import { parseMarkdown } from '@heron/player/markdown';
-import { lessonFor, type Block, type BlockOf, type Lesson } from '@heron/schema';
+import { lessonFor, slidesOf, type Block, type BlockOf, type Page } from '@heron/schema';
+import type { Lesson } from '@heron/schema';
 
 /** Height of a slide below its title, px, at 1280 × 720. */
 const ROOM = 543;
@@ -12,6 +14,8 @@ const GAP = 24;
 type Area = { width: number; font: number; line: number };
 const FULL: Area = { width: 1168, font: 25, line: 36.25 };
 const ASIDE: Area = { width: 380, font: 22, line: 30.8 };
+/** One of two columns. */
+const COLUMN: Area = { width: 564, font: 25, line: 36.25 };
 
 /** Average character width of the usual system fonts, in ems. */
 const CHARACTER = 0.5;
@@ -60,8 +64,8 @@ function formulaHeight({ latex }: BlockOf<'formula'>): number {
   return rows * (/\\(d?frac|int|sum|prod|lim)/.test(latex) ? 78 : 38) + 8;
 }
 
-function quizHeight({ question, options, explanation }: BlockOf<'quiz'>): number {
-  const { width, font, line } = FULL;
+function quizHeight({ question, options, explanation }: BlockOf<'quiz'>, area: Area): number {
+  const { width, font, line } = area;
   const text = (value: string, space: number) => lines(value, space, font) * line;
   return (
     29 +
@@ -85,32 +89,44 @@ function modelHeight(block: BlockOf<'model'>, aside: readonly Block[]): number {
   };
   const free = names.filter(isFree).length;
   const controls = free * 88 + (free < names.length ? 100 : 0) + (open ? 50 : 100);
-  const text = aside.reduce(
-    (sum, b) => sum + 20 + (b.type === 'formula' ? formulaHeight(b) : asideText(b)),
-    0,
-  );
+  const text = aside.reduce((sum, b) => sum + 20 + blockHeight(b, ASIDE, 180), 0);
   return Math.max(open ? 515 : 540, controls + text);
 }
 
-const asideText = (block: Block) => (block.type === 'text' ? textHeight(block.markdown, ASIDE) : 0);
+/** The size of an image is not known here, so it gets the most that the stylesheet allows. */
+const imageHeight = ({ caption, credit }: BlockOf<'image'>, limit: number) =>
+  limit + (caption || credit ? 37 : 0);
+
+function blockHeight(block: Block, area: Area, image: number): number {
+  switch (block.type) {
+    case 'text':
+      return textHeight(block.markdown, area);
+    case 'formula':
+      return formulaHeight(block);
+    case 'quiz':
+      return quizHeight(block, area);
+    case 'image':
+      return imageHeight(block, image);
+    default:
+      return 0;
+  }
+}
+
+function columnHeight(blocks: readonly Block[], area: Area, aside: readonly Block[] = []): number {
+  const image = imageLimit(blocks);
+  return blocks
+    .map((block) =>
+      block.type === 'model' ? modelHeight(block, aside) : blockHeight(block, area, image),
+    )
+    .reduce((sum, height) => sum + height + GAP, -GAP);
+}
 
 /** Estimated height of a slide above what fits, px; zero or less means that it fits. */
-export function estimateOverflow(page: Lesson['pages'][number]): number {
-  const visible = page.blocks.filter((block) => block.type !== 'teacherNote');
-  const single = visible.filter((block) => block.type === 'model').length === 1;
-  const isAside = (b: Block) => single && (b.type === 'text' || b.type === 'formula');
-  const aside = visible.filter(isAside);
-  const heights = visible
-    .filter((block) => !isAside(block))
-    .map((block) => {
-      if (block.type === 'text') return textHeight(block.markdown, FULL);
-      if (block.type === 'formula') return formulaHeight(block);
-      if (block.type === 'quiz') return quizHeight(block);
-      return block.type === 'model' ? modelHeight(block, aside) : 0;
-    });
+export function estimateOverflow(page: Page): number {
+  const { aside, columns } = arrange(page);
+  const area = columns.length > 1 ? COLUMN : FULL;
   const title = (lines(page.title, FULL.width, 42) - 1) * TITLE_LINE;
-  const total = heights.reduce((sum, height) => sum + height, 0);
-  return title + total + Math.max(0, heights.length - 1) * GAP - ROOM;
+  return title + Math.max(...columns.map((c) => columnHeight(c, area, aside))) - ROOM;
 }
 
 /** Differences below this are within the error of the estimate and hardly shrink the slide. */
@@ -119,7 +135,8 @@ const TOLERANCE = 25;
 export type FullSlide = { slide: number; title: string; excess: number };
 
 export function fullSlides(lesson: Lesson): FullSlide[] {
-  return lessonFor(lesson, 'presentation').pages.flatMap((page, index) => {
+  return slidesOf(lessonFor(lesson, 'presentation')).flatMap(({ page }, index) => {
+    if (!page) return [];
     const excess = Math.round(estimateOverflow(page));
     return excess > TOLERANCE ? [{ slide: index + 1, title: page.title, excess }] : [];
   });

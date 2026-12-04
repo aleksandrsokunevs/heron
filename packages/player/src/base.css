@@ -156,3 +156,13 @@ button:disabled {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+.image figcaption {
+  max-width: 42em;
+  font-size: 0.9rem;
+}
+.image small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9em;
+}

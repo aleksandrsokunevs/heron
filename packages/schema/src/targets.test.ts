@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Block, Lesson } from './lesson.ts';
-import { lessonFor, type Target } from './targets.ts';
+import { lessonFor, slidesOf, type Target } from './targets.ts';
 
 const text = (id: string, visibleIn?: Target[]): Block => ({
   id,
@@ -37,4 +37,19 @@ it('keeps teacher notes in the presentation whatever their visibleIn', () => {
     ['p1', 'both', 'note'],
     ['p2', 'p'],
   ]);
+});
+
+it('only the presentation has an opening slide and slide layouts', () => {
+  const [first, ...rest] = lesson.pages;
+  if (!first) throw new Error('No page');
+  const designed: Lesson = {
+    ...lesson,
+    titleSlide: { layout: 'dark' },
+    pages: [{ ...first, layout: 'columns' }, ...rest],
+  };
+  const slides = slidesOf(lessonFor(designed, 'presentation'));
+  expect(slides.map((slide) => slide.id)).toEqual(['title-slide', 'p1', 'p2']);
+  expect(slides[0]).toMatchObject({ title: 'L', page: null });
+  expect(slides[1]?.page?.layout).toBe('columns');
+  expect(JSON.stringify(lessonFor(designed, 'training'))).not.toMatch(/titleSlide|layout/);
 });

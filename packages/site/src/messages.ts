@@ -99,6 +99,7 @@ export const t = createTranslator({
   'edit.missing': 'Tāda melnraksta šajā pārlūkā nav.',
 
   'pages.label': 'Nodarbības lapas',
+  'settings.rights': 'Fails un tiesības',
   'pages.settings': 'Par nodarbību',
   'pages.add': 'Pievienot lapu',
   'pages.up': 'Pārvietot lapu augstāk',
@@ -110,6 +111,21 @@ export const t = createTranslator({
   'pages.tooFull':
     'Šis slaids ir par pilnu, tāpēc prezentācijā saturs tiks samazināts. Labāk sadali to divās lapās.',
 
+  'layout.page': 'Slaida izkārtojums',
+  'layout.page.default': 'Viena sleja',
+  'layout.page.columns': 'Divas slejas',
+  'layout.page.image-left': 'Attēls pa kreisi',
+  'layout.page.image-right': 'Attēls pa labi',
+  'layout.columnsHint': 'Pirmā puse bloku ir pa kreisi, otrā pa labi. Secību maina ar bultiņām.',
+  'layout.imageHint': 'Pievieno lapai attēlu un vēl kādu bloku, citādi paliek viena sleja.',
+  'layout.title': 'Titulslaids',
+  'layout.title.none': 'Bez titulslaida',
+  'layout.title.dark': 'Tumšs',
+  'layout.title.light': 'Gaišs',
+  'layout.title.picture': 'Ar attēlu',
+  'layout.titleHint':
+    'Prezentācijas pirmais slaids ar nosaukumu, mērķi un datumu. Krāsas un logo nāk no skolas zīmola.',
+
   'visible.label': 'Redzams',
   'visible.both': 'Abos failos',
   'visible.training': 'Tikai mācību failā',
@@ -117,6 +133,7 @@ export const t = createTranslator({
   'visible.note': 'Redz tikai tu, prezentētāja logā',
 
   'block.text': 'Teksts',
+  'block.image': 'Attēls',
   'block.formula': 'Formula',
   'block.model': 'PID modelis',
   'block.quiz': 'Jautājums',
@@ -194,6 +211,10 @@ export const t = createTranslator({
   'model.hint': 'Tukšs lauks nozīmē pelēko noklusējuma vērtību.',
 
   'field.title': 'Nosaukums',
+  'field.goal': 'Mērķis',
+  'field.goalHint': 'Ko audzēknis pratīs pēc nodarbības. Katru mērķi raksti savā rindā.',
+  'field.date': 'Nodarbības datums',
+  'field.dateHint': 'Nav obligāts. Redzams titulslaidā.',
   'field.id': 'Faila nosaukums',
   'field.authors': 'Autori',
   'field.authorsHint': 'Vairākus autorus atdali ar komatu',

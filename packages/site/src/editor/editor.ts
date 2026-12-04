@@ -1,5 +1,15 @@
 import { fullSlides } from '@heron/export/slide-size';
-import { lessonFor, TARGETS, type Block, type Lesson, type Target } from '@heron/schema';
+import { arrange } from '@heron/player/arrange';
+import {
+  lessonFor,
+  slidesOf,
+  TARGETS,
+  TITLE_SLIDE_ID,
+  type Block,
+  type Lesson,
+  type Page,
+  type Target,
+} from '@heron/schema';
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
@@ -22,7 +32,8 @@ import {
 } from '../edit.ts';
 import { findProblems, targetProblem, type Problem } from '../issues.ts';
 import { t } from '../messages.ts';
-import { renderBlockForm, textField } from './block-forms.ts';
+import { renderBlockForm, textArea, textField } from './block-forms.ts';
+import { pageLayoutPicker, titleLayoutPicker } from './layout-picker.ts';
 
 const SAVE_DELAY = 250;
 /** Typing in one field with shorter pauses is one step for "undo". */
@@ -162,8 +173,14 @@ export class HeronEditor extends LitElement {
     if (changed.has('selected') || changed.has('lesson')) this.showInPreview();
   }
 
+  /** Page that belongs to the open form; the lesson itself is seen on the opening slide. */
+  private get previewId(): string | undefined {
+    if (this.selected >= 0) return this.lesson?.pages[this.selected]?.id;
+    return this.lesson?.titleSlide && this.target === 'presentation' ? TITLE_SLIDE_ID : undefined;
+  }
+
   private showInPreview(): void {
-    const id = this.lesson?.pages[this.selected]?.id;
+    const id = this.previewId;
     const preview = this.querySelector('iframe')?.contentWindow;
     if (id === undefined || !preview) return;
     const address = new URL(preview.location.href);
@@ -216,7 +233,7 @@ export class HeronEditor extends LitElement {
         ${problems.length > 0 ? this.renderProblems(problems) : nothing}
         ${this.selected < 0 ? this.renderSettings(lesson) : this.renderPage(lesson)}
       </main>
-      ${this.renderPreview(lesson)}
+      ${this.renderPreview()}
     </div>`;
   }
 
@@ -360,6 +377,24 @@ export class HeronEditor extends LitElement {
       ${textField(t('field.title'), lesson.title, (title) =>
         this.change(rename(lesson, title), 'title'),
       )}
+      ${textArea(
+        t('field.goal'),
+        lesson.goal ?? '',
+        (goal) => this.change(withField(lesson, 'goal', goal.trim() ? goal : undefined), 'goal'),
+        t('field.goalHint'),
+      )}
+      <label class="field">
+        <span>${t('field.date')}</span>
+        <input
+          type="date"
+          .value=${live(lesson.date ?? '')}
+          @change=${(e: Event) =>
+            this.change(withField(lesson, 'date', value(e) || undefined), 'date')}
+        />
+        <small>${t('field.dateHint')}</small>
+      </label>
+      ${this.renderTitleSlide(lesson)}
+      <h3>${t('settings.rights')}</h3>
       ${textField(
         t('field.id'),
         lesson.id,
@@ -436,7 +471,7 @@ export class HeronEditor extends LitElement {
     const index = this.selected;
     const page = lesson.pages[index];
     if (!page) return nothing;
-    const slides = lessonFor(lesson, 'presentation').pages;
+    const slides = slidesOf(lessonFor(lesson, 'presentation'));
     const tooFull = fullSlides(lesson).some(({ slide }) => slides[slide - 1]?.id === page.id);
     const setBlocks = (blocks: Block[], field = '') =>
       this.change(
@@ -457,6 +492,7 @@ export class HeronEditor extends LitElement {
           )}
         </label>
       </div>
+      ${this.renderPageLayout(page, (change) => this.change(updatePage(lesson, index, change)))}
       ${tooFull ? html`<p class="warning">${t('pages.tooFull')}</p>` : nothing}
       ${repeat(
         page.blocks,
@@ -472,6 +508,30 @@ export class HeronEditor extends LitElement {
             </button>`,
         )}
       </div>`;
+  }
+
+  /** A slide with a model is always divided in the same way, so there is nothing to choose. */
+  private renderPageLayout(page: Page, change: (update: (page: Page) => Page) => void) {
+    const onSlide = (block: Block) => visibilityOf(block) !== 'training';
+    const blocks = page.blocks.filter(onSlide);
+    if (visibilityOf(page) === 'training' || blocks.some((b) => b.type === 'model')) return nothing;
+    const { layout } = page;
+    const missing = layout && arrange({ ...page, blocks }).columns.length < 2;
+    return html`${pageLayoutPicker(layout, (next) => {
+      this.target = 'presentation';
+      change((p) => withField(p, 'layout', next));
+    })}
+    ${missing && layout !== 'columns' ? html`<p class="hint">${t('layout.imageHint')}</p>` : nothing}
+    ${layout === 'columns' ? html`<p class="hint">${t('layout.columnsHint')}</p>` : nothing}`;
+  }
+
+  private renderTitleSlide(lesson: Lesson) {
+    const { titleSlide } = lesson;
+    return html`${titleLayoutPicker(titleSlide?.layout, (layout) => {
+        this.target = 'presentation';
+        this.change(withField(lesson, 'titleSlide', layout && { ...titleSlide, layout }));
+      })}
+      <p class="hint">${t('layout.titleHint')}</p>`;
   }
 
   private renderBlock(
@@ -520,10 +580,10 @@ export class HeronEditor extends LitElement {
     </section>`;
   }
 
-  private renderPreview(lesson: Lesson) {
+  private renderPreview() {
     const { target } = this;
     const address = `preview-${target}.html?draft=${this.draftId}`;
-    const page = lesson.pages[this.selected];
+    const id = this.previewId;
     return html`<aside class="preview ${target}" aria-label=${t('preview.label')}>
       <header>
         ${TARGETS.map(
@@ -537,7 +597,7 @@ export class HeronEditor extends LitElement {
               ${t(`edit.${option}`)}
             </button>`,
         )}
-        <a href=${page ? `${address}#${page.id}` : address} target="_blank">${t('preview.full')}</a>
+        <a href=${id ? `${address}#${id}` : address} target="_blank">${t('preview.full')}</a>
       </header>
       ${
         this.shows(target, this.selected)

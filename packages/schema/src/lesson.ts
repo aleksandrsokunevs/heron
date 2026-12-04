@@ -6,10 +6,10 @@ import {
 } from '@heron/models/pid/schema';
 import { z } from 'zod';
 import { t } from './messages.ts';
-import { TARGETS } from './targets.ts';
+import { TARGETS, TITLE_SLIDE_ID } from './targets.ts';
 
-/** Page id that would clash with the address of the presenter window. */
-export const RESERVED_PAGE_ID = 'presenter';
+/** Page ids that would clash with the presenter window and the opening slide. */
+export const RESERVED_PAGE_IDS: readonly string[] = ['presenter', TITLE_SLIDE_ID];
 
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, t('id'));
 const text = z.string().trim().min(1, t('empty'));
@@ -24,6 +24,19 @@ const teacherNoteBlock = z.strictObject({
   visibleIn,
   type: z.literal('teacherNote'),
   markdown: text,
+});
+
+const imageBlock = z.strictObject({
+  id,
+  visibleIn,
+  type: z.literal('image'),
+  /** A file next to the lesson, a data URI, or `source:<id>` while the lesson is in the editor. */
+  src: text,
+  /** For those who cannot see the image. */
+  alt: text,
+  caption: text.optional(),
+  /** Author, licence and origin of the image, if they differ from the lesson. */
+  credit: text.optional(),
 });
 
 const modelBlock = z
@@ -62,18 +75,36 @@ const quizBlock = z
     }
   });
 
+export const BLOCK_TYPES = [
+  'text',
+  'image',
+  'formula',
+  'model',
+  'quiz',
+  'teacherNote',
+] as const satisfies readonly Block['type'][];
+
 export const blockSchema = z.discriminatedUnion('type', [
   textBlock,
   formulaBlock,
+  imageBlock,
   modelBlock,
   quizBlock,
   teacherNoteBlock,
 ]);
 
+/** How a page is divided on its slide. Default: one column, or the text beside a model. */
+export const PAGE_LAYOUTS = ['columns', 'image-left', 'image-right'] as const;
+export type PageLayout = (typeof PAGE_LAYOUTS)[number];
+
+export const TITLE_LAYOUTS = ['dark', 'light', 'picture'] as const;
+export type TitleLayout = (typeof TITLE_LAYOUTS)[number];
+
 export const pageSchema = z.strictObject({
-  id: id.refine((value) => value !== RESERVED_PAGE_ID, t('reserved', { id: RESERVED_PAGE_ID })),
+  id: id.refine((value) => !RESERVED_PAGE_IDS.includes(value), t('reserved')),
   title: text,
   visibleIn,
+  layout: z.enum(PAGE_LAYOUTS).optional(),
   blocks: z.array(blockSchema).min(1, t('blocks')),
 });
 
@@ -85,12 +116,26 @@ export const metaSchema = z.strictObject({
   createdAt: z.iso.date(t('date')),
 });
 
+/** The opening slide. Title, goal and date come from the lesson itself. */
+const titleSlideSchema = z.strictObject({
+  layout: z.enum(TITLE_LAYOUTS),
+  /** For the layout `picture`. */
+  image: z
+    .strictObject({ src: text, alt: z.string().optional(), credit: text.optional() })
+    .optional(),
+});
+
 export const lessonSchema = z
   .strictObject({
     $schema: z.string().optional(),
     schemaVersion: z.literal(0),
     id,
     title: text,
+    /** What the learner will be able to do; every line is one goal. */
+    goal: text.optional(),
+    /** When the lesson is held, unlike `meta.createdAt`. */
+    date: z.iso.date(t('date')).optional(),
+    titleSlide: titleSlideSchema.optional(),
     language: z.literal('lv'),
     meta: metaSchema,
     pages: z.array(pageSchema).min(1, t('pages')),

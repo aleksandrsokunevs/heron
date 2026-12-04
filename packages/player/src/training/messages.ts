@@ -1,6 +1,7 @@
 import { createTranslator } from '@heron/models/i18n';
 
 export const t = createTranslator({
+  goal: 'Ko iemācīsies',
   'nav.title': 'Saturs',
   'nav.done': 'pabeigta',
   'nav.previous': 'Iepriekšējā',

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
 import { estimateOverflow } from '../packages/export/src/slide-size.ts';
-import { lessonFor, type Lesson } from '../packages/schema/src/index.ts';
+import { lessonFor, slidesOf, type Lesson } from '../packages/schema/src/index.ts';
 import { expect, fileUrl, PRESENTATION, test } from './offline.ts';
 
 const URL = fileUrl(PRESENTATION);
@@ -9,7 +9,8 @@ const lesson = lessonFor(
   JSON.parse(readFileSync('examples/pid-ievads.json', 'utf8')) as Lesson,
   'presentation',
 );
-const TOTAL = lesson.pages.length;
+const SLIDES = slidesOf(lesson);
+const TOTAL = SLIDES.length;
 
 const current = (page: Page) => page.locator('.frame.current');
 const count = (page: Page) => page.locator('.bar .count');
@@ -39,6 +40,14 @@ test('is one file smaller than 1 MB with the same rights on every slide', async 
   }
 });
 
+test('starts with the title and the goals of the lesson', async ({ page }) => {
+  await page.goto(URL);
+  await expect(current(page).locator('h2')).toHaveText(lesson.title);
+  await expect(current(page).locator('.goal li')).toHaveCount(2);
+  await page.goto(`${URL}#kas-ir-regulesana`);
+  await expect(count(page)).toHaveText(`3 / ${TOTAL}`);
+});
+
 test('the slide is 16:9 and fills the window', async ({ page }) => {
   for (const [width, height] of [
     [1920, 1080],
@@ -64,10 +73,11 @@ test('every slide fits and the estimate of the exporter is close', async ({ page
       (slides as HTMLElementTagNameMap['heron-slide'][]).map((slide) => slide.overflow()),
     );
   measured.forEach((overflow, index) => {
-    const slide = lesson.pages[index];
+    const slide = SLIDES[index];
     if (!slide) throw new Error('Unknown slide');
     expect(overflow, slide.title).toBeLessThanOrEqual(10);
-    expect(Math.abs(estimateOverflow(slide) - overflow), slide.title).toBeLessThan(90);
+    if (!slide.page) return;
+    expect(Math.abs(estimateOverflow(slide.page) - overflow), slide.title).toBeLessThan(90);
   });
 });
 
@@ -148,7 +158,7 @@ test('the presenter window follows slides, models and answers in both directions
   await presenter.keyboard.press('PageDown');
   await expect(current(page).locator('h2')).toHaveText('I daļa novērš kļūdu');
   await page.keyboard.press('PageDown');
-  await expect(presenter.locator('.count')).toHaveText(`7. slaids no ${TOTAL}`);
+  await expect(presenter.locator('.count')).toHaveText(`8. slaids no ${TOTAL}`);
   await presenter.keyboard.press('b');
   await expect(page.locator('.black')).toBeVisible();
 

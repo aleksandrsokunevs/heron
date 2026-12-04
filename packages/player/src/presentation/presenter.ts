@@ -1,4 +1,5 @@
 import type { BlockOf, Brand, Lesson } from '@heron/schema';
+import { slidesOf } from '@heron/schema/targets';
 import { html, LitElement, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import type { ContentRenderer } from '../content.ts';
@@ -69,13 +70,13 @@ export class HeronPresenter extends LitElement {
   };
 
   private slide(index: number, inert: boolean) {
-    const page = this.lesson.pages[index];
-    if (!page) return html`<p>${t('presenter.last')}</p>`;
+    const slide = slidesOf(this.lesson)[index];
+    if (!slide) return html`<p>${t('presenter.last')}</p>`;
     return keyed(
-      page.id,
+      slide.id,
       html`<heron-slide
-        .page=${page}
-        .meta=${this.lesson.meta}
+        .page=${slide.page}
+        .lesson=${this.lesson}
         .brand=${this.brand}
         .content=${this.content}
         .deck=${this.deck}
@@ -89,8 +90,9 @@ export class HeronPresenter extends LitElement {
     const { deck, state, lesson } = this;
     if (!deck.connected) return html`<p class="fatal">${t('presenter.waiting')}</p>`;
     const { slide } = state;
-    const total = lesson.pages.length;
-    const blocks = lesson.pages[slide]?.blocks ?? [];
+    const slides = slidesOf(lesson);
+    const total = slides.length;
+    const blocks = slides[slide]?.page?.blocks ?? [];
     const notes = blocks.filter((b): b is BlockOf<'teacherNote'> => b.type === 'teacherNote');
     const locked = blocks.some((b) => b.type === 'model' && b.locked?.length);
     return html`<div class="desk">

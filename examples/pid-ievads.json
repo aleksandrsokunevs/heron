@@ -3,6 +3,8 @@
   "schemaVersion": 0,
   "id": "pid-ievads",
   "title": "Ievads PID regulēšanā",
+  "goal": "Paskaidrot, kas ir uzdevums, izeja un kļūda.\nPateikt, ko pārejas procesā maina Kp, Ki un Kd.",
+  "titleSlide": { "layout": "dark" },
   "language": "lv",
   "meta": {
     "authors": ["Aleksandrs Okuņevs"],

@@ -16,6 +16,8 @@ export const t = createTranslator({
   'overview.close': 'Atpakaļ uz slaidu',
   'overview.print1': 'Drukāt pa 1 slaidam lapā',
   'overview.print4': 'Drukāt pa 4 slaidiem lapā',
+  'title.goal': 'Mērķis',
+  'title.goals': 'Mērķi',
   'quiz.show': 'Rādīt atbildi',
   'quiz.hide': 'Paslēpt atbildi',
   'quiz.correct': 'Pareizā atbilde',

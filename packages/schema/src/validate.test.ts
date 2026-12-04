@@ -97,7 +97,7 @@ describe('validateLesson', () => {
     [
       'unknown block type',
       (l) => (l.pages[0].blocks[0].type = 'video'),
-      'pages[0].blocks[0].type: jābūt vienam no: "text", "formula", "model", "quiz", "teacherNote"',
+      'pages[0].blocks[0].type: jābūt vienam no: "text", "image", "formula", "model", "quiz", "teacherNote"',
     ],
     ['schema version', (l) => (l.schemaVersion = 1), 'schemaVersion: jābūt 0'],
     [
@@ -113,7 +113,7 @@ describe('validateLesson', () => {
     [
       'reserved page id',
       (l) => (l.pages[0].id = 'presenter'),
-      'pages[0].id: "presenter" ir rezervēts vārds, izvēlies citu',
+      'pages[0].id: šis ir rezervēts vārds, izvēlies citu',
     ],
     [
       'quiz answer',

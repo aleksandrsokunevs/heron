@@ -1,7 +1,8 @@
 // Changes to a lesson as pure functions; the editor keeps the old versions for undo.
 import {
+  BLOCK_TYPES,
   lessonSchema,
-  RESERVED_PAGE_ID,
+  RESERVED_PAGE_IDS,
   type Block,
   type Lesson,
   type Page,
@@ -10,13 +11,7 @@ import {
 import { t } from './messages.ts';
 
 export type BlockType = Block['type'];
-export const BLOCK_TYPES: readonly BlockType[] = [
-  'text',
-  'formula',
-  'model',
-  'quiz',
-  'teacherNote',
-];
+export { BLOCK_TYPES };
 
 /** Text as an id and file name: "Ievads PID regulēšanā" → "ievads-pid-regulesana". */
 export function slugify(text: string): string {
@@ -52,7 +47,8 @@ function freeId(prefix: string, used: ReadonlySet<string>): string {
   }
 }
 
-const pageIds = (lesson: Lesson) => new Set([RESERVED_PAGE_ID, ...lesson.pages.map((p) => p.id)]);
+const pageIds = (lesson: Lesson) =>
+  new Set([...RESERVED_PAGE_IDS, ...lesson.pages.map((p) => p.id)]);
 const blockIds = (lesson: Lesson) =>
   new Set(lesson.pages.flatMap((page) => page.blocks.map((block) => block.id)));
 
@@ -64,6 +60,8 @@ function newBlock(type: BlockType, id: string): Block {
       return { id, type, markdown: '' };
     case 'formula':
       return { id, type, latex: '' };
+    case 'image':
+      return { id, type, src: '', alt: '' };
     case 'model':
       return {
         id,
@@ -86,6 +84,8 @@ export function newLesson(author: string, today: string): Lesson {
     schemaVersion: 0,
     id: slugify(title),
     title,
+    date: today,
+    titleSlide: { layout: 'dark' },
     language: 'lv',
     meta: { authors: [author], rightsHolder: author, license: 'CC-BY-SA-4.0', createdAt: today },
     pages: [],

@@ -17,7 +17,7 @@ it('warns about a slide that does not fit 1280 × 720, counted among the slides'
     type: 'text',
     markdown: 'Teikums, kas aizņem vietu.\n\n'.repeat(20),
   });
-  expect(fullSlides(lesson)).toMatchObject([{ slide: 3, title: third?.title }]);
+  expect(fullSlides(lesson)).toMatchObject([{ slide: 4, title: third?.title }]);
 });
 
 it('ignores text that only the training file shows', () => {
