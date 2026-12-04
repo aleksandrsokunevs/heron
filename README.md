@@ -18,6 +18,25 @@ pnpm test
 pnpm build
 ```
 
+Nodarbības eksports vienā HTML failā (vispirms vajadzīgs `pnpm build`):
+
+```bash
+pnpm heron export examples/pid-ievads.json -o dist/pid-ievads.html
+```
+
+Failu atver ar dubultklikšķi. Taustiņš **P** ieslēdz prezentācijas režīmu, bultiņas pāršķir lapas.
+Skolotāja piezīmes redzamas, ja adreses beigās pieraksta `#presenter`. Piezīmes un pareizās atbildes paliek
+faila pirmkodā, tāpēc neliec tur neko slepenu.
+
+| Komanda | Ko dara |
+|---|---|
+| `pnpm dev` | paraugnodarbība pārlūkā, izmaiņas redzamas uzreiz |
+| `pnpm test` | vienību, fizikas un komponentu testi |
+| `pnpm test:e2e` | eksportētā faila pārbaude Chromium un Firefox bez tīkla (pirms tam `pnpm exec playwright install --with-deps chromium firefox`) |
+| `pnpm test:e2e:docker` | tas pats Playwright Docker attēlā, ja datorā nav pārlūku bibliotēku |
+| `pnpm lint` | koda stila pārbaude |
+| `pnpm check:licences` | atkarību licenču pārbaude |
+
 ## Uzbūve
 
 | Mape | Saturs |

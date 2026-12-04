@@ -170,65 +170,69 @@ export class HeronPidStep extends LitElement {
   protected override render() {
     const free = this.params.filter((name) => !this.locked.includes(name));
     const fixed = this.params.filter((name) => this.locked.includes(name) && name !== 'duration');
-    return html`
-      ${this.renderLegend()}
-      <div class="chart">${this.renderChart()}</div>
-      ${this.renderMetrics()}
-      ${
-        free.length > 0
-          ? html`<div class="controls" role="group" aria-label=${t('controls.group')}>
-              ${free.map((name) => this.renderControl(name))}
-            </div>`
-          : nothing
-      }
-      ${
-        fixed.length > 0
-          ? html`<p class="fixed">
-              ${t('controls.locked')}:
-              ${fixed.map(
-                (name) =>
-                  html`<span title=${this.labelFor(name)}
-                    >${this.symbolFor(name)} = ${formatNumber(this.current[name])}
-                    ${PARAM_TEXT[name].unit}</span
-                  >`,
-              )}
-            </p>`
-          : nothing
-      }
-      <div class="actions">
-        <button type="button" data-action="reset" @click=${() => this.reset()}>
-          ${t('controls.reset')}
-        </button>
-        <button
-          type="button"
-          data-action="compare"
-          title=${t('controls.compareHint')}
-          @click=${() => (this.frozen = this.series)}
-        >
-          ${t('controls.compare')}
-        </button>
-        ${
-          this.frozen
-            ? html`<button type="button" data-action="clear" @click=${() => (this.frozen = null)}>
-                ${t('controls.clearCompare')}
-              </button>`
-            : nothing
-        }
-        ${
-          this.current.mode === 'closed'
-            ? html`<label class="toggle">
-                <input
-                  type="checkbox"
-                  .checked=${this.showOutput}
-                  @change=${(e: Event) =>
-                    (this.showOutput = (e.target as HTMLInputElement).checked)}
-                />
-                ${t('controls.showOutput')}
-              </label>`
-            : nothing
-        }
+    return html`<div class="layout">
+      <div class="view">
+        ${this.renderLegend()}
+        <div class="chart">${this.renderChart()}</div>
+        ${this.renderMetrics()}
       </div>
-    `;
+      <div class="panel">
+        ${
+          free.length > 0
+            ? html`<div class="controls" role="group" aria-label=${t('controls.group')}>
+                ${free.map((name) => this.renderControl(name))}
+              </div>`
+            : nothing
+        }
+        ${
+          fixed.length > 0
+            ? html`<p class="fixed">
+                ${t('controls.locked')}:
+                ${fixed.map(
+                  (name) =>
+                    html`<span title=${this.labelFor(name)}
+                      >${this.symbolFor(name)} = ${formatNumber(this.current[name])}
+                      ${PARAM_TEXT[name].unit}</span
+                    >`,
+                )}
+              </p>`
+            : nothing
+        }
+        <div class="actions">
+          <button type="button" data-action="reset" @click=${() => this.reset()}>
+            ${t('controls.reset')}
+          </button>
+          <button
+            type="button"
+            data-action="compare"
+            title=${t('controls.compareHint')}
+            @click=${() => (this.frozen = this.series)}
+          >
+            ${t('controls.compare')}
+          </button>
+          ${
+            this.frozen
+              ? html`<button type="button" data-action="clear" @click=${() => (this.frozen = null)}>
+                  ${t('controls.clearCompare')}
+                </button>`
+              : nothing
+          }
+          ${
+            this.current.mode === 'closed'
+              ? html`<label class="toggle">
+                  <input
+                    type="checkbox"
+                    .checked=${this.showOutput}
+                    @change=${(e: Event) =>
+                      (this.showOutput = (e.target as HTMLInputElement).checked)}
+                  />
+                  ${t('controls.showOutput')}
+                </label>`
+              : nothing
+          }
+        </div>
+      </div>
+    </div>`;
   }
 
   private renderControl(name: PidParam) {
@@ -281,7 +285,7 @@ export class HeronPidStep extends LitElement {
   private renderChart() {
     const { width, font } = this.size;
     const { series, frozen, current } = this;
-    const height = Math.round(Math.min(width * 0.55, Math.max(260, font * 22)));
+    const height = Math.round(Math.max(font * 14, Math.min(width * 0.55, font * 22)));
     const withOutput = this.showOutput && current.mode === 'closed';
     const left = font * 3.2;
     const right = width - (withOutput ? font * 3.2 : font);
@@ -377,11 +381,22 @@ export class HeronPidStep extends LitElement {
       --muted: var(--heron-muted, #51606f);
       --line: var(--heron-line, #d5dce3);
       display: block;
+      container-type: inline-size;
       color: var(--ink);
-      font-size: 1em;
     }
     :host([hidden]) {
       display: none;
+    }
+    .view {
+      min-width: 0;
+    }
+    /* On a projector the sliders stay next to the chart, so the effect is seen while moving them. */
+    @container (min-width: 56em) {
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 19em;
+        gap: 2.5em;
+      }
     }
     .legend {
       display: flex;
@@ -417,22 +432,22 @@ export class HeronPidStep extends LitElement {
     }
     path {
       fill: none;
-      stroke-width: 2.5;
+      stroke-width: 0.14em;
       stroke-linejoin: round;
     }
     .y {
       stroke: var(--y);
-      stroke-width: 3;
+      stroke-width: 0.18em;
     }
     .sp {
       stroke: var(--sp);
-      stroke-width: 2;
-      stroke-dasharray: 8 5;
+      stroke-width: 0.12em;
+      stroke-dasharray: 0.5em 0.3em;
     }
     .u {
       stroke: var(--u);
-      stroke-width: 2;
-      stroke-dasharray: 2 3;
+      stroke-width: 0.14em;
+      stroke-dasharray: 0.14em 0.18em;
     }
     .frozen {
       stroke: #8b96a1;
@@ -499,12 +514,14 @@ export class HeronPidStep extends LitElement {
       font: inherit;
     }
     .fixed {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.9em;
       margin: 1em 0 0;
       color: var(--muted);
       font-size: 0.9em;
     }
     .fixed span {
-      margin-left: 0.75em;
       white-space: nowrap;
     }
     .actions {
@@ -536,11 +553,17 @@ export class HeronPidStep extends LitElement {
       gap: 0.4em;
     }
     .toggle input {
+      flex: none;
+      margin: 0;
+      font-size: inherit;
       width: 1.1em;
       height: 1.1em;
       accent-color: var(--y);
     }
     @media print {
+      .layout {
+        display: block;
+      }
       .controls,
       .actions {
         display: none;

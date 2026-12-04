@@ -31,8 +31,8 @@ const dictionary = {
     'Grafiks: izeja y(t) {duration} sekundēs. Uzdevums {setpoint}, vērtība beigās {end}, lielākā vērtība {peak}.',
   'metrics.title': 'Rādītāji',
   'metrics.overshoot': 'Pārregulēšana',
-  'metrics.rise': 'Kāpuma laiks (10–90 %)',
-  'metrics.settling': 'Nostabilizēšanās laiks (±2 %)',
+  'metrics.rise': 'Kāpuma laiks (10–90 %)',
+  'metrics.settling': 'Nostabilizēšanās laiks (±2 %)',
   'metrics.error': 'Nostabilizētā kļūda',
   'metrics.final': 'Nostabilizētā vērtība',
   'metrics.before': 'iepriekš {value}',
@@ -51,7 +51,7 @@ export const t = createTranslator(dictionary);
 
 export const PARAM_TEXT: Record<PidParam, { symbol: string; unit: string }> = {
   kp: { symbol: 'Kp', unit: '' },
-  ki: { symbol: 'Ki', unit: '1/s' },
+  ki: { symbol: 'Ki', unit: 's⁻¹' },
   kd: { symbol: 'Kd', unit: 's' },
   plantGain: { symbol: 'K', unit: '' },
   tau: { symbol: 'τ', unit: 's' },
