@@ -118,13 +118,17 @@ test('Markdown can be pasted as source, and the undo button works for both', asy
   await expect(page.locator('.ProseMirror')).toHaveText('');
 });
 
-test('looking at the sample lesson changes nothing in it', async ({ page, site }) => {
-  await page.goto(site);
-  await button(page, 'Veidot savu variantu').click();
-  for (const item of await page.locator('nav ol .item').all()) {
-    await item.click();
-    await expect(page.locator('.sourceOnly')).toHaveCount(0);
-    for (const editor of await page.locator('.ProseMirror').all()) await editor.click();
-  }
-  await expect(button(page, 'Atsaukt')).toBeDisabled();
-});
+for (const sample of [0, 1, 2]) {
+  test(`looking at sample lesson ${sample + 1} changes nothing in it`, async ({ page, site }) => {
+    await page.goto(site);
+    await button(page, 'Veidot savu variantu').nth(sample).click();
+    const items = page.locator('nav ol .item');
+    await expect(items.first()).toBeVisible();
+    for (const item of await items.all()) {
+      await item.click();
+      await expect(page.locator('.sourceOnly')).toHaveCount(0);
+      for (const editor of await page.locator('.ProseMirror').all()) await editor.click();
+    }
+    await expect(button(page, 'Atsaukt')).toBeDisabled();
+  });
+}

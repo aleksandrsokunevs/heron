@@ -1,6 +1,6 @@
 // Estimates slide heights without a browser, so that the command line can warn about slides that
 // are too full. The browser tests compare the estimates with real measurements.
-import { paramLimits, PID_PARAM_NAMES, type PidParam } from '@heron/models/pid';
+import { limitsOf, MODELS, settingsOf, type ParamSpec } from '@heron/models';
 import { arrange, imageLimit } from '@heron/player/arrange';
 import { parseMarkdown } from '@heron/player/markdown';
 import { lessonFor, slidesOf, type Block, type BlockOf, type Page } from '@heron/schema';
@@ -77,20 +77,68 @@ function quizHeight({ question, options, explanation }: BlockOf<'quiz'>, area: A
   );
 }
 
-/** Chart with its metrics, or the sliders with the text beside it, whichever is taller. */
+/** Height of the drawing with its metrics, px. */
+function viewHeight(block: BlockOf<'model'>): number {
+  switch (block.model) {
+    case 'pid-step':
+      return block.config.mode === 'open' ? 515 : 540;
+    case 'sequence': {
+      const moves = (block.config.sequence ?? []).join('');
+      const cylinders = new Set(moves.match(/[a-c]/gi)).size || 2;
+      return 64 + 260 + 42 + 44 * cylinders;
+    }
+    case 'calculator':
+      return 260;
+    case 'find-error':
+      return 490;
+    default:
+      return 540;
+  }
+}
+
+function buttonsHeight(block: BlockOf<'model'>): number {
+  switch (block.model) {
+    case 'sequence':
+      return 130;
+    case 'pid-step':
+      return block.config.mode === 'open' ? 50 : 100;
+    case 'on-off':
+    case 'cylinder':
+    case 'resistors':
+    case 'calculator':
+      return 50;
+    default:
+      return 100;
+  }
+}
+
+/** Height of the sliders and buttons beside the drawing, px. */
+function controlsHeight(block: BlockOf<'model'>): number {
+  const { config, locked = [], ranges = {} } = settingsOf(block);
+  const buttons = buttonsHeight(block);
+  if (block.model === 'find-error') {
+    const texts = block.config.spots.map((s) => lines(s.explanation, 350, 20) * 28);
+    return buttons + 80 + texts.reduce((sum, height) => sum + height, 0);
+  }
+  const params = MODELS[block.model].paramsOf(config);
+  if (!params) return buttons;
+  const values = params.resolve(config);
+  const names = params.active(values);
+  const free = names.filter((name) => {
+    const { min, max } = limitsOf(params.params[name] as ParamSpec, ranges[name]);
+    return !locked.includes(name) && min < max;
+  }).length;
+  const choices = Object.entries(params.choices).filter(
+    ([name, choice]) => choice.free && !locked.includes(name),
+  ).length;
+  const fixed = names.some((name) => locked.includes(name) && name !== 'duration');
+  return free * 88 + choices * 85 + (fixed ? 100 : 0) + buttons;
+}
+
+/** Drawing and metrics, or the sliders with the text beside them, whichever is taller. */
 function modelHeight(block: BlockOf<'model'>, aside: readonly Block[]): number {
-  const open = block.config.mode === 'open';
-  const names = PID_PARAM_NAMES.filter(
-    (name) => !open || ['plantGain', 'tau', 'deadTime', 'setpoint', 'duration'].includes(name),
-  );
-  const isFree = (name: PidParam) => {
-    const { min, max } = paramLimits(name, block.ranges);
-    return !block.locked?.includes(name) && min < max;
-  };
-  const free = names.filter(isFree).length;
-  const controls = free * 88 + (free < names.length ? 100 : 0) + (open ? 50 : 100);
   const text = aside.reduce((sum, b) => sum + 20 + blockHeight(b, ASIDE, 180), 0);
-  return Math.max(open ? 515 : 540, controls + text);
+  return Math.max(viewHeight(block), controlsHeight(block) + text);
 }
 
 /** The size of an image is not known here, so it gets the most that the stylesheet allows. */

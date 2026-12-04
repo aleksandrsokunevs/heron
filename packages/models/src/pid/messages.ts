@@ -13,14 +13,7 @@ const dictionary = {
   'param.uMax': 'Izejas augšējā robeža',
   'param.duration': 'Simulācijas ilgums',
   'param.input': 'Ieejas lēciens',
-  'controls.valueOf': '{name}, skaitļa ievade',
-  'controls.group': 'Modeļa parametri',
-  'controls.locked': 'Nemainīgie parametri',
   'controls.showOutput': 'Rādīt regulatora izeju u(t)',
-  'controls.reset': 'Atiestatīt',
-  'controls.compare': 'Salīdzināt',
-  'controls.compareHint': 'Iesaldē pašreizējo līkni pelēkā krāsā',
-  'controls.clearCompare': 'Noņemt salīdzinājumu',
   'chart.time': 'Laiks t, s',
   'chart.y': 'Izeja y(t)',
   'chart.sp': 'Uzdevums',
@@ -29,22 +22,22 @@ const dictionary = {
   'chart.frozen': 'Iesaldētā līkne',
   'chart.label':
     'Grafiks: izeja y(t) {duration} sekundēs. Uzdevums {setpoint}, vērtība beigās {end}, lielākā vērtība {peak}.',
-  'metrics.title': 'Rādītāji',
   'metrics.overshoot': 'Pārregulēšana',
   'metrics.rise': 'Kāpuma laiks (10–⁠90 %)',
   'metrics.settling': 'Nostabilizēšanās laiks (±2 %)',
   'metrics.error': 'Nostabilizētā kļūda',
   'metrics.final': 'Nostabilizētā vērtība',
-  'metrics.before': 'iepriekš {value}',
   'metrics.notReached': 'netiek sasniegts',
   'metrics.notSettled': 'nenostabilizējas',
   'metrics.tooShort': 'vēl nav zināma',
   'describe.intro':
     'Modelis "pid-step" rāda pirmās kārtas objekta ar aizkavi, G(s) = K / (τs + 1) · e^(−θs), reakciju uz uzdevuma lēcienu no 0. Režīmā "closed" objektu vada paralēls PID regulators ar atvasinājuma filtru (N = 10), izejas ierobežojumu un anti-windup. Režīmā "open" regulatora nav: objekta ieeja ir setpoint. Rāda y(t), uzdevumu, pēc izvēles u(t), pārregulēšanu, kāpuma laiku, nostabilizēšanās laiku un nostabilizēto kļūdu.',
-  'describe.params': 'Parametri (noklusējums; robežas):',
-  'describe.defaultDuration': '10·tau + deadTime, ne vairāk par {max}',
-  'describe.locked':
-    'Laukā "locked" uzskaita parametrus, kurus skolēns nedrīkst mainīt. Laukā "ranges" var sašaurināt slīdņu robežas, piemēram, {"kp": {"max": 10}}; sākuma vērtībai jābūt šajās robežās. uMin jābūt mazākam par uMax.',
+  'describe.notes': 'uMin jābūt mazākam par uMax. Bez duration tas ir 10·tau + deadTime.',
+  title: 'PID regulators',
+  mode: 'Veids',
+  'mode.closed': 'Regulēšanas cilpa ar PID regulatoru',
+  'mode.open': 'Tikai objekts, bez regulatora',
+  conflict: 'uMin jābūt mazākam par uMax',
 };
 
 export const t = createTranslator(dictionary);

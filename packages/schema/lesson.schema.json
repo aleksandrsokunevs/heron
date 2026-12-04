@@ -259,291 +259,1415 @@
                   "additionalProperties": false
                 },
                 {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-                    },
-                    "visibleIn": {
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "training",
-                          "presentation"
-                        ]
-                      }
-                    },
-                    "type": {
-                      "type": "string",
-                      "const": "model"
-                    },
-                    "model": {
-                      "type": "string",
-                      "const": "pid-step"
-                    },
-                    "version": {
-                      "type": "number",
-                      "const": 1
-                    },
-                    "config": {
+                  "oneOf": [
+                    {
                       "type": "object",
                       "properties": {
-                        "mode": {
+                        "id": {
                           "type": "string",
-                          "enum": [
-                            "closed",
-                            "open"
-                          ]
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                         },
-                        "kp": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 50
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
                         },
-                        "ki": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 20
+                        "type": {
+                          "type": "string",
+                          "const": "model"
                         },
-                        "kd": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 20
+                        "model": {
+                          "type": "string",
+                          "const": "pid-step"
                         },
-                        "plantGain": {
+                        "version": {
                           "type": "number",
-                          "minimum": 0.1,
-                          "maximum": 10
+                          "const": 1
                         },
-                        "tau": {
-                          "type": "number",
-                          "minimum": 0.1,
-                          "maximum": 100
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "closed",
+                                "open"
+                              ]
+                            },
+                            "kp": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            },
+                            "ki": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "kd": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "plantGain": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 10
+                            },
+                            "tau": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 100
+                            },
+                            "deadTime": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            },
+                            "setpoint": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 100
+                            },
+                            "uMin": {
+                              "type": "number",
+                              "minimum": -1000,
+                              "maximum": 0
+                            },
+                            "uMax": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000
+                            },
+                            "duration": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "deadTime": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 50
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "kp",
+                              "ki",
+                              "kd",
+                              "plantGain",
+                              "tau",
+                              "deadTime",
+                              "setpoint",
+                              "uMin",
+                              "uMax",
+                              "duration"
+                            ]
+                          }
                         },
-                        "setpoint": {
-                          "type": "number",
-                          "minimum": 0.1,
-                          "maximum": 100
-                        },
-                        "uMin": {
-                          "type": "number",
-                          "minimum": -1000,
-                          "maximum": 0
-                        },
-                        "uMax": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1000
-                        },
-                        "duration": {
-                          "type": "number",
-                          "minimum": 1,
-                          "maximum": 1000
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "kp": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 50
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 50
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "ki": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "kd": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "plantGain": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 10
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 10
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "tau": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 100
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 100
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "deadTime": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 50
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 50
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "setpoint": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 100
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 100
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "uMin": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": -1000,
+                                  "maximum": 0
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": -1000,
+                                  "maximum": 0
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "uMax": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "duration": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 1000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 1000
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
                         }
                       },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
                       "additionalProperties": false
                     },
-                    "locked": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "kp",
-                          "ki",
-                          "kd",
-                          "plantGain",
-                          "tau",
-                          "deadTime",
-                          "setpoint",
-                          "uMin",
-                          "uMax",
-                          "duration"
-                        ]
-                      }
-                    },
-                    "ranges": {
+                    {
                       "type": "object",
                       "properties": {
-                        "kp": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "on-off"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
                           "type": "object",
                           "properties": {
-                            "min": {
+                            "setpoint": {
                               "type": "number",
                               "minimum": 0,
-                              "maximum": 50
+                              "maximum": 300
                             },
-                            "max": {
+                            "hysteresis": {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 40
+                            },
+                            "ambient": {
+                              "type": "number",
+                              "minimum": -20,
+                              "maximum": 40
+                            },
+                            "heating": {
+                              "type": "number",
+                              "minimum": 5,
+                              "maximum": 400
+                            },
+                            "tau": {
+                              "type": "number",
+                              "minimum": 10,
+                              "maximum": 3600
+                            },
+                            "deadTime": {
                               "type": "number",
                               "minimum": 0,
-                              "maximum": 50
+                              "maximum": 300
+                            },
+                            "duration": {
+                              "type": "number",
+                              "minimum": 60,
+                              "maximum": 14400
                             }
                           },
                           "additionalProperties": false
                         },
-                        "ki": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 20
-                            },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 20
-                            }
-                          },
-                          "additionalProperties": false
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "setpoint",
+                              "hysteresis",
+                              "ambient",
+                              "heating",
+                              "tau",
+                              "deadTime",
+                              "duration"
+                            ]
+                          }
                         },
-                        "kd": {
+                        "ranges": {
                           "type": "object",
                           "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 20
+                            "setpoint": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 300
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 300
+                                }
+                              },
+                              "additionalProperties": false
                             },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 20
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "plantGain": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0.1,
-                              "maximum": 10
+                            "hysteresis": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.5,
+                                  "maximum": 40
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.5,
+                                  "maximum": 40
+                                }
+                              },
+                              "additionalProperties": false
                             },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0.1,
-                              "maximum": 10
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "tau": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0.1,
-                              "maximum": 100
+                            "ambient": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": -20,
+                                  "maximum": 40
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": -20,
+                                  "maximum": 40
+                                }
+                              },
+                              "additionalProperties": false
                             },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0.1,
-                              "maximum": 100
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "deadTime": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 50
+                            "heating": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 5,
+                                  "maximum": 400
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 5,
+                                  "maximum": 400
+                                }
+                              },
+                              "additionalProperties": false
                             },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 50
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "setpoint": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0.1,
-                              "maximum": 100
+                            "tau": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 3600
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 3600
+                                }
+                              },
+                              "additionalProperties": false
                             },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0.1,
-                              "maximum": 100
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "uMin": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": -1000,
-                              "maximum": 0
+                            "deadTime": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 300
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 300
+                                }
+                              },
+                              "additionalProperties": false
                             },
-                            "max": {
-                              "type": "number",
-                              "minimum": -1000,
-                              "maximum": 0
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "uMax": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 1000
-                            },
-                            "max": {
-                              "type": "number",
-                              "minimum": 0,
-                              "maximum": 1000
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "duration": {
-                          "type": "object",
-                          "properties": {
-                            "min": {
-                              "type": "number",
-                              "minimum": 1,
-                              "maximum": 1000
-                            },
-                            "max": {
-                              "type": "number",
-                              "minimum": 1,
-                              "maximum": 1000
+                            "duration": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 60,
+                                  "maximum": 14400
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 60,
+                                  "maximum": 14400
+                                }
+                              },
+                              "additionalProperties": false
                             }
                           },
                           "additionalProperties": false
                         }
                       },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "cylinder"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "extend",
+                                "retract"
+                              ]
+                            },
+                            "pressure": {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 10
+                            },
+                            "piston": {
+                              "type": "number",
+                              "minimum": 8,
+                              "maximum": 200
+                            },
+                            "rod": {
+                              "type": "number",
+                              "minimum": 3,
+                              "maximum": 60
+                            },
+                            "stroke": {
+                              "type": "number",
+                              "minimum": 5,
+                              "maximum": 1000
+                            },
+                            "valve": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 15
+                            },
+                            "throttle": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 100
+                            },
+                            "load": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 30000
+                            },
+                            "friction": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "pressure",
+                              "piston",
+                              "rod",
+                              "stroke",
+                              "valve",
+                              "throttle",
+                              "load",
+                              "friction",
+                              "direction"
+                            ]
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "pressure": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.5,
+                                  "maximum": 10
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.5,
+                                  "maximum": 10
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "piston": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 8,
+                                  "maximum": 200
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 8,
+                                  "maximum": 200
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "rod": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 3,
+                                  "maximum": 60
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 3,
+                                  "maximum": 60
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "stroke": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 5,
+                                  "maximum": 1000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 5,
+                                  "maximum": 1000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "valve": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 15
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 15
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "throttle": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 100
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 100
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "load": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 30000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 30000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "friction": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 50
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 50
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "sequence"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "sequence": {
+                              "minItems": 2,
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "failed": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stepTime": {
+                              "type": "number",
+                              "minimum": 0.3,
+                              "maximum": 5
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "stepTime"
+                            ]
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "stepTime": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.3,
+                                  "maximum": 5
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.3,
+                                  "maximum": 5
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "resistors"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "circuit": {
+                              "type": "string",
+                              "enum": [
+                                "single",
+                                "series",
+                                "parallel"
+                              ]
+                            },
+                            "voltage": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 400
+                            },
+                            "r1": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000000
+                            },
+                            "r2": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "voltage",
+                              "r1",
+                              "r2"
+                            ]
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "voltage": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 400
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 400
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "r1": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 1000000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 1000000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "r2": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 1000000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 1000000
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "rc-rl"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "circuit": {
+                              "type": "string",
+                              "enum": [
+                                "rc",
+                                "rl"
+                              ]
+                            },
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "on",
+                                "off"
+                              ]
+                            },
+                            "voltage": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 400
+                            },
+                            "resistance": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 1000
+                            },
+                            "capacitance": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 10000
+                            },
+                            "coilResistance": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 1000
+                            },
+                            "inductance": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 10000
+                            },
+                            "duration": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 1000000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "voltage",
+                              "resistance",
+                              "capacitance",
+                              "coilResistance",
+                              "inductance",
+                              "duration",
+                              "action"
+                            ]
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "voltage": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 400
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 400
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "resistance": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 1000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 1000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "capacitance": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 10000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 10000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "coilResistance": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 1000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 1000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "inductance": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 10000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 10000
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "duration": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 1000000
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 1000000
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "calculator"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "formula": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "result": {
+                              "type": "object",
+                              "properties": {
+                                "symbol": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "pattern": "^\\p{L}[\\p{L}\\p{N}]*(_[\\p{L}\\p{N}]+)?$"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "unit": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "symbol",
+                                "label",
+                                "unit"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "variables": {
+                              "minItems": 1,
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "pattern": "^\\p{L}[\\p{L}\\p{N}]*(_[\\p{L}\\p{N}]+)?$"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "unit": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  },
+                                  "min": {
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "type": "number"
+                                  },
+                                  "step": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "label",
+                                  "unit",
+                                  "value",
+                                  "min",
+                                  "max"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "formula",
+                            "result",
+                            "variables"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "find-error"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "alt": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "question": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "spots": {
+                              "minItems": 1,
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "y": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "radius": {
+                                    "type": "number",
+                                    "minimum": 1,
+                                    "maximum": 30
+                                  },
+                                  "explanation": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "x",
+                                  "y",
+                                  "radius",
+                                  "explanation"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "src",
+                            "alt",
+                            "spots"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
                       "additionalProperties": false
                     }
-                  },
-                  "required": [
-                    "id",
-                    "type",
-                    "model",
-                    "version",
-                    "config"
-                  ],
-                  "additionalProperties": false
+                  ]
                 },
                 {
                   "type": "object",

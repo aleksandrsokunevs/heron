@@ -336,7 +336,7 @@ export const t = createTranslator({
   'block.text': 'Teksts',
   'block.image': 'Attēls',
   'block.formula': 'Formula',
-  'block.model': 'PID modelis',
+  'block.model': 'Modelis',
   'block.quiz': 'Jautājums',
   'block.teacherNote': 'Skolotāja piezīme',
   'block.add': 'Pievienot:',
@@ -400,9 +400,6 @@ export const t = createTranslator({
   'quiz.addOption': 'Pievienot variantu',
   'quiz.removeOption': 'Dzēst {letter} variantu',
 
-  'model.mode': 'Veids',
-  'model.closed': 'Regulēšanas cilpa ar PID regulatoru',
-  'model.open': 'Tikai objekts, bez regulatora',
   'model.parameter': 'Parametrs',
   'model.value': 'Sākuma vērtība',
   'model.locked': 'Nemainīgs',
@@ -410,6 +407,40 @@ export const t = createTranslator({
   'model.max': 'Slīdnis līdz',
   'model.cell': '{name}: {column}',
   'model.hint': 'Tukšs lauks nozīmē pelēko noklusējuma vērtību.',
+  'area.control': 'Vadība',
+  'area.pneumatics': 'Pneimatika',
+  'area.electronics': 'Elektronika',
+  'area.common': 'Kopīgie',
+
+  'sequence.steps': 'Soļu secība',
+  'sequence.stepsHint':
+    'Piemēram, A+ B+ B- A-. Plus izbīda, mīnuss ievelk cilindru A, B vai C. Vienlaicīgas kustības raksti kopā: A+B+.',
+  'sequence.failed': 'Sākumā bojātie gala slēdži',
+  'sequence.failedHint': 'Nav obligāts. Piemēram, b1: secība apstājas pirms soļa, kuram to vajag.',
+
+  'calculator.formula': 'Formula',
+  'calculator.formulaHint':
+    'Piemēram, p * pi * D^2 / 4. Var lietot + - * / ^, iekavas, sqrt, sin, cos, tan, exp, ln, log, abs. Vienības pārrēķina pats.',
+  'calculator.symbol': 'Rezultāta apzīmējums',
+  'calculator.result': 'Rezultāta nosaukums',
+  'calculator.unit': 'Vienība',
+  'calculator.name': 'Apzīmējums',
+  'calculator.label': 'Mainīgā nosaukums',
+  'calculator.add': 'Pievienot mainīgo',
+  'calculator.remove': 'Dzēst mainīgo {name}',
+
+  'findError.altHint': 'Apraksti shēmu, bet neatklāj kļūdu.',
+  'findError.question': 'Uzdevums',
+  'findError.questionHint': 'Ja tukšs: "Kur shēmā ir kļūda? Klikšķini uz tās vietas."',
+  'findError.hint': 'Klikšķini uz kļūdas vietas attēlā. Aplis rāda, cik precīzi skolēnam jātrāpa.',
+  'findError.spots': 'Kļūdu vietas',
+  'findError.spot': '{number}. kļūda',
+  'findError.explanation': 'Kas nav pareizi un kā jābūt',
+  'findError.x': 'No kreisās, %',
+  'findError.y': 'No augšas, %',
+  'findError.radius': 'Rādiuss, %',
+  'findError.add': 'Pievienot kļūdu',
+  'findError.remove': 'Dzēst {number}. kļūdu',
 
   'field.title': 'Nosaukums',
   'field.goal': 'Mērķis',
@@ -437,6 +468,7 @@ export const t = createTranslator({
   'field.explanation': 'Skaidrojums pēc atbildes',
 
   'where.titleSlide': 'Titulslaids',
+  'where.variable': '{number}. mainīgais',
   'where.page': '{number}. lapa',
   image: 'attēla fails "{src}" redaktoram nav pieejams; izvēlies attēlu no glabātuves',
 

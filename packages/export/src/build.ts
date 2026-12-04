@@ -36,6 +36,30 @@ export function completeTemplate(player: string, licences: string): string {
     .replace(LESSON, () => `${LESSON}\n${texts}`);
 }
 
+/** Formula fonts that only these commands use; together they are an eighth of the file. */
+const RARE_FONTS: readonly [family: string, commands: RegExp][] = [
+  ['KaTeX_Caligraphic', /\\(math)?cal\b/],
+  ['KaTeX_Fraktur', /\\(math)?frak\b/],
+  ['KaTeX_SansSerif', /\\(mathsf|textsf|sf)/],
+  ['KaTeX_Script', /\\mathscr\b/],
+  ['KaTeX_Typewriter', /\\(mathtt|texttt|tt|verb)\b/],
+];
+
+/** Leaves out the fonts that no formula of the lesson can need. */
+function withoutRareFonts(template: string, lesson: Lesson): string {
+  const text = JSON.stringify(lesson);
+  // Mathematical letters typed as such, for example ℒ as 𝓛, choose these fonts by themselves.
+  if (/[\u{1d400}-\u{1d7ff}]/u.test(text)) return template;
+  return RARE_FONTS.filter(([, commands]) => !commands.test(text)).reduce(
+    (html, [family]) =>
+      html.replace(
+        new RegExp(`@font-face ?\\{[^{}]*font-family: ?"?${family}\\b[^{}]*\\}`, 'g'),
+        '',
+      ),
+    template,
+  );
+}
+
 /** The finished page of one target. Content of the other target is not in the result at all. */
 export function buildHtml(
   template: string,
@@ -43,7 +67,8 @@ export function buildHtml(
   target: Target,
   { assets = {}, brand = null }: { assets?: Assets | undefined; brand?: Brand | null } = {},
 ): string {
-  const html = embedLesson(template, { lesson: lessonFor(lesson, target), assets });
+  const seen = lessonFor(lesson, target);
+  const html = embedLesson(withoutRareFonts(template, seen), { lesson: seen, assets });
   return brand ? embedBrand(html, brand) : html;
 }
 

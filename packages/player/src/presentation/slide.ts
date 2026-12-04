@@ -1,4 +1,4 @@
-import type { PidViewEvent } from '@heron/models/pid/element';
+import type { ModelViewEvent } from '@heron/models/elements';
 import type { Block, Brand, Lesson, Page } from '@heron/schema';
 import { html, LitElement, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
@@ -155,7 +155,7 @@ export class HeronSlide extends LitElement {
       return this.content.model(block, {
         view: state.models[block.id] ?? null,
         unlocked: state.unlocked,
-        onChange: ({ detail }: PidViewEvent) =>
+        onChange: ({ detail }: ModelViewEvent) =>
           deck.update({ models: { ...deck.state.models, [block.id]: detail } }),
         ...(aside.length > 0 && { aside: aside.map((b) => this.content.render(b)) }),
       });

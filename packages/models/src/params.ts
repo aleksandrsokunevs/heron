@@ -26,7 +26,7 @@ export type Choice = {
 export type Values = Readonly<Record<string, number | string>>;
 export type ValuesInput = Readonly<Record<string, unknown>>;
 
-export function paramLimits(
+export function limitsOf(
   spec: ParamSpec,
   range: ParamRange | undefined,
 ): { min: number; max: number } {
@@ -61,3 +61,22 @@ export function fillIn(
   }
   return values;
 }
+
+/** Models that have neither sliders nor choices still have a definition. */
+export type ModelArea = 'control' | 'pneumatics' | 'electronics' | 'common';
+
+export type ModelDefinition = {
+  model: string;
+  title: string;
+  area: ModelArea;
+  /** Depends on the configuration where the lesson itself defines the variables. */
+  paramsOf(config: ValuesInput): ParamModel | null;
+  /** What a new block starts with. */
+  preset: {
+    config: ValuesInput;
+    locked?: readonly string[];
+    ranges?: ParamRanges;
+  };
+  /** Plain-text description for AI prompts. */
+  describe(): string;
+};

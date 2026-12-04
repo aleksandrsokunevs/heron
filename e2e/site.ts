@@ -22,6 +22,8 @@ export const test = base.extend<{ site: string }>({
           // Firefox also warns about pages that are left while they are still loading.
           // A refusal of the server is shown to the person, and Chromium writes it here as well.
           if (m.location().url.includes('/api/') && /status of 4\d\d/.test(m.text())) return;
+          // Firefox reports a font as an error when the page is left before it arrives (binding aborted).
+          if (/downloadable font: download failed.*status=2152398850/.test(m.text())) return;
           if (m.type() === 'error') problems.push(`console: ${m.text()}`);
         });
         page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
@@ -51,3 +53,9 @@ export const storedLessons = async (page: Page, site: string) => {
 };
 
 export { expect };
+
+/** Chooses a model in the menu under the blocks of the open page. */
+export async function addModel(page: Page, title = 'PID regulators'): Promise<void> {
+  await page.locator('[data-add=model]').click();
+  await page.getByRole('button', { name: title, exact: true }).click();
+}

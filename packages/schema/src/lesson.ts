@@ -1,9 +1,5 @@
-import {
-  pidConfigSchema,
-  pidParamSchema,
-  pidRangesSchema,
-  valuesOutsideRanges,
-} from '@heron/models/pid/schema';
+import type { ModelId } from '@heron/models';
+import { checkModel, modelFields } from '@heron/models/schema';
 import { z } from 'zod';
 import { t } from './messages.ts';
 import { TARGETS, TITLE_SLIDE_ID } from './targets.ts';
@@ -39,23 +35,33 @@ const imageBlock = z.strictObject({
   credit: text.optional(),
 });
 
-const modelBlock = z
-  .strictObject({
-    id,
-    visibleIn,
-    type: z.literal('model'),
-    model: z.literal('pid-step'),
-    version: z.literal(1),
-    config: pidConfigSchema,
-    locked: z.array(pidParamSchema).optional(),
-    /** Narrower slider limits for this lesson. */
-    ranges: pidRangesSchema.optional(),
-  })
-  .superRefine((block, ctx) => {
-    for (const { name, message } of valuesOutsideRanges(block.config, block.ranges ?? {})) {
-      ctx.addIssue({ code: 'custom', path: ['ranges', name], message });
-    }
-  });
+/** Each model has its own fields besides the ones that all blocks with a model share. */
+const modelBlock = <M extends ModelId, F extends z.ZodRawShape>(model: M, fields: F) =>
+  z
+    .strictObject({
+      id,
+      visibleIn,
+      type: z.literal('model'),
+      model: z.literal(model),
+      version: z.literal(1),
+      ...fields,
+    })
+    .superRefine((block, ctx) => {
+      for (const { path, message } of checkModel(model, block as never)) {
+        ctx.addIssue({ code: 'custom', path, message });
+      }
+    });
+
+const modelBlocks = z.discriminatedUnion('model', [
+  modelBlock('pid-step', modelFields['pid-step']),
+  modelBlock('on-off', modelFields['on-off']),
+  modelBlock('cylinder', modelFields.cylinder),
+  modelBlock('sequence', modelFields.sequence),
+  modelBlock('resistors', modelFields.resistors),
+  modelBlock('rc-rl', modelFields['rc-rl']),
+  modelBlock('calculator', modelFields.calculator),
+  modelBlock('find-error', modelFields['find-error']),
+]);
 
 const quizBlock = z
   .strictObject({
@@ -88,7 +94,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   textBlock,
   formulaBlock,
   imageBlock,
-  modelBlock,
+  modelBlocks,
   quizBlock,
   teacherNoteBlock,
 ]);

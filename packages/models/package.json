@@ -5,11 +5,16 @@
   "license": "EUPL-1.2",
   "type": "module",
   "exports": {
+    ".": "./src/registry.ts",
     "./i18n": "./src/i18n.ts",
+    "./schema": "./src/schema.ts",
+    "./elements": "./src/elements.ts",
     "./pid": "./src/pid/index.ts",
-    "./pid/schema": "./src/pid/schema.ts",
     "./pid/element": "./src/pid/element.ts",
-    "./pid/messages": "./src/pid/messages.ts"
+    "./rc-rl": "./src/rc-rl/simulate.ts",
+    "./cylinder": "./src/cylinder/simulate.ts",
+    "./sequence": "./src/sequence/simulate.ts",
+    "./calculator": "./src/calculator/definition.ts"
   },
   "dependencies": {
     "lit": "^3.3.3",

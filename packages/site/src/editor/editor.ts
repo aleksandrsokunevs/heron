@@ -1,3 +1,4 @@
+import { MODEL_IDS, MODELS, type ModelId } from '@heron/models';
 import { fullSlides } from '@heron/export/slide-size';
 import { arrange } from '@heron/player/arrange';
 import { imagesOf } from '@heron/player/images';
@@ -32,7 +33,7 @@ import {
   type BlockType,
   type Visibility,
 } from '../edit.ts';
-import { findProblems, targetProblem, type Problem } from '../issues.ts';
+import { blockTitle, findProblems, targetProblem, type Problem } from '../issues.ts';
 import '../library/image-field.ts';
 import type { ImageEvent } from '../library/image-field.ts';
 import { ImageError } from '../library/images.ts';
@@ -223,15 +224,15 @@ export class HeronEditor extends LitElement {
     this.querySelector('.form')?.scrollTo(0, 0);
   }
 
-  private async addBlock(type: BlockType): Promise<void> {
+  private async addBlock(type: BlockType, model?: ModelId): Promise<void> {
     if (!this.lesson) return;
-    this.change(addBlock(this.lesson, this.selected, type));
+    this.change(addBlock(this.lesson, this.selected, type, model));
     await this.updateComplete;
     const block = [...this.querySelectorAll('.block')].at(-1);
     block?.scrollIntoView({ block: 'nearest' });
     block
       ?.querySelector<HTMLElement>(
-        '.body :is(heron-rich-text, heron-formula, heron-image-field, textarea, select)',
+        '.body :is(heron-rich-text, heron-formula, heron-image-field, textarea, select, input)',
       )
       ?.focus();
   }
@@ -558,13 +559,47 @@ export class HeronEditor extends LitElement {
       )}
       <div class="add">
         <span>${t('block.add')}</span>
-        ${BLOCK_TYPES.map(
-          (type) =>
-            html`<button type="button" data-add=${type} @click=${() => this.addBlock(type)}>
-              ${t(`block.${type}`)}
-            </button>`,
+        ${BLOCK_TYPES.map((type) =>
+          type === 'model'
+            ? this.renderModelMenu()
+            : html`<button type="button" data-add=${type} @click=${() => this.addBlock(type)}>
+                ${t(`block.${type}`)}
+              </button>`,
         )}
       </div>`;
+  }
+
+  private renderModelMenu() {
+    const areas = [...new Set(MODEL_IDS.map((id) => MODELS[id].area))];
+    const choose = (event: Event, model: ModelId) => {
+      (event.target as HTMLElement).closest('details')?.removeAttribute('open');
+      void this.addBlock('model', model);
+    };
+    return html`<details
+      class="models"
+      @keydown=${(event: KeyboardEvent) => {
+        const menu = event.currentTarget as HTMLDetailsElement;
+        if (event.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }}
+    >
+      <summary class="button" data-add="model">${t('block.model')}</summary>
+      <div>
+        ${areas.map(
+          (area) =>
+            html`<section>
+              <h4>${t(`area.${area}`)}</h4>
+              ${MODEL_IDS.filter((id) => MODELS[id].area === area).map(
+                (id) =>
+                  html`<button type="button" data-model=${id} @click=${(e: Event) => choose(e, id)}>
+                    ${MODELS[id].title}
+                  </button>`,
+              )}
+            </section>`,
+        )}
+      </div>
+    </details>`;
   }
 
   /** A slide with a model is always divided in the same way, so there is nothing to choose. */
@@ -609,7 +644,7 @@ export class HeronEditor extends LitElement {
     blocks: Block[],
     setBlocks: (blocks: Block[], field?: string) => void,
   ) {
-    const type = t(`block.${block.type}`);
+    const type = blockTitle(block);
     const tool = (
       name: 'up' | 'down' | 'remove',
       sign: string,

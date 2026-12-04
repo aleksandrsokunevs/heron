@@ -6,6 +6,11 @@ export type ImageUse = { src: string; path: string };
 
 const blockImages = (block: Block): { src: string; field: string }[] => {
   if (block.type === 'image') return block.src ? [{ src: block.src, field: 'src' }] : [];
+  if (block.type === 'model') {
+    return 'src' in block.config && block.config.src
+      ? [{ src: block.config.src, field: 'config.src' }]
+      : [];
+  }
   if (!('markdown' in block)) return [];
   return imageSources(block.markdown).map((src) => ({ src, field: 'markdown' }));
 };
@@ -48,6 +53,9 @@ export function replaceImages(lesson: Lesson, replace: (src: string) => string):
       ...page,
       blocks: page.blocks.map((block) => {
         if (block.type === 'image') return { ...block, src: replace(block.src) };
+        if (block.type === 'model' && block.model === 'find-error') {
+          return { ...block, config: { ...block.config, src: replace(block.config.src) } };
+        }
         return 'markdown' in block ? { ...block, markdown: inText(block.markdown) } : block;
       }),
     })),

@@ -1,3 +1,4 @@
+import { MODEL_IDS } from '@heron/models';
 import { validateLesson, type Lesson, type Page } from '@heron/schema';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -50,9 +51,32 @@ describe('editing a lesson', () => {
     expect(isEditable(lesson)).toBe(true);
   });
 
-  it('adds a model that is valid at once', () => {
-    const lesson = addBlock(sample(), 0, 'model');
-    expect(validateLesson(lesson).ok).toBe(true);
+  it.each(MODEL_IDS)(
+    'adds the model %s that is valid at once, or explains what is missing',
+    (id) => {
+      const lesson = addBlock(sample(), 0, 'model', id);
+      expect(isEditable(lesson)).toBe(true);
+      const problems = texts(lesson);
+      if (id === 'find-error') {
+        expect(problems).toContain(
+          '1. lapa, Atrodi kļūdu shēmā, Kļūdu vietas: attēlā vēl nav atzīmēta kļūda',
+        );
+      } else expect(problems).toEqual([]);
+    },
+  );
+
+  it('names the variable or parameter that has a problem', () => {
+    const lesson = addBlock(sample(), 0, 'model', 'calculator');
+    const block = lesson.pages[0]?.blocks.at(-1);
+    if (block?.type !== 'model' || block.model !== 'calculator') throw new Error('No calculator');
+    block.config.formula = 'p + D';
+    expect(texts(lesson)).toEqual([
+      '1. lapa, Formulu kalkulators, Formula: formulā ir saskaitītas vai salīdzinātas dažādas vienības',
+    ]);
+    block.config.variables[1] = { ...block.config.variables[1], unit: 'xyz' } as never;
+    expect(texts(lesson)).toEqual([
+      '1. lapa, Formulu kalkulators, 2. mainīgais: nav zināma vienība "xyz"',
+    ]);
   });
 
   it('leaves visibleIn out when the item is visible everywhere', () => {

@@ -97,7 +97,7 @@ main {
 .page > * + * {
   margin-top: 1.5rem;
 }
-.page > heron-pid-step {
+.page > .model {
   padding: 1.25rem 0;
   border-block: 1px solid var(--line);
 }
@@ -262,7 +262,7 @@ footer {
   h3 {
     break-after: avoid;
   }
-  heron-pid-step,
+  .model,
   heron-quiz,
   .image,
   .formula {

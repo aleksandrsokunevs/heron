@@ -1,5 +1,6 @@
+import { limitsOf } from '@heron/models';
 import {
-  paramLimits,
+  PID_PARAMS,
   resolvePidConfig,
   simulatePidStep,
   type PidConfigInput,
@@ -16,12 +17,12 @@ const lesson = (result.ok ? result.lesson : expect.fail(JSON.stringify(result)))
 
 function run(modelId: string, change: PidConfigInput) {
   const block = lesson.pages.flatMap((p) => p.blocks).find((b) => b.id === modelId);
-  if (block?.type !== 'model') throw new Error(`No model ${modelId}`);
+  if (block?.type !== 'model' || block.model !== 'pid-step') throw new Error(`No model ${modelId}`);
   const changed = Object.keys(change);
   expect(block.locked?.filter((name) => changed.includes(name))).toEqual([]);
   // The learner must be able to set every value that the text mentions.
   for (const name of changed as PidParam[]) {
-    const { min, max } = paramLimits(name, block.ranges);
+    const { min, max } = limitsOf(PID_PARAMS[name], block.ranges?.[name]);
     expect(change[name]).toBeGreaterThanOrEqual(min);
     expect(change[name]).toBeLessThanOrEqual(max);
   }

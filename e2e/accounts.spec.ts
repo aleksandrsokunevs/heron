@@ -62,14 +62,16 @@ test('feedback goes to the administrator and the answer comes back', async ({ br
   const anna = await enter(browser, site, ANNA);
   await anna.goto(`${site.url}library.html`);
   await anna.getByRole('button', { name: 'Atsauksme' }).click();
-  await anna.getByLabel('Ideja').check();
+  // With the keyboard: now and then no mouse event reaches this part of the page in the test Firefox.
+  await anna.getByLabel('Ideja').press('Space');
+  await expect(anna.getByLabel('Ideja')).toBeChecked();
   await anna.getByLabel('Ko gribi pateikt?').fill('Vajag mapes\nun apakšmapes');
-  await anna.getByRole('button', { name: 'Sūtīt' }).click();
+  await anna.getByRole('button', { name: 'Sūtīt' }).press('Enter');
   await expect(anna.getByText('Paldies!')).toBeVisible();
 
   const admin = await enter(browser, site, ADMIN);
   await admin.getByRole('link', { name: 'Atsauksmes: 1 jaunas' }).click();
-  await admin.getByRole('button', { name: /Vajag mapes/ }).click();
+  await admin.getByRole('button', { name: /Vajag mapes/ }).press('Enter');
   await expect(admin.getByText(/Avotu glabātuve, (Chrome|Firefox)/)).toBeVisible();
   await admin.getByLabel('Atbilde').fill('Laba doma!');
   await admin.getByRole('button', { name: 'Sūtīt' }).click();
@@ -81,7 +83,7 @@ test('feedback goes to the administrator and the answer comes back', async ({ br
 
   await anna.goto(site.url);
   await anna.getByRole('link', { name: 'Atsauksmes: 1 jaunas' }).click();
-  await anna.getByRole('button', { name: /jaunums · Ideja · Izdarīta/ }).click();
+  await anna.getByRole('button', { name: /jaunums · Ideja · Izdarīta/ }).press('Enter');
   await expect(anna.getByText('Laba doma!')).toBeVisible();
   await expect(anna.getByLabel('Statuss')).toHaveCount(0);
   await anna.goto(site.url);

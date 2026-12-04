@@ -66,8 +66,9 @@ heron-slide {
 .slide .text > :last-child {
   margin-bottom: 0;
 }
-.slide heron-pid-step {
+.slide .model {
   font-size: 20px;
+  --model-image-height: 450px;
   --heron-print-chart-width: none;
 }
 .slide .aside {

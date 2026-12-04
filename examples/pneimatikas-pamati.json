@@ -1,0 +1,207 @@
+{
+  "$schema": "../packages/schema/lesson.schema.json",
+  "schemaVersion": 0,
+  "id": "pneimatikas-pamati",
+  "title": "Pneimatikas pamati",
+  "goal": "Aprēķināt cilindra spēku pēc spiediena un diametra.\nPaskaidrot, kas nosaka cilindra ātrumu.\nIzsekot cilindru secībai pēc gala slēdžu signāliem.",
+  "titleSlide": {
+    "layout": "dark"
+  },
+  "language": "lv",
+  "meta": {
+    "authors": ["Aleksandrs Okuņevs"],
+    "rightsHolder": "Aleksandrs Okuņevs",
+    "license": "CC-BY-SA-4.0",
+    "origin": "Heron paraugs",
+    "createdAt": "2026-12-04"
+  },
+  "pages": [
+    {
+      "id": "speks",
+      "title": "Spēks no spiediena",
+      "blocks": [
+        {
+          "id": "speks-teksts",
+          "visibleIn": ["training"],
+          "type": "text",
+          "markdown": "Saspiests gaiss spiež uz katru virzuļa laukuma daļu vienādi. Tāpēc spēks ir spiediens reiz laukums: **F = p · A**. Apaļam virzulim laukums ir A = π · D² / 4.\n\nSpiedienu pneimatikā parasti raksta bāros virs atmosfēras. 1 bar = 100 000 Pa, tātad 1 bar uz 1 cm² dod 10 N.\n\nMaini spiedienu un diametru. Kas notiek ar spēku, ja diametru palielina divas reizes?"
+        },
+        {
+          "id": "speks-slaids",
+          "visibleIn": ["presentation"],
+          "type": "text",
+          "markdown": "**F = p · A**\n\nKas notiek ar spēku, ja spiedienu palielina divas reizes? Un ja divas reizes palielina diametru?"
+        },
+        {
+          "id": "modelis-speks",
+          "type": "model",
+          "model": "calculator",
+          "version": 1,
+          "config": {
+            "formula": "p * pi * D^2 / 4",
+            "result": {
+              "symbol": "F",
+              "label": "Spēks",
+              "unit": "N"
+            },
+            "variables": [
+              {
+                "name": "p",
+                "label": "Spiediens",
+                "unit": "bar",
+                "value": 6,
+                "min": 1,
+                "max": 10,
+                "step": 0.5
+              },
+              {
+                "name": "D",
+                "label": "Virzuļa diametrs",
+                "unit": "mm",
+                "value": 25,
+                "min": 10,
+                "max": 100,
+                "step": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "jautajums-speks",
+          "visibleIn": ["training"],
+          "type": "quiz",
+          "question": "Cilindru ar virzuļa diametru 25 mm nomaina pret 50 mm. Spiediens paliek 6 bar. Kā mainās spēks?",
+          "options": ["Paliek tāds pats", "Kļūst 2 reizes lielāks", "Kļūst 4 reizes lielāks"],
+          "correct": 2,
+          "explanation": "Laukums ir atkarīgs no diametra kvadrāta: 2² = 4. Spēks pieaug no 295 N uz 1178 N."
+        },
+        {
+          "id": "piezime-speks",
+          "type": "teacherNote",
+          "markdown": "Vispirms ļauj minēt, tad maini D no 25 uz 50 mm: 295 N kļūst par 1178 N. Biežākā kļūda ir domāt, ka divreiz lielāks diametrs dod divreiz lielāku spēku."
+        }
+      ]
+    },
+    {
+      "id": "atrums",
+      "title": "Cilindra spēks un ātrums",
+      "blocks": [
+        {
+          "id": "atrums-teksts",
+          "visibleIn": ["training"],
+          "type": "text",
+          "markdown": "Ievelkot cilindru, gaiss spiež tikai uz gredzenu ap kātu, tāpēc ievilkšanas spēks ir mazāks. Daļa spēka vēl zūd blīvju berzē.\n\nĀtrumu nosaka tas, cik ātri gaiss var ieplūst un izplūst. Parasti ierobežo **izplūdi** ar droseli: virzulis tad balstās uz gaisa spilvenu un kustas vienmērīgi.\n\n1. Nospied \"Kustināt\".\n2. Nospied \"Salīdzināt\" un samazini droseles atvērumu uz pusi. Kustini vēlreiz.\n3. Pārslēdz uz ievilkšanu un salīdzini spēku."
+        },
+        {
+          "id": "modelis-atrums",
+          "type": "model",
+          "model": "cylinder",
+          "version": 1,
+          "config": {
+            "throttle": 4,
+            "stroke": 200
+          },
+          "locked": ["rod", "stroke", "load", "friction", "valve"],
+          "ranges": {
+            "pressure": {
+              "min": 2
+            },
+            "piston": {
+              "min": 16,
+              "max": 63
+            },
+            "throttle": {
+              "min": 1,
+              "max": 20
+            }
+          }
+        },
+        {
+          "id": "jautajums-atrums",
+          "visibleIn": ["training"],
+          "type": "quiz",
+          "question": "Cilindrs kustas par ātru, bet spēks ir pareizs. Ko mainīt?",
+          "options": ["Samazināt spiedienu", "Pievērt izplūdes droseli", "Paņemt mazāku cilindru"],
+          "correct": 1,
+          "explanation": "Drosele maina caurplūdi un līdz ar to ātrumu. Spēks beigu stāvoklī paliek F = p · A. Samazinot spiedienu vai cilindru, mazinātos arī spēks."
+        },
+        {
+          "id": "piezime-atrums",
+          "type": "teacherNote",
+          "markdown": "Vispirms pajautā: kas mainās, ja piever droseli, spēks, ātrums vai abi? Iesaldē rezultātu ar 4 % un iestati 2 %: gājiena laiks dubultojas, spēks nemainās. Ø32/12 pie 6 bar: izbīdot 483 N, ievelkot 415 N. Modelis rēķina vienmērīgu kustību, tāpēc īstam cilindram laiks būs nedaudz lielāks."
+        }
+      ]
+    },
+    {
+      "id": "seciba",
+      "title": "Secība A+ B+ B− A−",
+      "blocks": [
+        {
+          "id": "seciba-teksts",
+          "visibleIn": ["training"],
+          "type": "text",
+          "markdown": "Cilindrs A iespīlē detaļu, cilindrs B to apzīmogo. Katru nākamo soli sāk **gala slēdzis**, kas apstiprina, ka iepriekšējais solis ir pabeigts. Slēdzis a0 ir nospiests, kad A ir ievilkts, a1, kad A ir izbīdīts.\n\n5/2 impulsa vārsts atceras pēdējo stāvokli: cilindrs paliek savā vietā arī tad, kad signāla vairs nav.\n\n1. Ej pa vienam solim un skaties, kurš slēdzis ļauj sākt nākamo.\n2. Atzīmē slēdzi b1 kā bojātu un palaid secību."
+        },
+        {
+          "id": "seciba-slaids",
+          "visibleIn": ["presentation"],
+          "type": "text",
+          "markdown": "Kurš slēdzis ļauj sākt 3. soli?\n\nKur secība apstāsies, ja b1 ir bojāts?"
+        },
+        {
+          "id": "modelis-seciba",
+          "type": "model",
+          "model": "sequence",
+          "version": 1,
+          "config": {
+            "sequence": ["A+", "B+", "B-", "A-"]
+          }
+        },
+        {
+          "id": "jautajums-seciba",
+          "visibleIn": ["training"],
+          "type": "quiz",
+          "question": "Cilindrs B ir izbīdīts un tālāk nekas nenotiek. Kuru slēdzi pārbaudīt vispirms?",
+          "options": ["a0", "a1", "b0", "b1"],
+          "correct": 3,
+          "explanation": "Solim B− vajag apstiprinājumu, ka B ir izbīdīts. To dod slēdzis b1."
+        },
+        {
+          "id": "piezime-seciba",
+          "type": "teacherNote",
+          "markdown": "Pirms katra soļa ļauj klasei paredzēt, kurš slēdzis tiks nospiests. Pēc tam \"sabojā\" vienu slēdzi, klasei neredzot, un ļauj to atrast pēc tā, kur secība stāv."
+        }
+      ]
+    },
+    {
+      "id": "kluda",
+      "title": "Atrodi kļūdu shēmā",
+      "blocks": [
+        {
+          "id": "modelis-kluda",
+          "type": "model",
+          "model": "find-error",
+          "version": 1,
+          "config": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 520' font-family='Arial,sans-serif' font-size='22' fill='none' stroke='%231F2A37' stroke-width='3'%3E %3Crect width='800' height='520' fill='%23fff' stroke='none'/%3E %3Crect x='220' y='50' width='260' height='80'/%3E%3Crect x='250' y='50' width='22' height='80' fill='%231F2A37'/%3E%3Cpath d='M272 84H540V96H272Z' fill='%231F2A37'/%3E %3Cpath d='M240 130V200H320V260M460 130V230H390V260'/%3E %3Crect x='190' y='260' width='110' height='100'/%3E%3Crect x='300' y='260' width='110' height='100'/%3E %3Cpath d='M245 360L210 264M209 283L210 264L223 277M280 262V358M273 342L280 358L287 342'/%3E %3Cpath d='M355 360L390 264M377 277L390 264L391 283M320 262V358M313 342L320 358L327 342'/%3E %3Cpath d='M381 344h18M390 360v-16M201 344h18M210 360v-16'/%3E %3Crect x='130' y='285' width='60' height='50'/%3E%3Cpath d='M130 335L190 285'/%3E %3Cpath d='M410 310l12 -18l12 36l12 -36l12 36l12 -36l8 18'/%3E %3Cpath d='M320 360V392M320 392l-13 24h26z'/%3E %3Cpath d='M355 360V392M355 392l-13 24h26z'/%3E %3Cpath d='M390 360V440M390 440l-16 28h32z' fill='%231F2A37'/%3E %3Cg fill='%231F2A37' stroke='none'%3E%3Ctext x='560' y='98'%3E1A1%3C/text%3E%3Ctext x='500' y='318'%3E1V1%3C/text%3E%3Ctext x='298' y='252'%3E4%3C/text%3E%3Ctext x='400' y='252'%3E2%3C/text%3E%3Ctext x='300' y='386'%3E5%3C/text%3E%3Ctext x='336' y='386'%3E1%3C/text%3E%3Ctext x='400' y='386'%3E3%3C/text%3E%3Ctext x='420' y='468'%3E6 bar%3C/text%3E%3Ctext x='138' y='274'%3E1Y1%3C/text%3E%3C/g%3E%3C/svg%3E",
+            "alt": "Divpusējas darbības cilindrs 1A1, ko vada 5/2 vārsts 1V1 ar spoli 1Y1 un atsperi.",
+            "question": "Cilindrs no šādas shēmas nekustēsies pareizi. Klikšķini uz kļūdas vietas.",
+            "spots": [
+              {
+                "x": 48.8,
+                "y": 84,
+                "radius": 9,
+                "explanation": "Gaisa padeve ir pie 3. pieslēguma, bet tā ir izplūde. Padevei jābūt pie 1. pieslēguma, un izplūdēm pie 3. un 5."
+              }
+            ]
+          }
+        },
+        {
+          "id": "piezime-kluda",
+          "type": "teacherNote",
+          "markdown": "Dod klasei pusminūti klusumā, tad ļauj vienam audzēknim pienākt un norādīt. Pajautā arī, kā kļūdu pamanītu pie īsta stenda."
+        }
+      ]
+    }
+  ]
+}

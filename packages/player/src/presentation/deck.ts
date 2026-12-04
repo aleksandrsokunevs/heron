@@ -1,4 +1,4 @@
-import type { PidView } from '@heron/models/pid/element';
+import type { ModelView } from '@heron/models/elements';
 
 /** Everything the slide window and the presenter window share. */
 export type DeckState = {
@@ -9,7 +9,7 @@ export type DeckState = {
   /** Ids of the questions whose answer is shown. */
   revealed: string[];
   /** Changed models: block id → state. */
-  models: Record<string, PidView>;
+  models: Record<string, ModelView>;
   /** The teacher may also change the parameters that the lesson locks. */
   unlocked: boolean;
   startedAt: number;

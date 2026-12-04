@@ -1,6 +1,3 @@
-import { paramLimits, PID_PARAM_NAMES, resolvePidConfig, type PidParam } from '@heron/models/pid';
-import { formatNumber } from '@heron/models/i18n';
-import { PARAM_TEXT, t as pid } from '@heron/models/pid/messages';
 import type { Block, BlockOf } from '@heron/schema';
 import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
@@ -8,6 +5,7 @@ import { withField } from '../edit.ts';
 import '../library/image-field.ts';
 import type { ImageEvent } from '../library/image-field.ts';
 import { t } from '../messages.ts';
+import { renderModelForm } from './model-forms.ts';
 import type { FormulaChangeEvent } from '../rich/formula-input.ts';
 import '../rich/rich-text.ts';
 import type { RichTextEvent } from '../rich/rich-text.ts';
@@ -144,118 +142,4 @@ function renderQuizForm(block: BlockOf<'quiz'>, change: Change<Block>) {
     ${textArea(t('field.explanation'), block.explanation, (explanation) =>
       change({ ...block, explanation }, 'explanation'),
     )}`;
-}
-
-/** Without a regulator these are the only parameters that do anything. */
-const OPEN_PARAMS: readonly PidParam[] = ['plantGain', 'tau', 'deadTime', 'setpoint', 'duration'];
-
-function renderModelForm(block: BlockOf<'model'>, change: Change<Block>) {
-  const { config, ranges = {}, locked = [] } = block;
-  const open = config.mode === 'open';
-  const defaults = resolvePidConfig(
-    Object.fromEntries(
-      Object.entries(config).filter(([name]) => name === 'tau' || name === 'deadTime'),
-    ),
-  );
-
-  const setRange = (name: PidParam, side: 'min' | 'max', value: number | undefined) => {
-    const range = withField(ranges[name] ?? {}, side, value);
-    const next = withField(ranges, name, Object.keys(range).length > 0 ? range : undefined);
-    const used = Object.keys(next).length > 0 ? next : undefined;
-    change(withField(block, 'ranges', used), `${side}-${name}`);
-  };
-  const setLocked = (name: PidParam, lock: boolean) => {
-    const next = PID_PARAM_NAMES.filter((n) => (n === name ? lock : locked.includes(n)));
-    change(withField(block, 'locked', next.length > 0 ? next : undefined), `lock-${name}`);
-  };
-
-  const row = (name: PidParam) => {
-    const { symbol, unit } = PARAM_TEXT[name];
-    const label = open && name === 'setpoint' ? pid('param.input') : pid(`param.${name}`);
-    const cell = (column: string) => t('model.cell', { name: label, column });
-    const limits = paramLimits(name);
-    const number = (
-      column: string,
-      value: number | undefined,
-      placeholder: number,
-      set: (value: number | undefined) => void,
-      disabled = false,
-    ) =>
-      html`<input
-        type="number"
-        step="any"
-        aria-label=${cell(column)}
-        placeholder=${formatNumber(placeholder)}
-        ?disabled=${disabled}
-        .value=${value === undefined ? '' : String(value)}
-        @input=${(event: Event) => {
-          const input = event.target as HTMLInputElement;
-          // "-" or "1." on the way to a number; the field must not be rewritten under the cursor.
-          if (input.validity.badInput) return;
-          set(input.value === '' ? undefined : Number(input.value));
-        }}
-      />`;
-    const isLocked = locked.includes(name);
-    return html`<tr>
-      <th scope="row">
-        <b>${open && name === 'setpoint' ? 'u' : symbol}</b
-        >${unit ? html` <i>${unit}</i>` : nothing}
-        <small>${label}</small>
-      </th>
-      <td>
-        ${number(t('model.value'), config[name], defaults[name], (value) =>
-          change({ ...block, config: withField(config, name, value) }, `value-${name}`),
-        )}
-      </td>
-      <td>
-        <input
-          type="checkbox"
-          aria-label=${cell(t('model.locked'))}
-          .checked=${live(isLocked)}
-          @change=${(e: Event) => setLocked(name, (e.target as HTMLInputElement).checked)}
-        />
-      </td>
-      <td>
-        ${number(t('model.min'), ranges[name]?.min, limits.min, (value) => setRange(name, 'min', value), isLocked)}
-      </td>
-      <td>
-        ${number(t('model.max'), ranges[name]?.max, limits.max, (value) => setRange(name, 'max', value), isLocked)}
-      </td>
-    </tr>`;
-  };
-
-  return html`<label class="field">
-      <span>${t('model.mode')}</span>
-      <select
-        .value=${live(config.mode ?? 'closed')}
-        @change=${(e: Event) =>
-          change(
-            {
-              ...block,
-              config: withField(config, 'mode', valueOf(e) === 'open' ? 'open' : undefined),
-            },
-            'mode',
-          )}
-      >
-        <option value="closed" ?selected=${!open}>${t('model.closed')}</option>
-        <option value="open" ?selected=${open}>${t('model.open')}</option>
-      </select>
-    </label>
-    <div class="table">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">${t('model.parameter')}</th>
-            <th scope="col">${t('model.value')}</th>
-            <th scope="col">${t('model.locked')}</th>
-            <th scope="col">${t('model.min')}</th>
-            <th scope="col">${t('model.max')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${(open ? OPEN_PARAMS : PID_PARAM_NAMES).map(row)}
-        </tbody>
-      </table>
-    </div>
-    <small>${t('model.hint')}</small>`;
 }

@@ -1,4 +1,5 @@
 // Changes to a lesson as pure functions; the editor keeps the old versions for undo.
+import { MODELS, type ModelId } from '@heron/models';
 import {
   BLOCK_TYPES,
   lessonSchema,
@@ -53,7 +54,7 @@ const blockIds = (lesson: Lesson) =>
   new Set(lesson.pages.flatMap((page) => page.blocks.map((block) => block.id)));
 
 /** Formula, question and note start empty; the rest can be shown at once. */
-function newBlock(type: BlockType, id: string): Block {
+function newBlock(type: BlockType, id: string, model: ModelId = 'pid-step'): Block {
   switch (type) {
     case 'text':
     case 'teacherNote':
@@ -63,16 +64,8 @@ function newBlock(type: BlockType, id: string): Block {
     case 'image':
       return { id, type, src: '', alt: '' };
     case 'model':
-      return {
-        id,
-        type,
-        model: 'pid-step',
-        version: 1,
-        config: {},
-        // Shown as fixed values, so that a new model starts with a few useful sliders.
-        locked: ['plantGain', 'tau', 'deadTime', 'setpoint', 'uMin', 'uMax', 'duration'],
-        ranges: { kp: { max: 10 }, ki: { max: 2 }, kd: { max: 10 } },
-      };
+      // Each definition brings settings that fit its own model.
+      return { id, type, model, version: 1, ...structuredClone(MODELS[model].preset) } as Block;
     case 'quiz':
       return { id, type, question: '', options: ['', ''], correct: 0, explanation: '' };
   }
@@ -129,10 +122,10 @@ export const updatePage = (
   pages: lesson.pages.map((page, i) => (i === index ? change(page) : page)),
 });
 
-export const addBlock = (lesson: Lesson, page: number, type: BlockType): Lesson =>
+export const addBlock = (lesson: Lesson, page: number, type: BlockType, model?: ModelId): Lesson =>
   updatePage(lesson, page, (p) => ({
     ...p,
-    blocks: [...p.blocks, newBlock(type, freeId('bloks', blockIds(lesson)))],
+    blocks: [...p.blocks, newBlock(type, freeId('bloks', blockIds(lesson)), model)],
   }));
 
 /** The file name follows the title until the author chooses another one. */

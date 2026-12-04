@@ -1,19 +1,23 @@
-import '@heron/models/pid/element';
-import type { PidView, PidViewEvent } from '@heron/models/pid/element';
+import { MODEL_IDS, settingsOf } from '@heron/models';
+import '@heron/models/elements';
+import type { ModelView, ModelViewEvent } from '@heron/models/elements';
 import type { Block, BlockOf } from '@heron/schema';
 import katex from 'katex';
 import { html, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { Assets } from './embed.ts';
 import { renderMarkdown } from './markdown.ts';
 
 const NOTHING_LOCKED: never[] = [];
 const FULL_RANGES = {};
 
+const TAGS = Object.fromEntries(MODEL_IDS.map((id) => [id, unsafeStatic(`heron-${id}`)]));
+
 type ModelOptions = {
-  view?: PidView | null;
+  view?: ModelView | null;
   unlocked?: boolean;
-  onChange?: (event: PidViewEvent) => void;
+  onChange?: (event: ModelViewEvent) => void;
   /** Content shown beside the chart, next to the sliders. */
   aside?: unknown;
 };
@@ -75,14 +79,17 @@ export class ContentRenderer {
 
   model(block: BlockOf<'model'>, options: ModelOptions = {}) {
     const { view = null, unlocked = false, onChange, aside } = options;
-    return html`<heron-pid-step
-      .config=${block.config}
-      .locked=${unlocked ? NOTHING_LOCKED : (block.locked ?? NOTHING_LOCKED)}
-      .ranges=${block.ranges ?? FULL_RANGES}
+    const { config, locked = NOTHING_LOCKED, ranges = FULL_RANGES } = settingsOf(block);
+    const tag = TAGS[block.model];
+    return staticHtml`<${tag}
+      class="model"
+      .config=${config}
+      .locked=${unlocked ? NOTHING_LOCKED : locked}
+      .ranges=${ranges}
+      .image=${'src' in block.config ? this.source(block.config.src) : ''}
       .view=${view}
       @heron-model-change=${onChange}
-      >${aside ? html`<div slot="aside" class="aside">${aside}</div>` : nothing}</heron-pid-step
-    >`;
+      >${aside ? html`<div slot="aside" class="aside">${aside}</div>` : nothing}</${tag}>`;
   }
 
   /** Content never changes after loading, so each block is rendered once. */

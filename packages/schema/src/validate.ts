@@ -1,3 +1,4 @@
+import { MODEL_IDS } from '@heron/models';
 import type { z } from 'zod';
 import { BLOCK_TYPES, lessonSchema, type Lesson } from './lesson.ts';
 import { t } from './messages.ts';
@@ -58,7 +59,7 @@ const latvianErrors =
         return {
           path,
           message: t('oneOf', {
-            values: listValues(BLOCK_TYPES),
+            values: listValues(issue.path.at(-1) === 'model' ? MODEL_IDS : BLOCK_TYPES),
           }),
         };
       case 'unrecognized_keys':

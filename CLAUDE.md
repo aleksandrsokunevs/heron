@@ -55,7 +55,7 @@ heron/
     export/      # CLI: lesson.json -> mācību fails un prezentācija (SPEC 0.1)
     server/      # Hono + node:sqlite: vietne, pieteikšanās (OIDC), konti, melnraksti, avoti, zīmols, atsauksmes (/data: heron.db, files/)
     site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, skolas zīmols, konts, atsauksmes (heron.okunevs.pro)
-  examples/      # paraugnodarbības JSON (pid-ievads.json)
+  examples/      # paraugnodarbības JSON: pid-ievads, pneimatikas-pamati, rc-kedes (skaitļus pārbauda testi)
   docs/          # specifikācijas pa posmiem
 ```
 
@@ -67,6 +67,15 @@ heron/
 - Atsauksmes ir par Heron pašu: sūta no jebkuras lapas, administrators atbild un liek statusu. Nodarbības saturu nesūta.
 - Bez OIDC iestatījumiem serveris strādā vienam cilvēkam, bet tikai uz šī datora (127.0.0.1).
 - Katrs API ceļš ņem lietotāju no `c.var.user`; jaunam ceļam vajag testu, ka cits lietotājs tam netiek klāt.
+
+## Modeļi (`packages/models`)
+
+- Katram modelim mape ar `simulate.ts` (tīra fizika + tests), `definition.ts` (parametri, robežas, teksts, `preset`, `describe()`) un `element.ts` (skats, manto `ModelElement`). Reģistrs: `registry.ts`, shēmas lauki: `schema.ts`, elementi: `elements.ts`.
+- MVP modeļi: pid-step, on-off, cylinder, sequence, resistors, rc-rl, calculator, find-error. Vēlāk: gaisa patēriņš, tranzistors, GRAFCET.
+- Skats kopīgojams starp logiem: visu, ko cilvēks maina, sūta `change()`; animācija ir laika funkcija (`Date.now()`), bez ziņām kustības laikā.
+- Formulu kalkulators neizmanto `eval`: sava gramatika un vienību tabula (`calculator/`), vienību neatbilstība ir kļūda.
+- Izvēlei ar `free: true` skolēns var mainīt vērtību, ja tā nav `locked`.
+- Jaunam modelim: paraugs vai `preset`, kas ir derīgs uzreiz, un aplēse `packages/export/src/slide-size.ts` (salīdzina `e2e/models.spec.ts`).
 
 ## Heron zīmols
 

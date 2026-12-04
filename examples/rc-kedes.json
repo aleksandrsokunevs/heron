@@ -1,0 +1,232 @@
+{
+  "$schema": "../packages/schema/lesson.schema.json",
+  "schemaVersion": 0,
+  "id": "rc-kedes",
+  "title": "RC ķēdes",
+  "goal": "Aprēķināt sprieguma dalītāju.\nPateikt, ko nozīmē laika konstante τ = R · C.\nNolasīt uzlādes un izlādes līkni.",
+  "titleSlide": {
+    "layout": "dark"
+  },
+  "language": "lv",
+  "meta": {
+    "authors": ["Aleksandrs Okuņevs"],
+    "rightsHolder": "Aleksandrs Okuņevs",
+    "license": "CC-BY-SA-4.0",
+    "origin": "Heron paraugs",
+    "createdAt": "2026-12-04"
+  },
+  "pages": [
+    {
+      "id": "dalitajs",
+      "title": "Sprieguma dalītājs",
+      "blocks": [
+        {
+          "id": "dalitajs-teksts",
+          "visibleIn": ["training"],
+          "type": "text",
+          "markdown": "Virknē caur abiem rezistoriem plūst viena un tā pati strāva. Spriegums sadalās tāpat kā pretestības: uz lielākā rezistora ir lielāks spriegums.\n\nMaini R₂ un vēro spriegumu uz tā. Ar kādām pretestībām tas ir tieši puse no avota sprieguma?"
+        },
+        {
+          "id": "dalitajs-slaids",
+          "visibleIn": ["presentation"],
+          "type": "text",
+          "markdown": "Viena strāva, divi spriegumi.\n\nKad U₂ ir tieši puse no U?"
+        },
+        {
+          "id": "dalitajs-formula",
+          "type": "formula",
+          "latex": "U_2 = U \\cdot \\frac{R_2}{R_1 + R_2}"
+        },
+        {
+          "id": "modelis-dalitajs",
+          "type": "model",
+          "model": "resistors",
+          "version": 1,
+          "config": {
+            "circuit": "series",
+            "voltage": 12,
+            "r1": 1000,
+            "r2": 2000
+          },
+          "ranges": {
+            "voltage": {
+              "min": 1,
+              "max": 24
+            },
+            "r1": {
+              "min": 100,
+              "max": 5000
+            },
+            "r2": {
+              "min": 100,
+              "max": 5000
+            }
+          }
+        },
+        {
+          "id": "jautajums-dalitajs",
+          "visibleIn": ["training"],
+          "type": "quiz",
+          "question": "Avots ir 12 V, R₁ = 1 kΩ un R₂ = 2 kΩ virknē. Cik liels spriegums ir uz R₂?",
+          "options": ["4 V", "6 V", "8 V"],
+          "correct": 2,
+          "explanation": "U₂ = 12 · 2 / (1 + 2) = 8 V. Uz R₁ paliek 4 V."
+        },
+        {
+          "id": "piezime-dalitajs",
+          "type": "teacherNote",
+          "markdown": "Ļauj vispirms aprēķināt strāvu: 12 V / 3 kΩ = 4 mA. Tad spriegumi ir 4 V un 8 V, kopā atkal 12 V."
+        }
+      ]
+    },
+    {
+      "id": "uzlade",
+      "title": "Kondensatora uzlāde",
+      "blocks": [
+        {
+          "id": "uzlade-teksts",
+          "visibleIn": ["training"],
+          "type": "text",
+          "markdown": "Kad pieslēdz avotu, kondensators ir tukšs un caur rezistoru plūst lielākā strāva. Jo vairāk kondensators uzlādējas, jo mazāks spriegums paliek rezistoram un jo mazāka ir strāva. Tāpēc uzlāde kļūst arvien lēnāka.\n\nCik ātri tas notiek, rāda **laika konstante τ = R · C**. Pēc laika τ kondensatorā ir **63 %** no avota sprieguma, pēc 5τ jau vairāk nekā 99 %.\n\n1. Nolasi τ grafikā.\n2. Ieslēdz strāvas līkni.\n3. Iesaldē līkni un dubulto C."
+        },
+        {
+          "id": "uzlade-slaids",
+          "visibleIn": ["presentation"],
+          "type": "text",
+          "markdown": "**τ = R · C**: pēc τ ir 63 %.\n\nKas notiek, ja dubulto C?"
+        },
+        {
+          "id": "modelis-uzlade",
+          "type": "model",
+          "model": "rc-rl",
+          "version": 1,
+          "config": {
+            "voltage": 12,
+            "resistance": 10,
+            "capacitance": 100,
+            "duration": 10000
+          },
+          "locked": ["duration"],
+          "ranges": {
+            "voltage": {
+              "min": 1,
+              "max": 24
+            },
+            "resistance": {
+              "min": 1,
+              "max": 30
+            },
+            "capacitance": {
+              "min": 10,
+              "max": 300
+            }
+          }
+        },
+        {
+          "id": "jautajums-uzlade",
+          "visibleIn": ["training"],
+          "type": "quiz",
+          "question": "R = 10 kΩ, C = 100 µF, avots 12 V. Cik liels ir kondensatora spriegums pēc 1 sekundes?",
+          "options": ["aptuveni 6 V", "aptuveni 7,6 V", "12 V"],
+          "correct": 1,
+          "explanation": "τ = 10 kΩ · 100 µF = 1 s. Pēc vienas laika konstantes ir 63 % no 12 V, tātad aptuveni 7,6 V."
+        },
+        {
+          "id": "piezime-uzlade",
+          "type": "teacherNote",
+          "markdown": "Iesaldē līkni un iestati C = 200 µF: τ kļūst 2 s, bet galīgais spriegums paliek 12 V. Pārslēdz uz \"Atslēdz avotu\": pēc τ paliek 37 %, un strāva plūst pretējā virzienā."
+        }
+      ]
+    },
+    {
+      "id": "spole",
+      "title": "Spole ir pretēja",
+      "blocks": [
+        {
+          "id": "spole-teksts",
+          "visibleIn": ["training"],
+          "type": "text",
+          "markdown": "Spole pretojas strāvas izmaiņām. Pēc ieslēgšanas strāva aug pakāpeniski, un **τ = L / R**.\n\nŠeit lielāka pretestība procesu padara **ātrāku**, nevis lēnāku kā RC ķēdē."
+        },
+        {
+          "id": "spole-slaids",
+          "visibleIn": ["presentation"],
+          "type": "text",
+          "markdown": "**τ = L / R**\n\nKas notiek ar τ, ja palielina R?"
+        },
+        {
+          "id": "modelis-spole",
+          "type": "model",
+          "model": "rc-rl",
+          "version": 1,
+          "config": {
+            "circuit": "rl",
+            "voltage": 12,
+            "coilResistance": 20,
+            "inductance": 400,
+            "duration": 100
+          },
+          "locked": ["duration"],
+          "ranges": {
+            "voltage": {
+              "min": 1,
+              "max": 24
+            },
+            "coilResistance": {
+              "min": 5,
+              "max": 100
+            },
+            "inductance": {
+              "min": 50,
+              "max": 1000
+            }
+          }
+        },
+        {
+          "id": "jautajums-spole",
+          "visibleIn": ["training"],
+          "type": "quiz",
+          "question": "Spolei L = 400 mH un R = 20 Ω. Cik liela ir laika konstante?",
+          "options": ["8 s", "20 ms", "50 ms"],
+          "correct": 1,
+          "explanation": "τ = L / R = 0,4 H / 20 Ω = 0,02 s = 20 ms."
+        },
+        {
+          "id": "piezime-spole",
+          "type": "teacherNote",
+          "markdown": "Ar 12 V un 20 Ω strāva tiecas uz 600 mA. Pārslēdz uz \"Atslēdz avotu\" un ieslēdz sprieguma līkni: spoles spriegums maina zīmi. Tāpēc relejiem un vārstu spolēm liek aizsargdiodi."
+        }
+      ]
+    },
+    {
+      "id": "kluda",
+      "title": "Atrodi kļūdu shēmā",
+      "blocks": [
+        {
+          "id": "modelis-kluda",
+          "type": "model",
+          "model": "find-error",
+          "version": 1,
+          "config": {
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 460' font-family='Arial,sans-serif' font-size='24' fill='none' stroke='%231F2A37' stroke-width='3'%3E %3Crect width='800' height='460' fill='%23fff' stroke='none'/%3E %3Cpath d='M160 190V70H300M385 70H420M530 70H580V205M580 235V390H160V250'/%3E %3Ccircle cx='160' cy='220' r='30'/%3E%3Cpath d='M300 70L372 40'/%3E%3Ccircle cx='300' cy='70' r='5' fill='%231F2A37'/%3E%3Ccircle cx='380' cy='70' r='5'/%3E %3Crect x='420' y='52' width='110' height='36'/%3E %3Cpath d='M545 205H615V215H545Z' fill='%231F2A37'/%3E%3Cpath d='M545 225H615V235H545Z'/%3E %3Cg fill='%231F2A37' stroke='none'%3E%3Ctext x='152' y='214'%3E%2B%3C/text%3E%3Ctext x='153' y='242'%3E%E2%88%92%3C/text%3E%3Ctext x='60' y='228'%3E12 V%3C/text%3E%3Ctext x='325' y='30'%3ES1%3C/text%3E%3Ctext x='440' y='36'%3E10 k%CE%A9%3C/text%3E%3Ctext x='462' y='78'%3ER1%3C/text%3E%3Ctext x='632' y='214'%3EC1%3C/text%3E%3Ctext x='632' y='244'%3E100 %C2%B5F, 16 V%3C/text%3E%3Ctext x='515' y='262' font-size='30'%3E%2B%3C/text%3E%3C/g%3E%3C/svg%3E",
+            "alt": "12 V avots, slēdzis S1, rezistors R1 10 kΩ un elektrolītiskais kondensators C1 virknē.",
+            "question": "Šo shēmu nedrīkst ieslēgt. Klikšķini uz kļūdas vietas.",
+            "spots": [
+              {
+                "x": 72.5,
+                "y": 49,
+                "radius": 9,
+                "explanation": "Elektrolītiskais kondensators ir pieslēgts otrādi: tā pluss ir pie avota mīnusa. Pluss jāsavieno ar R1."
+              }
+            ]
+          }
+        },
+        {
+          "id": "piezime-kluda",
+          "type": "teacherNote",
+          "markdown": "Pajautā, kas notiks, ja ieslēgs: kondensators sakarst un var pārplīst. Garākā kājiņa ir pluss, bet uz korpusa parasti ir atzīmēts mīnuss."
+        }
+      ]
+    }
+  ]
+}

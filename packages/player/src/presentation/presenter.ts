@@ -1,3 +1,4 @@
+import { settingsOf } from '@heron/models';
 import type { BlockOf, Brand, Lesson } from '@heron/schema';
 import { slidesOf } from '@heron/schema/targets';
 import { html, LitElement, nothing } from 'lit';
@@ -94,7 +95,7 @@ export class HeronPresenter extends LitElement {
     const total = slides.length;
     const blocks = slides[slide]?.page?.blocks ?? [];
     const notes = blocks.filter((b): b is BlockOf<'teacherNote'> => b.type === 'teacherNote');
-    const locked = blocks.some((b) => b.type === 'model' && b.locked?.length);
+    const locked = blocks.some((b) => b.type === 'model' && settingsOf(b).locked?.length);
     return html`<div class="desk">
       <header>
         <button

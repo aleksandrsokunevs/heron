@@ -334,6 +334,114 @@ heron-image-field li img {
   gap: 0.5rem;
 }
 
+.models {
+  width: fit-content;
+}
+.models[open] {
+  width: 100%;
+}
+.models summary {
+  list-style: none;
+  cursor: pointer;
+}
+.models summary::-webkit-details-marker {
+  display: none;
+}
+.models summary::after {
+  content: ' ▾';
+}
+.models > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.8rem 1.2rem;
+  margin-top: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.models h4 {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.models button {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.35rem;
+  text-align: left;
+}
+.block .choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+.block .choice .field {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.block .choice > label:not(.field) {
+  padding: 0.5rem 0;
+}
+.result-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0 1rem;
+}
+.variables :is(.name, .unit) {
+  min-width: 4rem;
+}
+.variables .label {
+  min-width: 9rem;
+}
+.block [data-action^='add-'] {
+  margin-top: 0.8rem;
+}
+.spots {
+  position: relative;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: crosshair;
+}
+.spots img {
+  display: block;
+  width: 100%;
+}
+.spots span {
+  position: absolute;
+  border: 3px solid var(--bad);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.spots b {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.6rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  background: var(--bad);
+  color: #fff;
+}
+.block fieldset.spot {
+  margin: 0 0 0.8rem;
+  padding: 0.5rem 0.8rem 0.8rem;
+  border: 1px solid var(--line);
+}
+.spot > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 1rem;
+}
+.spot > div input {
+  display: block;
+  width: 6.5rem;
+}
+
 .preview {
   display: flex;
   flex-direction: column;

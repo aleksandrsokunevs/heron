@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
-import { expect, test } from './site.ts';
+import { addModel, expect, test } from './site.ts';
 
 const preview = (page: Page) => page.frameLocator('iframe');
 
@@ -46,7 +46,7 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
   await page.getByLabel('B variants').fill('Pa');
   await page.getByLabel('B ir pareizā atbilde').check();
   await page.getByLabel('Skaidrojums pēc atbildes').fill('1 Pa = 1 N/m².');
-  await page.locator('[data-add=model]').click();
+  await addModel(page);
   await page.locator('[data-add=teacherNote]').click();
   await page.keyboard.type('SLEPENS');
   await expect(preview(page).locator('heron-pid-step')).toBeVisible();
@@ -81,7 +81,7 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
 
 test('the downloaded file works without the site', async ({ page, site }, testInfo) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('[data-download=training]').click(),
@@ -114,7 +114,7 @@ test('pages can be added, copied, moved, deleted and all of it undone', async ({
 
 test('model values reach the preview while typing', async ({ page, site }) => {
   await newLesson(page, site);
-  await page.locator('[data-add=model]').click();
+  await addModel(page);
   const kp = page.getByLabel('Proporcionālais koeficients: Sākuma vērtība');
   await kp.pressSequentially('1.05');
   await expect(kp).toHaveValue('1.05');
@@ -131,7 +131,7 @@ test('the preview follows the open page and its target without taking the focus'
   site,
 }) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
   // The first page is a slide only, so the presentation opens by itself.
   await expect(page.locator('[data-preview=presentation]')).toHaveAttribute('aria-pressed', 'true');
   const item = page.locator('nav ol .item').nth(4);
@@ -147,7 +147,7 @@ test('the preview follows the open page and its target without taking the focus'
 
 test('a draft opens in a full window with a presenter window', async ({ page, site }) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
   const [show] = await Promise.all([
     page.waitForEvent('popup'),
     page.getByRole('link', { name: 'Atvērt pilnā logā' }).click(),
@@ -188,7 +188,7 @@ test('nothing overflows sideways on a phone or laptop', async ({ page, site }) =
     await page.setViewportSize({ width, height: 768 });
     expect(await overflow()).toBe(0);
   }
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
   await page.locator('nav ol .item').nth(2).click();
   for (const width of [360, 820, 1366]) {
     await page.setViewportSize({ width, height: 768 });
