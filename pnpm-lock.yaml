@@ -222,7 +222,20 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11))
 
-  packages/export: {}
+  packages/export:
+    dependencies:
+      '@heron/models':
+        specifier: workspace:*
+        version: link:../models
+      '@heron/player':
+        specifier: workspace:*
+        version: link:../player
+      '@heron/schema':
+        specifier: workspace:*
+        version: link:../schema
+      katex:
+        specifier: ^0.19.1
+        version: 0.19.1
 
   packages/models:
     dependencies:

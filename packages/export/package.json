@@ -5,6 +5,12 @@
   "license": "EUPL-1.2",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/export.ts"
+  },
+  "dependencies": {
+    "@heron/models": "workspace:*",
+    "@heron/player": "workspace:*",
+    "@heron/schema": "workspace:*",
+    "katex": "^0.19.1"
   }
 }

@@ -10,6 +10,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "heron": "node packages/export/src/cli.ts",
     "dev": "pnpm --filter @heron/player dev",
     "test": "vitest run",
     "build": "pnpm typecheck && pnpm -r --if-present build",
