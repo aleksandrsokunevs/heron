@@ -1,13 +1,12 @@
 import { serve } from '@hono/node-server';
 import type { AddressInfo } from 'node:net';
-import { createApp, SourceStore } from './app.ts';
+import { createApp, type Options as AppOptions } from './app.ts';
 
-export type Options = { data: string; site: string; port: number; hostname: string };
+export type Options = AppOptions & { port: number; hostname: string };
 
 /** Starts the server; `stop` lets go of the port and the database. */
-export function listen({ data, site, port, hostname }: Options) {
-  const store = new SourceStore(data);
-  const app = createApp({ store, site });
+export function listen({ port, hostname, ...options }: Options) {
+  const app = createApp(options);
   return new Promise<{ port: number; stop: () => Promise<void> }>((resolve) => {
     const server = serve({ fetch: app.fetch, port, hostname }, (address: AddressInfo) =>
       resolve({
@@ -15,7 +14,7 @@ export function listen({ data, site, port, hostname }: Options) {
         stop: () =>
           new Promise((stopped) => {
             server.close(() => {
-              store.close();
+              app.close();
               stopped();
             });
             if ('closeAllConnections' in server) server.closeAllConnections();

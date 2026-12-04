@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// The site uses these schemas too, and its policy forbids code that is made while it runs.
+z.config({ jitless: true });
+
 /** What a source can be, by its file extension. The type of the file itself is never trusted. */
 export const FILE_TYPES = {
   pdf: { kind: 'pdf', mediaType: 'application/pdf' },
@@ -66,6 +69,8 @@ const descriptionSchema = z.strictObject({
     .array(z.string().trim().min(1).max(60))
     .max(50)
     .transform((tags) => [...new Set(tags)]),
+  /** Others can see and use it, but only its owner changes it. */
+  shared: z.boolean(),
 });
 export const sourceChangeSchema = descriptionSchema.partial();
 
@@ -80,7 +85,81 @@ export type Source = z.infer<typeof descriptionSchema> & {
   file: { name: string; mediaType: string; size: number } | null;
   createdAt: string;
   updatedAt: string;
+  mine: boolean;
+  /** Name of the person who added it. */
+  owner: string;
+};
+
+export type User = { id: string; name: string; email: string; admin: boolean };
+
+/** `signIn` is false when the site runs for one person, without accounts. */
+export type Me = User & { signIn: boolean; unread: number };
+
+/** An account as an administrator sees it: how much there is, but not what is in it. */
+export type Account = User & { blocked: boolean; seenAt: string; drafts: number; sources: number };
+
+export const accountChangeSchema = z.strictObject({ blocked: z.boolean() });
+
+/** A lesson in the making may be unfinished, so the server checks only that it looks like one. */
+export const draftSchema = z.strictObject({
+  /** Who wrote it; someone else may have signed in since the page was opened. */
+  owner: z.string(),
+  version: z.int().min(0),
+  lesson: z.looseObject({ pages: z.array(z.unknown()) }),
+});
+export const draftId = z.string().regex(/^[0-9a-f]{16}$/);
+
+export type StoredDraft = { id: string; version: number; updatedAt: string; lesson: unknown };
+
+/** The site checks the brand itself before it is used. */
+export const brandSchema = z.union([z.null(), z.looseObject({ brandVersion: z.literal(1) })]);
+
+export const FEEDBACK_KINDS = ['bug', 'idea', 'question'] as const;
+export const FEEDBACK_STATUSES = ['new', 'planned', 'done', 'declined'] as const;
+/** The page where the person was. Nothing of what was open there is sent. */
+export const FEEDBACK_PAGES = ['start', 'edit', 'library', 'brand', 'feedback', 'account'] as const;
+
+const message = z.string().trim().min(1).max(5000);
+export const newFeedbackSchema = z.strictObject({
+  kind: z.enum(FEEDBACK_KINDS),
+  page: z.enum(FEEDBACK_PAGES),
+  text: message,
+});
+export const feedbackReplySchema = z.strictObject({ text: message });
+export const feedbackChangeSchema = z.strictObject({ status: z.enum(FEEDBACK_STATUSES) });
+
+export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
+export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+export type FeedbackPage = (typeof FEEDBACK_PAGES)[number];
+export type NewFeedback = z.infer<typeof newFeedbackSchema>;
+/** The author is empty if that account is deleted. */
+export type FeedbackText = { author: string; mine: boolean; text: string; createdAt: string };
+export type Feedback = {
+  id: string;
+  kind: FeedbackKind;
+  status: FeedbackStatus;
+  page: FeedbackPage;
+  browser: string;
+  createdAt: string;
+  author: string;
+  mine: boolean;
+  /** Something has been written or decided since the reader last opened it. */
+  unread: boolean;
+  messages: FeedbackText[];
 };
 
 export type ServerProblem =
-  'type' | 'size' | 'empty' | 'content' | 'invalid' | 'missing' | 'forbidden' | 'failed';
+  | 'type'
+  | 'size'
+  | 'empty'
+  | 'content'
+  | 'invalid'
+  | 'missing'
+  | 'forbidden'
+  | 'conflict'
+  | 'login'
+  | 'failed';
+
+/** Why nobody was signed in; the sign-in page explains it. */
+export const LOGIN_PROBLEMS = ['group', 'blocked', 'expired', 'failed'] as const;
+export type LoginProblem = (typeof LOGIN_PROBLEMS)[number];

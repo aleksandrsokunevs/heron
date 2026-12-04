@@ -1,13 +1,30 @@
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { serveStatic } from '@hono/node-server/serve-static';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { compress } from 'hono/compress';
 import { bodyLimit } from 'hono/body-limit';
-import { SourceError, SourceStore } from './store.ts';
-import { newLinkSchema, sourceChangeSchema, type ServerProblem } from './types.ts';
-
-export { SourceStore };
+import type { z } from 'zod';
+import { Accounts } from './accounts.ts';
+import { Auth, type AuthOptions } from './auth.ts';
+import { openDatabase, Refusal } from './database.ts';
+import { Drafts } from './drafts.ts';
+import { FeedbackBox } from './feedback.ts';
+import { Sources } from './sources.ts';
+import {
+  accountChangeSchema,
+  brandSchema,
+  draftId,
+  draftSchema,
+  feedbackChangeSchema,
+  feedbackReplySchema,
+  newFeedbackSchema,
+  newLinkSchema,
+  sourceChangeSchema,
+  type Me,
+  type ServerProblem,
+  type User,
+} from './types.ts';
 
 // Scripts only from this site. Inline styles are needed by KaTeX and by previews of documents.
 const SITE_POLICY = [
@@ -28,7 +45,7 @@ const LESSON_POLICY = "frame-ancestors 'self'";
 const FILE_POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'";
 
-const STATUS: Record<ServerProblem, 400 | 403 | 404 | 413 | 415 | 500> = {
+const STATUS: Record<ServerProblem, 400 | 401 | 403 | 404 | 409 | 413 | 415 | 500> = {
   type: 415,
   content: 415,
   size: 413,
@@ -36,12 +53,36 @@ const STATUS: Record<ServerProblem, 400 | 403 | 404 | 413 | 415 | 500> = {
   invalid: 400,
   missing: 404,
   forbidden: 403,
+  conflict: 409,
+  login: 401,
   failed: 500,
 };
 
-/** The site and the source library. There is no sign-in here: the proxy in front must have one. */
-export function createApp({ store, site }: { store: SourceStore; site: string }): Hono {
-  const app = new Hono();
+/** What a person needs before they have signed in. None of it is about anyone. */
+const isPublic = (path: string) =>
+  path === '/login.html' || path === '/icon.svg' || path.startsWith('/assets/');
+
+type Env = { Variables: { user: User } };
+export type Options = {
+  data: string;
+  site: string;
+  /** Null if there is no sign-in: then there is one person, who owns everything. */
+  auth: AuthOptions | null;
+};
+
+/** The site with accounts, drafts, the source library, the brand of the school and feedback. */
+export function createApp({ data, site, auth: authOptions }: Options) {
+  const db = openDatabase(data);
+  const accounts = new Accounts(db);
+  const sources = new Sources(db, data);
+  const drafts = new Drafts(db);
+  const feedback = new FeedbackBox(db);
+  const auth = authOptions && new Auth(authOptions, accounts);
+  const local = auth
+    ? null
+    : accounts.enter({ subject: 'local', name: '', email: '', admin: true });
+
+  const app = new Hono<Env>();
   const problem = (name: ServerProblem) =>
     Response.json({ problem: name }, { status: STATUS[name] });
 
@@ -70,47 +111,156 @@ export function createApp({ store, site }: { store: SourceStore; site: string })
     return next();
   });
 
-  app.get('/api/sources', compress(), (c) => c.json(store.list()));
+  if (auth) app.route('/', auth.routes());
+
+  app.use(async (c, next) => {
+    const user = auth ? auth.user(c) : local;
+    if (user) c.set('user', user);
+    else if (!isPublic(c.req.path)) {
+      if (!auth || c.req.path.startsWith('/api/')) return problem('login');
+      return c.redirect(auth.loginPage(c.req.path + new URL(c.req.url).search));
+    }
+    return next();
+  });
+
+  const limit = (megabytes: number) =>
+    bodyLimit({ maxSize: megabytes * 1024 * 1024, onError: () => problem('size') });
+  const json = limit(1);
+  /** The body of the request, if it has the right form. */
+  const read = async <T extends z.ZodType>(c: Context, schema: T): Promise<z.output<T>> => {
+    const result = schema.safeParse(await c.req.json().catch(() => undefined));
+    if (!result.success) throw new Refusal('invalid');
+    return result.data;
+  };
+  const done = (c: Context, found: boolean) => (found ? c.body(null, 204) : problem('missing'));
+  const onlyAdmin = (c: Context<Env>) => {
+    if (!c.var.user.admin) throw new Refusal('forbidden');
+    return c.var.user;
+  };
+
+  app.get('/api/me', (c) => {
+    const me: Me = {
+      ...c.var.user,
+      signIn: auth !== null,
+      unread: feedback.unread(c.var.user),
+    };
+    return c.json(me);
+  });
+
+  app.post('/api/logout', (c) => {
+    auth?.logout(c);
+    return c.body(null, 204);
+  });
+
+  app.get('/api/users', (c) => {
+    onlyAdmin(c);
+    return c.json(accounts.list());
+  });
+
+  app.patch('/api/users/:id', json, async (c) => {
+    const id = c.req.param('id');
+    // Otherwise the last administrator could lock the door from the outside.
+    if (onlyAdmin(c).id === id) return problem('forbidden');
+    const { blocked } = await read(c, accountChangeSchema);
+    return done(c, accounts.setBlocked(id, blocked));
+  });
+
+  app.delete('/api/users/:id', async (c) => {
+    const id = c.req.param('id');
+    const admin = onlyAdmin(c);
+    if (admin.id === id) return problem('forbidden');
+    const files = accounts.remove(id, admin.id);
+    await sources.removeFiles(files ?? []);
+    return done(c, files !== null);
+  });
+
+  app.get('/api/drafts', compress(), (c) => c.json(drafts.list(c.var.user.id)));
+
+  app.get('/api/drafts/:id', compress(), (c) => {
+    const draft = drafts.get(c.var.user.id, c.req.param('id'));
+    return draft ? c.json(draft) : problem('missing');
+  });
+
+  app.put('/api/drafts/:id', limit(10), async (c) => {
+    const id = c.req.param('id');
+    if (!draftId.safeParse(id).success) return problem('invalid');
+    const { owner, version, lesson } = await read(c, draftSchema);
+    if (owner !== c.var.user.id) return problem('login');
+    return c.json(drafts.save(c.var.user.id, id, version, lesson));
+  });
+
+  app.delete('/api/drafts/:id', (c) => done(c, drafts.remove(c.var.user.id, c.req.param('id'))));
+
+  app.get('/api/brand', compress(), (c) => {
+    const row = db.prepare("SELECT value FROM settings WHERE name = 'brand'").get();
+    return c.json(row ? (JSON.parse(row['value'] as string) as unknown) : null);
+  });
+
+  app.put('/api/brand', limit(5), async (c) => {
+    onlyAdmin(c);
+    const brand = await read(c, brandSchema);
+    db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('brand', ?)").run(
+      JSON.stringify(brand),
+    );
+    return c.body(null, 204);
+  });
+
+  app.get('/api/feedback', compress(), (c) => c.json(feedback.list(c.var.user)));
+
+  app.post('/api/feedback', json, async (c) => {
+    const browser = (c.req.header('User-Agent') ?? '').slice(0, 300);
+    const id = feedback.add(c.var.user, await read(c, newFeedbackSchema), browser);
+    return c.json({ id }, 201);
+  });
+
+  app.post('/api/feedback/:id/messages', json, async (c) => {
+    const { text } = await read(c, feedbackReplySchema);
+    return done(c, feedback.reply(c.req.param('id'), c.var.user, text));
+  });
+
+  app.post('/api/feedback/:id/read', (c) =>
+    done(c, feedback.markRead(c.req.param('id'), c.var.user)),
+  );
+
+  app.patch('/api/feedback/:id', json, async (c) => {
+    const admin = onlyAdmin(c);
+    const { status } = await read(c, feedbackChangeSchema);
+    return done(c, feedback.setStatus(c.req.param('id'), status, admin));
+  });
+
+  app.delete('/api/feedback/:id', (c) => done(c, feedback.remove(c.req.param('id'), c.var.user)));
+
+  app.get('/api/sources', compress(), (c) => c.json(sources.list(c.var.user.id)));
 
   app.post('/api/sources', async (c) => {
     const body = c.req.raw.body;
     const name = (c.req.query('name') ?? '').replace(/^.*[\\/]/, '').slice(0, 250);
     if (!body) return problem('empty');
-    const { source, added } = await store.addFile(
+    const { source, added } = await sources.addFile(
+      c.var.user.id,
       name,
       body as unknown as AsyncIterable<Uint8Array>,
     );
     return c.json(source, added ? 201 : 200);
   });
 
-  const json = bodyLimit({ maxSize: 1024 * 1024, onError: () => problem('size') });
-  const readJson = async (request: Request): Promise<unknown> => {
-    try {
-      return await request.json();
-    } catch {
-      return null;
-    }
-  };
-
   app.post('/api/links', json, async (c) => {
-    const link = newLinkSchema.safeParse(await readJson(c.req.raw));
-    if (!link.success) return problem('invalid');
-    return c.json(store.addLink(link.data.url, link.data.title), 201);
+    const { url, title } = await read(c, newLinkSchema);
+    return c.json(sources.addLink(c.var.user.id, url, title), 201);
   });
 
   app.patch('/api/sources/:id', json, async (c) => {
-    const change = sourceChangeSchema.safeParse(await readJson(c.req.raw));
-    if (!change.success) return problem('invalid');
-    const source = store.update(c.req.param('id'), change.data);
+    const change = await read(c, sourceChangeSchema);
+    const source = sources.update(c.var.user.id, c.req.param('id'), change);
     return source ? c.json(source) : problem('missing');
   });
 
   app.delete('/api/sources/:id', async (c) =>
-    (await store.remove(c.req.param('id'))) ? c.body(null, 204) : problem('missing'),
+    done(c, await sources.remove(c.var.user.id, c.req.param('id'))),
   );
 
   app.get('/api/sources/:id/file', (c) => {
-    const source = store.get(c.req.param('id'));
+    const source = sources.get(c.var.user.id, c.req.param('id'));
     if (!source?.file) return problem('missing');
     const { name, mediaType, size } = source.file;
     // The content of a source never changes, so its id is enough.
@@ -131,7 +281,7 @@ export function createApp({ store, site }: { store: SourceStore; site: string })
       'Content-Security-Policy',
       source.kind === 'pdf' ? "frame-ancestors 'self'" : FILE_POLICY,
     );
-    return c.body(Readable.toWeb(createReadStream(store.filePath(source.id))) as ReadableStream);
+    return c.body(Readable.toWeb(createReadStream(sources.filePath(source.id))) as ReadableStream);
   });
 
   app.all('/api/*', () => problem('missing'));
@@ -140,9 +290,9 @@ export function createApp({ store, site }: { store: SourceStore; site: string })
   app.get('*', serveStatic({ root: site }));
   app.notFound((c) => c.text('404', 404));
   app.onError((error) => {
-    if (error instanceof SourceError) return problem(error.problem);
+    if (error instanceof Refusal) return problem(error.problem);
     console.error(error);
     return problem('failed');
   });
-  return app;
+  return Object.assign(app, { close: () => db.close() });
 }

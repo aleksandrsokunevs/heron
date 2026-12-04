@@ -15,7 +15,8 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { downloadHtml, downloadJson } from '../download.ts';
-import { draftKey, loadDraft, saveDraft } from '../drafts.ts';
+import { loadMe, problemOf, signInAddress, type ApiProblem } from '../api.ts';
+import { OpenDraft, type SaveState } from '../drafts.ts';
 import {
   addBlock,
   addPage,
@@ -35,11 +36,11 @@ import { findProblems, targetProblem, type Problem } from '../issues.ts';
 import '../library/image-field.ts';
 import type { ImageEvent } from '../library/image-field.ts';
 import { ImageError } from '../library/images.ts';
+import '../me/me.ts';
 import { t } from '../messages.ts';
 import { renderBlockForm, textArea, textField } from './block-forms.ts';
 import { pageLayoutPicker, titleLayoutPicker } from './layout-picker.ts';
 
-const SAVE_DELAY = 250;
 /** Typing in one field with shorter pauses is one step for "undo". */
 const SAME_STEP = 2000;
 const HISTORY = 200;
@@ -55,20 +56,21 @@ export class HeronEditor extends LitElement {
     selected: { state: true },
     target: { state: true },
     history: { state: true },
-    saved: { state: true },
+    state: { state: true },
     message: { state: true },
   };
 
   declare draftId: string;
+  /** Null until the server has answered, and if there is no such draft. */
   declare private lesson: Lesson | null;
   /** Index of the open page, or -1 for the information about the whole lesson. */
   declare private selected: number;
   declare private target: Target;
   declare private history: Step[];
-  declare private saved: boolean;
+  declare private state: SaveState | 'loading';
   declare private message: string;
 
-  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private draft: OpenDraft | null = null;
   private lastField = '';
   private lastChange = 0;
 
@@ -79,7 +81,7 @@ export class HeronEditor extends LitElement {
     this.selected = 0;
     this.target = 'training';
     this.history = [];
-    this.saved = true;
+    this.state = 'loading';
     this.message = '';
   }
 
@@ -89,35 +91,56 @@ export class HeronEditor extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.lesson = loadDraft(this.draftId)?.lesson ?? null;
-    window.addEventListener('storage', this.onStorage);
-    window.addEventListener('pagehide', this.flush);
+    window.addEventListener('pagehide', this.onLeave);
+    window.addEventListener('online', this.onOnline);
+    void this.open();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.flush();
-    window.removeEventListener('storage', this.onStorage);
-    window.removeEventListener('pagehide', this.flush);
+    window.removeEventListener('pagehide', this.onLeave);
+    window.removeEventListener('online', this.onOnline);
+    this.draft?.close();
   }
 
-  /** The same draft was changed in another tab; continue from there instead of overwriting it. */
-  private readonly onStorage = (event: StorageEvent): void => {
-    if (event.key !== draftKey(this.draftId) || event.newValue === null) return;
-    const lesson = loadDraft(this.draftId)?.lesson;
-    if (!lesson || !this.lesson) return;
-    clearTimeout(this.saveTimer);
-    this.saveTimer = undefined;
-    this.remember('');
-    this.lesson = lesson;
-    this.selected = Math.min(this.selected, lesson.pages.length - 1);
+  private async open(): Promise<void> {
+    try {
+      const draft = await OpenDraft.open((await loadMe()).id, this.draftId);
+      this.state = draft ? 'saved' : 'missing';
+      if (!draft) return;
+      this.draft = draft;
+      this.lesson = draft.lesson;
+      draft.onUpdate = (state, replaced) => this.onDraft(draft, state, replaced);
+    } catch (error) {
+      this.state = problemOf(error);
+    }
+  }
+
+  private onDraft(
+    draft: OpenDraft,
+    state: SaveState,
+    replaced: 'elsewhere' | 'copied' | null,
+  ): void {
+    this.state = state;
+    if (replaced === null) return;
+    if (replaced === 'elsewhere') {
+      // Changed in another window; continue from there, and "undo" leads back.
+      this.remember('');
+    } else {
+      this.draftId = draft.id;
+      history.replaceState(null, '', `?draft=${draft.id}`);
+      this.message = t('edit.copied');
+    }
+    this.lesson = draft.lesson;
+    this.selected = Math.min(this.selected, draft.lesson.pages.length - 1);
+  }
+
+  private readonly onLeave = (): void => {
+    void this.draft?.send(true);
   };
 
-  private readonly flush = (): void => {
-    if (this.saveTimer === undefined || !this.lesson) return;
-    clearTimeout(this.saveTimer);
-    this.saveTimer = undefined;
-    this.saved = saveDraft(this.draftId, this.lesson);
+  private readonly onOnline = (): void => {
+    void this.draft?.send();
   };
 
   private remember(field: string): void {
@@ -132,7 +155,7 @@ export class HeronEditor extends LitElement {
     );
   }
 
-  /** `field` is given while typing; every other change is saved at once and undone on its own. */
+  /** `field` is given while typing; every other change is shown at once and undone on its own. */
   private change(lesson: Lesson, field = '', selected = this.selected): void {
     this.remember(field);
     this.apply(lesson, selected, field !== '');
@@ -142,9 +165,7 @@ export class HeronEditor extends LitElement {
     this.lesson = lesson;
     this.selected = selected;
     this.message = '';
-    clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(this.flush, SAVE_DELAY);
-    if (!later) this.flush();
+    this.draft?.change(lesson, later);
   }
 
   private undo(): void {
@@ -166,7 +187,8 @@ export class HeronEditor extends LitElement {
 
   /** A page that only one file has should be seen at once when it is opened. */
   protected override willUpdate(changed: PropertyValues): void {
-    if (!changed.has('selected') || this.shows(this.target, this.selected)) return;
+    const opened = changed.has('selected') || changed.get('lesson') === null;
+    if (!opened || this.shows(this.target, this.selected)) return;
     this.target = TARGETS.find((target) => this.shows(target, this.selected)) ?? this.target;
   }
 
@@ -239,8 +261,11 @@ export class HeronEditor extends LitElement {
   protected override render() {
     const { lesson } = this;
     if (!lesson) {
+      if (this.state === 'loading') return nothing;
       return html`<main class="missing">
-        <p>${t('edit.missing')}</p>
+        <p>
+          ${this.state === 'missing' ? t('edit.missing') : t(`problem.${this.state as ApiProblem}`)}
+        </p>
         <a class="button" href="./">${t('edit.back')}</a>
       </main>`;
     }
@@ -272,9 +297,7 @@ export class HeronEditor extends LitElement {
     return html`<header>
       <a href="./">${t('edit.back')}</a>
       <h1>${lesson.title || t('untitled')}</h1>
-      <span class="status ${this.saved && !this.message ? '' : 'bad'}" role="status">
-        ${this.message || t(this.saved ? 'edit.saved' : 'edit.notSaved')}
-      </span>
+      ${this.renderStatus()}
       <button
         type="button"
         title=${t('edit.undoHint')}
@@ -295,7 +318,23 @@ export class HeronEditor extends LitElement {
           ${t('edit.source')}
         </button>
       </span>
+      <heron-me page="edit"></heron-me>
     </header>`;
+  }
+
+  private renderStatus() {
+    const { state } = this;
+    const good = state === 'saved' || state === 'saving' || state === 'loading';
+    return html`<span class="status ${good && !this.message ? '' : 'bad'}" role="status">
+      ${
+        good
+          ? this.message || t(state === 'saved' ? 'edit.saved' : 'edit.saving')
+          : state === 'login'
+            ? html`${t('edit.signedOut')}
+                <a href=${signInAddress()} target="_blank">${t('login.enter')}</a>`
+            : t('edit.notSaved', { problem: t(`problem.${state}`) })
+      }
+    </span>`;
   }
 
   private renderProblems(problems: Problem[]) {

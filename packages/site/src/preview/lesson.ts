@@ -14,7 +14,11 @@ function showable(block: Block): Block {
   };
 }
 
-export function previewLesson(draft: Draft, target: Target, embedded: boolean): Lesson {
+export function previewLesson(
+  draft: Pick<Draft, 'id' | 'lesson'>,
+  target: Target,
+  embedded: boolean,
+): Lesson {
   const lesson = lessonFor(draft.lesson, target);
   return {
     ...lesson,

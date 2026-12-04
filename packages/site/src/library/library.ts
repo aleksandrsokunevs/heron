@@ -2,11 +2,15 @@ import { imagesOf } from '@heron/player/images';
 import wordmark from '@heron/player/logo/heron-wordmark.svg';
 import { FILE_TYPES, SOURCE_KINDS, webAddress, type SourceKind } from '@heron/server/types';
 import { html, LitElement, nothing } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { listDrafts, type Draft } from '../drafts.ts';
 import { textField } from '../editor/block-forms.ts';
+import { renderMarkdown } from '@heron/player/markdown';
+import { loadMe } from '../api.ts';
+import '../me/me.ts';
 import { t } from '../messages.ts';
 import '../rich/rich-text.ts';
 import type { RichTextEvent } from '../rich/rich-text.ts';
@@ -60,6 +64,7 @@ export class HeronLibrary extends LitElement {
     saving: { state: true },
     dragging: { state: true },
     drafts: { state: true },
+    signIn: { state: true },
   };
 
   /** Null until the server has answered. */
@@ -71,6 +76,8 @@ export class HeronLibrary extends LitElement {
   declare private saving: boolean;
   declare private dragging: boolean;
   declare private drafts: Draft[];
+  /** Without accounts there is nobody to share with. */
+  declare private signIn: boolean;
 
   private pending: { id: string; change: SourceChange } | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -84,7 +91,8 @@ export class HeronLibrary extends LitElement {
     this.wrong = false;
     this.saving = false;
     this.dragging = false;
-    this.drafts = listDrafts();
+    this.drafts = [];
+    this.signIn = false;
   }
 
   protected override createRenderRoot() {
@@ -123,16 +131,23 @@ export class HeronLibrary extends LitElement {
 
   private async load(): Promise<void> {
     try {
+      void this.loadDrafts();
       this.sources = await listSources();
+      this.signIn = (await loadMe()).signIn;
     } catch (error) {
       this.fail(error);
     }
   }
 
+  private async loadDrafts(): Promise<void> {
+    // Without them only the list of lessons that use a source is missing.
+    this.drafts = await listDrafts().catch(() => []);
+  }
+
   private readonly onHashChange = (): void => {
     void this.save();
     this.selected = location.hash.slice(1);
-    this.drafts = listDrafts();
+    void this.loadDrafts();
   };
 
   private readonly onLeave = (): void => {
@@ -259,7 +274,8 @@ export class HeronLibrary extends LitElement {
       lessons.length > 0
         ? t('source.confirmDeleteUsed', { title: source.title, lessons: lessons.join(', ') })
         : t('source.confirmDelete', { title: source.title });
-    if (!confirm(question)) return;
+    const warning = source.shared ? `\n\n${t('source.sharedWarning')}` : '';
+    if (!confirm(question + warning)) return;
     if (this.pending?.id === source.id) {
       clearTimeout(this.timer);
       this.pending = null;
@@ -308,6 +324,7 @@ export class HeronLibrary extends LitElement {
             }}
           />
         </label>
+        <heron-me page="library"></heron-me>
       </header>
       ${this.renderList()}
       ${
@@ -357,6 +374,19 @@ export class HeronLibrary extends LitElement {
               html`<option value=${tag}>${t('library.tagCount', { tag, count })}</option>`,
           )}
         </select>
+        ${
+          this.signIn
+            ? html`<select
+                aria-label=${t('library.scope')}
+                .value=${live(filter.scope ?? '')}
+                @change=${(e: Event) => set({ scope: valueOf(e) as Filter['scope'] & string })}
+              >
+                <option value="">${t('library.allScopes')}</option>
+                <option value="mine">${t('library.mine')}</option>
+                <option value="shared">${t('library.shared')}</option>
+              </select>`
+            : nothing
+        }
       </div>
       <p class="count" role="status">
         ${
@@ -392,7 +422,17 @@ export class HeronLibrary extends LitElement {
                 }
                 <span>
                   ${source.title || t('untitled')}
-                  <small>${[t(`kind.${source.kind}`), ...source.tags].join(' · ')}</small>
+                  <small
+                    >${[
+                      t(`kind.${source.kind}`),
+                      ...(source.mine
+                        ? source.shared
+                          ? [t('source.sharedSign')]
+                          : []
+                        : [source.owner]),
+                      ...source.tags,
+                    ].join(' · ')}</small
+                  >
                 </span>
               </a>
             </li>`,
@@ -402,13 +442,7 @@ export class HeronLibrary extends LitElement {
   }
 
   private renderSource(source: Source) {
-    const used = this.usedIn(source);
     const facts = { kind: t(`kind.${source.kind}`), date: formatDate(source.createdAt) };
-    const field = (name: 'author' | 'rightsHolder' | 'license' | 'origin') =>
-      textField(t(`source.${name}`), source[name], (value) =>
-        this.change(source, { [name]: value }),
-      );
-    const wrongUrl = source.url !== '' && !webAddress.safeParse(source.url).success;
     return html`<main>
         <a class="back" href="#">‹ ${t('library.back')}</a>
         <heron-source-preview .source=${source}></heron-source-preview>
@@ -420,88 +454,157 @@ export class HeronLibrary extends LitElement {
               ? t('source.facts', { ...facts, size: formatSize(source.file.size) })
               : t('source.factsLink', facts)
           }
-          <span role="status">${t(this.saving ? 'library.saving' : 'library.saved')}</span>
+          ${
+            source.mine
+              ? html`<span role="status"
+                  >${t(this.saving ? 'library.saving' : 'library.saved')}</span
+                >`
+              : nothing
+          }
         </p>
-        ${textField(t('source.title'), source.title, (title) => this.change(source, { title }))}
-        <div class="field">
-          <span>${t('source.tags')}</span>
-          <heron-tags
-            .value=${source.tags}
-            .known=${countTags(this.sources ?? []).map(([tag]) => tag)}
-            @heron-tags=${(e: TagsEvent) => this.change(source, { tags: e.detail })}
-          ></heron-tags>
-          <small>${t('source.tagsHint')}</small>
-        </div>
-        <div class="field">
-          <span>${t('source.notes')}</span>
-          <heron-rich-text
-            .value=${source.notes}
-            .label=${t('source.notes')}
-            @heron-text=${(e: RichTextEvent) => this.change(source, { notes: e.detail })}
-          ></heron-rich-text>
-        </div>
+        ${source.mine ? this.renderForm(source) : this.renderDescription(source)}
+        ${this.renderUsed(source)} ${this.renderActions(source)}
+      </aside>`;
+  }
+
+  /** What somebody else has shared can be read and used, but not changed. */
+  private renderDescription(source: Source) {
+    const rows = (['author', 'rightsHolder', 'license', 'origin'] as const).filter(
+      (name) => source[name],
+    );
+    return html`<h2 class="name">${source.title}</h2>
+      <p>${t('source.sharedBy', { owner: source.owner })}</p>
+      ${source.tags.length > 0 ? html`<p>${source.tags.join(' · ')}</p>` : nothing}
+      ${
+        source.notes
+          ? html`<div class="text">${unsafeHTML(renderMarkdown(source.notes))}</div>`
+          : nothing
+      }
+      <dl>
+        ${rows.map(
+          (name) =>
+            html`<dt>${t(`source.${name}`)}</dt>
+              <dd>${source[name]}</dd>`,
+        )}
         ${
-          used.length > 0
-            ? html`<div class="field used">
-                <span>${t('source.usedIn')}</span>
-                <ul>
-                  ${used.map(
-                    ({ id, lesson }) =>
-                      html`<li>
-                        <a href=${`edit.html?draft=${id}`}>${lesson.title || t('untitled')}</a>
-                      </li>`,
-                  )}
-                </ul>
-              </div>`
+          webAddress.safeParse(source.url).success
+            ? html`<dt>${t('source.url')}</dt>
+                <dd><a href=${source.url} target="_blank" rel="noreferrer">${source.url}</a></dd>`
             : nothing
         }
-        <fieldset class="rights-form">
-          <legend>${t('source.rights')}</legend>
-          ${field('author')} ${field('rightsHolder')}
-          <label class="field">
-            <span>${t('source.license')}</span>
-            <input
-              type="text"
-              list="source-licences"
-              .value=${live(source.license)}
-              @input=${(e: Event) => this.change(source, { license: valueOf(e) })}
-            />
-            <small>${t('source.licenseHint')}</small>
-            <datalist id="source-licences">
-              ${LICENCES.map((name) => html`<option value=${name}></option>`)}
-            </datalist>
-          </label>
-          ${field('origin')}
-          ${textField(
-            t('source.url'),
-            source.url,
-            (url) => this.change(source, { url }),
-            wrongUrl ? t('source.urlWrong') : '',
-          )}
-        </fieldset>
-        <div class="actions">
-          ${
-            source.file
-              ? html`<a class="button" href=${`${fileAddress(source.id)}?download`} download
-                  >${t('source.download')}</a
-                >`
-              : nothing
-          }
-          ${
-            source.kind === 'pdf' || source.kind === 'image'
-              ? html`<a class="button" href=${fileAddress(source.id)} target="_blank"
-                  >${t('source.open')}</a
-                >`
-              : nothing
-          }
-          <button type="button" @click=${() => this.copyReference(source)}>
-            ${t('source.copyReference')}
-          </button>
-          <button type="button" class="danger" @click=${() => this.discard(source)}>
-            ${t('source.delete')}
-          </button>
-        </div>
-      </aside>`;
+      </dl>
+      ${source.license ? nothing : html`<p class="warning">${t('source.noLicence')}</p>`}`;
+  }
+
+  private renderForm(source: Source) {
+    const field = (name: 'author' | 'rightsHolder' | 'license' | 'origin') =>
+      textField(t(`source.${name}`), source[name], (value) =>
+        this.change(source, { [name]: value }),
+      );
+    const wrongUrl = source.url !== '' && !webAddress.safeParse(source.url).success;
+    return html`
+      ${textField(t('source.title'), source.title, (title) => this.change(source, { title }))}
+      <div class="field">
+        <span>${t('source.tags')}</span>
+        <heron-tags
+          .value=${source.tags}
+          .known=${countTags(this.sources ?? []).map(([tag]) => tag)}
+          @heron-tags=${(e: TagsEvent) => this.change(source, { tags: e.detail })}
+        ></heron-tags>
+        <small>${t('source.tagsHint')}</small>
+      </div>
+      <div class="field">
+        <span>${t('source.notes')}</span>
+        <heron-rich-text
+          .value=${source.notes}
+          .label=${t('source.notes')}
+          @heron-text=${(e: RichTextEvent) => this.change(source, { notes: e.detail })}
+        ></heron-rich-text>
+      </div>
+      ${
+        this.signIn
+          ? html`<label class="share">
+              <input
+                type="checkbox"
+                .checked=${live(source.shared)}
+                @change=${(e: Event) =>
+                  this.change(source, { shared: (e.target as HTMLInputElement).checked })}
+              />
+              <span>${t('source.share')} <small>${t('source.shareHint')}</small></span>
+            </label>`
+          : nothing
+      }
+      <fieldset class="rights-form">
+        <legend>${t('source.rights')}</legend>
+        ${field('author')} ${field('rightsHolder')}
+        <label class="field">
+          <span>${t('source.license')}</span>
+          <input
+            type="text"
+            list="source-licences"
+            .value=${live(source.license)}
+            @input=${(e: Event) => this.change(source, { license: valueOf(e) })}
+          />
+          <small>${t('source.licenseHint')}</small>
+          <datalist id="source-licences">
+            ${LICENCES.map((name) => html`<option value=${name}></option>`)}
+          </datalist>
+        </label>
+        ${field('origin')}
+        ${textField(
+          t('source.url'),
+          source.url,
+          (url) => this.change(source, { url }),
+          wrongUrl ? t('source.urlWrong') : '',
+        )}
+      </fieldset>
+    `;
+  }
+
+  private renderUsed(source: Source) {
+    const used = this.usedIn(source);
+    return used.length > 0
+      ? html`<div class="field used">
+          <span>${t('source.usedIn')}</span>
+          <ul>
+            ${used.map(
+              ({ id, lesson }) =>
+                html`<li>
+                  <a href=${`edit.html?draft=${id}`}>${lesson.title || t('untitled')}</a>
+                </li>`,
+            )}
+          </ul>
+        </div>`
+      : nothing;
+  }
+
+  private renderActions(source: Source) {
+    return html`<div class="actions">
+      ${
+        source.file
+          ? html`<a class="button" href=${`${fileAddress(source.id)}?download`} download
+              >${t('source.download')}</a
+            >`
+          : nothing
+      }
+      ${
+        source.kind === 'pdf' || source.kind === 'image'
+          ? html`<a class="button" href=${fileAddress(source.id)} target="_blank"
+              >${t('source.open')}</a
+            >`
+          : nothing
+      }
+      <button type="button" @click=${() => this.copyReference(source)}>
+        ${t('source.copyReference')}
+      </button>
+      ${
+        source.mine
+          ? html`<button type="button" class="danger" @click=${() => this.discard(source)}>
+              ${t('source.delete')}
+            </button>`
+          : nothing
+      }
+    </div> `;
   }
 }
 

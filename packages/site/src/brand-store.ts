@@ -1,7 +1,5 @@
 import { validateBrand, type Brand } from '@heron/schema';
-
-/** One brand for everything that is made in this browser. */
-export const BRAND_KEY = 'heron:brand';
+import { get, send } from './api.ts';
 
 export const EMPTY_BRAND: Brand = { brandVersion: 1, name: '', colors: {}, fonts: {} };
 
@@ -9,22 +7,26 @@ export const EMPTY_BRAND: Brand = { brandVersion: 1, name: '', colors: {}, fonts
 export const isEmptyBrand = ({ name, logo, colors, fonts }: Brand): boolean =>
   !name.trim() && !logo && Object.keys(colors).length + Object.keys(fonts).length === 0;
 
-export function loadBrand(): Brand | null {
+function checked(value: unknown): Brand | null {
+  const result = validateBrand(value);
+  return result.ok && !isEmptyBrand(result.brand) ? result.brand : null;
+}
+
+/** The brand of the school, the same for everyone. Rejects if the server does not answer. */
+export const loadBrand = async (): Promise<Brand | null> => checked(await get('brand'));
+
+/** Only an administrator may do this. */
+export const saveBrand = (brand: Brand, leaving = false) =>
+  send('PUT', 'brand', isEmptyBrand(brand) ? null : brand, leaving);
+
+const OLD_KEY = 'heron:brand';
+
+/** The brand that this browser kept before there were accounts. */
+export function oldBrand(): Brand | null {
   try {
-    const result = validateBrand(JSON.parse(localStorage.getItem(BRAND_KEY) ?? 'null'));
-    return result.ok && !isEmptyBrand(result.brand) ? result.brand : null;
+    return checked(JSON.parse(localStorage.getItem(OLD_KEY) ?? 'null'));
   } catch {
     return null;
   }
 }
-
-/** False if the browser refuses, for example because its storage is full or blocked. */
-export function saveBrand(brand: Brand): boolean {
-  try {
-    if (isEmptyBrand(brand)) localStorage.removeItem(BRAND_KEY);
-    else localStorage.setItem(BRAND_KEY, JSON.stringify(brand));
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const forgetOldBrand = () => localStorage.removeItem(OLD_KEY);

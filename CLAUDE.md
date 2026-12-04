@@ -53,12 +53,20 @@ heron/
     models/      # Lit Web Components: <heron-pid-step> u.c. + fizikas kodols (tīras funkcijas)
     player/      # atskaņotājs: apmācības un prezentācijas režīms, progress localStorage
     export/      # CLI: lesson.json -> mācību fails un prezentācija (SPEC 0.1)
-    server/      # Hono + node:sqlite: rāda vietni un glabā avotus (/data: heron.db, files/); pieteikšanās vēl nav
-    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, skolas zīmols (heron.okunevs.pro);
-                 # melnraksti un zīmols pagaidām localStorage
+    server/      # Hono + node:sqlite: vietne, pieteikšanās (OIDC), konti, melnraksti, avoti, zīmols, atsauksmes (/data: heron.db, files/)
+    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, skolas zīmols, konts, atsauksmes (heron.okunevs.pro)
   examples/      # paraugnodarbības JSON (pid-ievads.json)
   docs/          # specifikācijas pa posmiem
 ```
+
+## Konti (autora lēmumi 2026-12-04)
+
+- Pieteikšanās ar Pocket ID (OIDC), sava sesija 7 dienas. Ieeja: grupa `HERON_GROUP`; administrators: `HERON_ADMIN_GROUP`.
+- Melnraksti un avoti ir privāti, arī no administratora. Avotu īpašnieks var kopīgot: citi lieto, bet nemaina.
+- Skolas zīmols ir viens visiem, to maina tikai administrators.
+- Atsauksmes ir par Heron pašu: sūta no jebkuras lapas, administrators atbild un liek statusu. Nodarbības saturu nesūta.
+- Bez OIDC iestatījumiem serveris strādā vienam cilvēkam, bet tikai uz šī datora (127.0.0.1).
+- Katrs API ceļš ņem lietotāju no `c.var.user`; jaunam ceļam vajag testu, ka cits lietotājs tam netiek klāt.
 
 ## Heron zīmols
 

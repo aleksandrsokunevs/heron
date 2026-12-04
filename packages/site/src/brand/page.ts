@@ -2,10 +2,20 @@ import { contrast } from '@heron/player/brand';
 import { TARGETS, validateBrand, type Brand, type BrandFont } from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { BRAND_KEY, EMPTY_BRAND, isEmptyBrand, loadBrand, saveBrand } from '../brand-store.ts';
+import { loadMe, problemOf } from '../api.ts';
+import {
+  EMPTY_BRAND,
+  forgetOldBrand,
+  isEmptyBrand,
+  loadBrand,
+  oldBrand,
+  saveBrand,
+} from '../brand-store.ts';
 import { downloadBrand } from '../download.ts';
 import { withField } from '../edit.ts';
 import { LESSONS } from '../lessons.ts';
+import { openLive } from '../live.ts';
+import '../me/me.ts';
 import { t } from '../messages.ts';
 import { readFontFile, readLogo, type FileProblem } from './files.ts';
 
@@ -19,22 +29,39 @@ const DEFAULT_COLORS: Record<ColorUse, string> = { primary: '#1f2a37', heading: 
 const DEFAULT = '';
 const OWN = 'own';
 
+const SAVE_DELAY = 600;
+
 export class HeronBrand extends LitElement {
   static override properties = {
     brand: { state: true },
     fonts: { state: true },
     message: { state: true },
+    allowed: { state: true },
+    old: { state: true },
+    saving: { state: true },
   };
 
   declare private brand: Brand;
+  /** True once it is known that this person may change the brand. */
+  declare private allowed: boolean | null;
+  declare private old: Brand | null;
+  declare private saving: boolean;
   declare private fonts: FontChoice[];
   declare private message: string;
 
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly live = openLive((message) => {
+    if (message.type === 'brand' && !this.saving) this.brand = message.brand ?? EMPTY_BRAND;
+  });
+
   constructor() {
     super();
-    this.brand = loadBrand() ?? EMPTY_BRAND;
+    this.brand = EMPTY_BRAND;
     this.fonts = [];
     this.message = '';
+    this.allowed = null;
+    this.old = null;
+    this.saving = false;
   }
 
   protected override createRenderRoot() {
@@ -43,17 +70,30 @@ export class HeronBrand extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    window.addEventListener('storage', this.onStorage);
+    window.addEventListener('pagehide', this.onLeave);
+    void this.load();
     void this.loadFonts();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    window.removeEventListener('storage', this.onStorage);
+    window.removeEventListener('pagehide', this.onLeave);
+    this.live.close();
   }
 
-  private readonly onStorage = (event: StorageEvent): void => {
-    if (event.key === BRAND_KEY) this.brand = loadBrand() ?? EMPTY_BRAND;
+  private async load(): Promise<void> {
+    try {
+      const [me, brand] = await Promise.all([loadMe(), loadBrand()]);
+      this.brand = brand ?? EMPTY_BRAND;
+      this.old = brand ? null : oldBrand();
+      this.allowed = me.admin;
+    } catch (error) {
+      this.message = t(`problem.${problemOf(error)}`);
+    }
+  }
+
+  private readonly onLeave = (): void => {
+    void this.save(true);
   };
 
   private async loadFonts(): Promise<void> {
@@ -66,7 +106,29 @@ export class HeronBrand extends LitElement {
 
   private change(brand: Brand): void {
     this.brand = brand;
-    this.message = saveBrand(brand) ? '' : t('brand.notSaved');
+    this.message = '';
+    this.saving = true;
+    this.live.send({ type: 'brand', brand: isEmptyBrand(brand) ? null : brand });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => void this.save(), SAVE_DELAY);
+  }
+
+  private async save(leaving = false): Promise<void> {
+    if (!this.saving) return;
+    clearTimeout(this.timer);
+    const { brand } = this;
+    try {
+      await saveBrand(brand, leaving);
+      if (this.brand === brand) this.saving = false;
+    } catch (error) {
+      this.message = t('brand.notSaved', { problem: t(`problem.${problemOf(error)}`) });
+    }
+  }
+
+  private useOld(brand: Brand): void {
+    this.change(brand);
+    this.old = null;
+    forgetOldBrand();
   }
 
   private setColor(use: ColorUse, color: string | undefined): void {
@@ -149,44 +211,17 @@ export class HeronBrand extends LitElement {
 
   protected override render() {
     const { brand } = this;
-    const empty = isEmptyBrand(brand);
     return html`<div class="brand-page">
       <main>
-        <a href="./">${t('edit.back')}</a>
+        <div class="top">
+          <a href="./">${t('edit.back')}</a>
+          <heron-me page="brand"></heron-me>
+        </div>
         <h1>${t('brand.heading')}</h1>
         <p>${t('brand.intro')}</p>
         <p class="message" role="alert">${this.message}</p>
-
-        <label class="field">
-          <span>${t('brand.name')}</span>
-          <input
-            type="text"
-            .value=${live(brand.name)}
-            @input=${(e: Event) =>
-              this.change({ ...brand, name: (e.target as HTMLInputElement).value })}
-          />
-          <small>${t('brand.nameHint')}</small>
-        </label>
-        ${this.renderLogo(brand)}
-        ${this.renderColor('primary', t('brand.primary'), t('brand.primaryHint'))}
-        ${this.renderColor('heading', t('brand.headingColor'), '')}
-        ${this.renderFont('body', t('brand.bodyFont'), t('brand.systemFont'))}
-        ${this.renderFont('heading', t('brand.headingFont'), t('brand.sameFont'))}
-        <small>${t('brand.fontHint')}</small>
-
-        <div class="actions">
-          <button type="button" ?disabled=${empty} @click=${() => downloadBrand(brand)}>
-            ${t('brand.export')}
-          </button>
-          <label class="button">
-            ${t('brand.import')}
-            <input type="file" accept=".json,application/json" @change=${this.onImport} />
-          </label>
-          <button type="button" ?disabled=${empty} @click=${() => this.clear()}>
-            ${t('brand.clear')}
-          </button>
-        </div>
-        <small>${t('brand.storage')}</small>
+        ${this.allowed ? this.renderForm(brand) : nothing}
+        ${this.allowed === false ? html`<p>${t('brand.onlyAdmin')}</p>` : nothing}
       </main>
       <aside aria-label=${t('preview.label')}>
         ${[...TARGETS]
@@ -201,6 +236,49 @@ export class HeronBrand extends LitElement {
           )}
       </aside>
     </div>`;
+  }
+
+  private renderForm(brand: Brand) {
+    const empty = isEmptyBrand(brand);
+    const { old } = this;
+    return html`${
+        old
+          ? html`<div class="warning">
+              <p>${t('brand.old')}</p>
+              <button type="button" @click=${() => this.useOld(old)}>${t('brand.useOld')}</button>
+            </div>`
+          : nothing
+      }
+      <label class="field">
+        <span>${t('brand.name')}</span>
+        <input
+          type="text"
+          .value=${live(brand.name)}
+          @input=${(e: Event) =>
+            this.change({ ...brand, name: (e.target as HTMLInputElement).value })}
+        />
+        <small>${t('brand.nameHint')}</small>
+      </label>
+      ${this.renderLogo(brand)}
+      ${this.renderColor('primary', t('brand.primary'), t('brand.primaryHint'))}
+      ${this.renderColor('heading', t('brand.headingColor'), '')}
+      ${this.renderFont('body', t('brand.bodyFont'), t('brand.systemFont'))}
+      ${this.renderFont('heading', t('brand.headingFont'), t('brand.sameFont'))}
+      <small>${t('brand.fontHint')}</small>
+
+      <div class="actions">
+        <button type="button" ?disabled=${empty} @click=${() => downloadBrand(brand)}>
+          ${t('brand.export')}
+        </button>
+        <label class="button">
+          ${t('brand.import')}
+          <input type="file" accept=".json,application/json" @change=${this.onImport} />
+        </label>
+        <button type="button" ?disabled=${empty} @click=${() => this.clear()}>
+          ${t('brand.clear')}
+        </button>
+      </div>
+      <small role="status">${t(this.saving ? 'library.saving' : 'brand.storage')}</small>`;
   }
 
   private renderLogo(brand: Brand) {

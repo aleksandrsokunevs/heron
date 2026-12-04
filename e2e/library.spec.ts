@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
 import { docx, epub, pdf, png, pptx, SVG, xlsx } from './files.ts';
 import { fileUrl } from './offline.ts';
-import { expect, test } from './site.ts';
+import { expect, storedLessons, test } from './site.ts';
 
 type File = { name: string; content: Buffer | string };
 
@@ -180,7 +180,7 @@ test('an image goes from the library into both files and the source file', async
   await page.getByLabel('Atvērt avota failu').setInputFiles(paths['source'] ?? '');
   await page.getByRole('button', { name: '1. Jauna lapa' }).click();
   await expect(page.locator('.image-field img')).toHaveJSProperty('naturalWidth', 1920);
-  const draft = await page.evaluate(() => JSON.stringify(localStorage));
+  const draft = JSON.stringify(await storedLessons(page, site));
   expect(draft).toContain('source:');
-  expect(draft.length).toBeLessThan(10_000);
+  expect(draft.length).toBeLessThan(20_000);
 });

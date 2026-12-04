@@ -9,9 +9,20 @@ import {
 } from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
 import { downloadSample } from '../download.ts';
-import { listDrafts, newDraftId, removeDraft, saveDraft, type Draft } from '../drafts.ts';
+import { loadMe, problemOf } from '../api.ts';
+import {
+  createDraft,
+  listDrafts,
+  moveOldDrafts,
+  oldDrafts,
+  removeDraft,
+  saveForgotten,
+  type Draft,
+  type OldDraft,
+} from '../drafts.ts';
 import { isEditable, newLesson } from '../edit.ts';
 import { storeImages } from '../library/images.ts';
+import '../me/me.ts';
 import { t } from '../messages.ts';
 import wordmark from '@heron/player/logo/heron-wordmark.svg';
 import { LESSONS } from '../lessons.ts';
@@ -33,15 +44,22 @@ const formatDate = (iso: string) =>
 export class HeronStart extends LitElement {
   static override properties = {
     drafts: { state: true },
+    old: { state: true },
+    admin: { state: true },
     errors: { state: true },
   };
 
-  declare private drafts: Draft[];
+  /** Null until the server has answered. */
+  declare private drafts: Draft[] | null;
+  declare private old: OldDraft[];
+  declare private admin: boolean;
   declare private errors: string[];
 
   constructor() {
     super();
-    this.drafts = listDrafts();
+    this.drafts = null;
+    this.old = oldDrafts();
+    this.admin = false;
     this.errors = [];
   }
 
@@ -51,30 +69,56 @@ export class HeronStart extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    window.addEventListener('storage', this.refresh);
-    // Coming back with the "back" button may show this page as it was before editing.
+    // Also when coming back with the "back" button, which may show this page as it was.
     window.addEventListener('pageshow', this.refresh);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    window.removeEventListener('storage', this.refresh);
     window.removeEventListener('pageshow', this.refresh);
   }
 
   private readonly refresh = (): void => {
-    this.drafts = listDrafts();
+    void this.attempt(async () => {
+      const { id, admin } = await loadMe();
+      this.admin = admin;
+      await saveForgotten(id);
+      this.drafts = await listDrafts();
+    });
   };
 
-  private edit(lesson: Lesson): void {
-    const id = newDraftId();
-    if (saveDraft(id, lesson)) location.assign(`edit.html?draft=${id}`);
-    else this.errors = [t('start.storage')];
+  private async attempt(action: () => Promise<void>): Promise<void> {
+    try {
+      await action();
+    } catch (error) {
+      this.errors = [t(`problem.${problemOf(error)}`)];
+    }
   }
 
-  private create(): void {
-    const author = this.drafts.flatMap(({ lesson }) => lesson.meta.authors).find(Boolean) ?? '';
-    this.edit(newLesson(author, today()));
+  private edit(lesson: Lesson): Promise<void> {
+    return this.attempt(async () => {
+      const id = await createDraft((await loadMe()).id, lesson);
+      location.assign(`edit.html?draft=${id}`);
+    });
+  }
+
+  private async create(): Promise<void> {
+    const author =
+      this.drafts?.flatMap(({ lesson }) => lesson.meta.authors).find(Boolean) ??
+      (await loadMe().catch(() => null))?.name ??
+      '';
+    await this.edit(newLesson(author, today()));
+  }
+
+  private moveOld(): Promise<void> {
+    return this.attempt(async () => {
+      try {
+        await moveOldDrafts((await loadMe()).id);
+      } finally {
+        this.old = oldDrafts();
+        this.drafts = await listDrafts();
+      }
+    });
   }
 
   private async importFile(event: Event): Promise<void> {
@@ -91,7 +135,7 @@ export class HeronStart extends LitElement {
       return;
     }
     if (isEditable(data)) {
-      this.edit(await storeImages(data));
+      await this.edit(await storeImages(data));
       return;
     }
     const result = validateLesson(data);
@@ -116,14 +160,19 @@ export class HeronStart extends LitElement {
   private discard({ id, lesson }: Draft): void {
     const title = lesson.title || t('untitled');
     if (!confirm(t('start.confirmDelete', { title }))) return;
-    removeDraft(id);
-    this.refresh();
+    void this.attempt(async () => {
+      await removeDraft((await loadMe()).id, id);
+      this.drafts = await listDrafts();
+    });
   }
 
   protected override render() {
     return html`<div class="start">
       <header>
-        <p class="brand"><img src=${wordmark} alt=${t('site.title')} width="124" height="50" /></p>
+        <div class="top">
+          <img src=${wordmark} alt=${t('site.title')} width="124" height="50" />
+          <heron-me page="start"></heron-me>
+        </div>
         <h1>${t('start.heading')}</h1>
         <p class="intro">${t('start.intro')}</p>
         <div class="actions">
@@ -135,7 +184,9 @@ export class HeronStart extends LitElement {
             <input type="file" accept=".json,application/json" @change=${this.importFile} />
           </label>
           <a class="button" href="library.html">${t('start.library')}</a>
-          <a class="button" href="brand.html">${t('start.brand')}</a>
+          ${
+            this.admin ? html`<a class="button" href="brand.html">${t('start.brand')}</a>` : nothing
+          }
         </div>
         <div role="alert">
           ${
@@ -152,12 +203,15 @@ export class HeronStart extends LitElement {
         </section>
         <section aria-labelledby="drafts">
           <h2 id="drafts">${t('start.drafts')}</h2>
+          ${this.old.length > 0 ? this.renderOld() : nothing}
           ${
-            this.drafts.length === 0
-              ? html`<p>${t('start.noDrafts')}</p>`
-              : html`<ul class="drafts">
-                  ${this.drafts.map((draft) => this.renderDraft(draft))}
-                </ul>`
+            this.drafts === null
+              ? nothing
+              : this.drafts.length === 0
+                ? html`<p>${t('start.noDrafts')}</p>`
+                : html`<ul class="drafts">
+                    ${this.drafts.map((draft) => this.renderDraft(draft))}
+                  </ul>`
           }
           <p class="note">${t('start.draftsNote')}</p>
         </section>
@@ -171,6 +225,16 @@ export class HeronStart extends LitElement {
           ></heron-pid-step>
         </section>
       </main>
+    </div>`;
+  }
+
+  private renderOld() {
+    return html`<div class="warning old">
+      <p>${t('start.old', { count: this.old.length })}</p>
+      <ul>
+        ${this.old.map(({ lesson }) => html`<li>${lesson.title || t('untitled')}</li>`)}
+      </ul>
+      <button type="button" @click=${() => this.moveOld()}>${t('start.moveOld')}</button>
     </div>`;
   }
 

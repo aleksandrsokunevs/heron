@@ -1,0 +1,109 @@
+.people {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.people h1,
+.login h1 {
+  margin-top: 1.5rem;
+  font-size: 1.9rem;
+}
+.people h2 {
+  margin: 3rem 0 0.75rem;
+  font-size: 1.4rem;
+}
+.people p {
+  max-width: 42em;
+}
+.wrong {
+  color: var(--bad);
+}
+.wrong:empty {
+  display: none;
+}
+.people .show {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.people .show select {
+  width: auto;
+}
+.feedback {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.feedback > li {
+  border-bottom: 1px solid var(--line);
+}
+.feedback .summary {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 0.25rem;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.feedback .summary:hover {
+  background: var(--hover);
+}
+.feedback .excerpt {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feedback strong {
+  color: var(--accent);
+}
+.conversation {
+  padding: 0.25rem 0.25rem 1.25rem;
+}
+.conversation article p {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.table {
+  overflow-x: auto;
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table :is(th, td) {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.table td:last-child {
+  white-space: nowrap;
+}
+
+.login {
+  box-sizing: border-box;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 14vh, 8rem) 1.25rem 2rem;
+}
+.login .button {
+  margin-top: 0.75rem;
+}

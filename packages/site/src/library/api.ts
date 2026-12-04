@@ -1,39 +1,10 @@
-import type { ServerProblem, Source, SourceChange } from '@heron/server/types';
+import type { Source, SourceChange } from '@heron/server/types';
+import { call, get, send } from '../api.ts';
 
+export { ApiError, problemOf } from '../api.ts';
 export type { Source, SourceChange };
-export type ApiProblem = ServerProblem | 'offline';
 
-export class ApiError extends Error {
-  readonly problem: ApiProblem;
-  constructor(problem: ApiProblem) {
-    super(problem);
-    this.problem = problem;
-  }
-}
-
-export const problemOf = (error: unknown): ApiProblem =>
-  error instanceof ApiError ? error.problem : 'failed';
-
-async function call(path: string, init: RequestInit = {}): Promise<Response> {
-  let response: Response;
-  try {
-    // When the sign-in has ended, the answer is a redirect to another site.
-    response = await fetch(`api/${path}`, { ...init, redirect: 'error' });
-  } catch {
-    throw new ApiError('offline');
-  }
-  if (response.ok) return response;
-  try {
-    throw new ApiError(((await response.json()) as { problem: ServerProblem }).problem);
-  } catch (error) {
-    throw error instanceof ApiError ? error : new ApiError('offline');
-  }
-}
-
-const sendJson = async (method: string, path: string, value: unknown, keepalive = false) =>
-  (await (await call(path, { method, body: JSON.stringify(value), keepalive })).json()) as Source;
-
-export const listSources = async () => (await (await call('sources')).json()) as Source[];
+export const listSources = () => get<Source[]>('sources');
 
 /** The same file is kept once; `known` is true if it has been there already. */
 export async function uploadFile(file: Blob, name: string) {
@@ -44,12 +15,13 @@ export async function uploadFile(file: Blob, name: string) {
   return { source: (await response.json()) as Source, known: response.status === 200 };
 }
 
-export const addLink = (url: string) => sendJson('POST', 'links', { url });
+export const addLink = async (url: string) =>
+  (await (await send('POST', 'links', { url })).json()) as Source;
 
 export const updateSource = (id: string, change: SourceChange, leaving = false) =>
-  sendJson('PATCH', `sources/${id}`, change, leaving);
+  send('PATCH', `sources/${id}`, change, leaving);
 
-export const removeSource = (id: string) => call(`sources/${id}`, { method: 'DELETE' });
+export const removeSource = (id: string) => send('DELETE', `sources/${id}`);
 
 export const fileAddress = (id: string) => `api/sources/${id}/file`;
 

@@ -4,17 +4,17 @@ import '@heron/player/base.css';
 import { applyBrand } from '@heron/player/brand';
 import type { Assets } from '@heron/player/embed';
 import { lessonFor, type Brand, type Lesson, type Target } from '@heron/schema';
-import { BRAND_KEY, loadBrand } from '../brand-store.ts';
-import { draftKey, loadDraft } from '../drafts.ts';
+import { loadBrand } from '../brand-store.ts';
+import { loadDraft } from '../drafts.ts';
 import { previewAssets } from '../library/images.ts';
 import { LESSONS } from '../lessons.ts';
+import { openLive } from '../live.ts';
 import { t } from '../messages.ts';
 import { previewLesson } from './lesson.ts';
 
 /**
- * Shows a finished lesson (`?lesson=`) or a draft of this browser (`?draft=`) with the same player
- * that the exported file has. The editor only saves the draft; the storage event then updates every
- * open preview. The same happens with the brand.
+ * Shows a finished lesson (`?lesson=`) or a draft (`?draft=`) with the same player that the exported
+ * file has. An open editor tells about every change, and so does the page of the brand.
  */
 export function startPreview(
   Player: new () => HTMLElement & { lesson: Lesson | null; assets: Assets; brand: Brand | null },
@@ -29,17 +29,7 @@ export function startPreview(
   notice.className = 'fatal';
   notice.textContent = t('preview.empty');
 
-  const currentLesson = (): Lesson | null => {
-    if (sample) {
-      const lesson = lessonFor(sample, target);
-      // Trying out the brand must not change the progress in the lesson itself.
-      return embedded ? { ...lesson, id: `${lesson.id}-preview` } : lesson;
-    }
-    const draft = loadDraft(id);
-    return draft && previewLesson(draft, target, embedded);
-  };
-  const showLesson = () => {
-    const lesson = currentLesson();
+  const showLesson = (lesson: Lesson | null) => {
     const visible = lesson !== null && lesson.pages.length > 0;
     if (visible) {
       if (!sample) player.assets = previewAssets(lesson);
@@ -49,15 +39,42 @@ export function startPreview(
     (visible ? notice : player).remove();
     document.body.prepend(visible ? player : notice);
   };
-  const showBrand = () => {
-    const brand = loadBrand();
+  const showDraft = (lesson: Lesson | null) =>
+    showLesson(lesson && previewLesson({ id, lesson }, target, embedded));
+  const showBrand = (brand: Brand | null) => {
     applyBrand(brand);
     player.brand = brand;
   };
-  window.addEventListener('storage', (event) => {
-    if (event.key === draftKey(id)) showLesson();
-    if (event.key === BRAND_KEY) showBrand();
+
+  // What an open window has is newer than the answer of the server, even if it comes first.
+  let liveLesson = false;
+  let liveBrand = false;
+  const live = openLive((message) => {
+    if (message.type === 'brand') {
+      liveBrand = true;
+      showBrand(message.brand);
+    } else if (message.type === 'draft' && message.id === id) {
+      liveLesson = true;
+      showDraft(message.lesson);
+    }
   });
-  showBrand();
-  showLesson();
+
+  const brand = loadBrand()
+    .catch(() => null)
+    .then((value) => {
+      if (!liveBrand) showBrand(value);
+    });
+  // With the brand at once, so that the slides do not jump.
+  if (sample) {
+    const lesson = lessonFor(sample, target);
+    // Trying out the brand must not change the progress in the lesson itself.
+    const shown = embedded ? { ...lesson, id: `${lesson.id}-preview` } : lesson;
+    void brand.then(() => showLesson(shown));
+    return;
+  }
+  live.send({ type: 'ask', id });
+  const draft = loadDraft(id).catch(() => null);
+  void Promise.all([draft, brand]).then(([value]) => {
+    if (!liveLesson) showDraft(value?.lesson ?? null);
+  });
 }

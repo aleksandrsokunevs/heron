@@ -2,23 +2,23 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createApp, SourceStore } from './app.ts';
+import { createApp } from './app.ts';
+import { openDatabase } from './database.ts';
+import { Sources } from './sources.ts';
 import { MAX_FILE_SIZE, type Source } from './types.ts';
 
 const PNG = Buffer.from('\x89PNG\r\n\x1a\n pixels', 'latin1');
 
 let folder: string;
-let store: SourceStore;
 let app: ReturnType<typeof createApp>;
 
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'heron-'));
   writeFileSync(join(folder, 'index.html'), '<p>site</p>');
-  store = new SourceStore(join(folder, 'data'));
-  app = createApp({ store, site: folder });
+  app = createApp({ data: join(folder, 'data'), site: folder, auth: null });
 });
 afterEach(() => {
-  store.close();
+  app.close();
   rmSync(folder, { recursive: true });
 });
 
@@ -86,7 +86,10 @@ describe('files', () => {
         yield new Uint8Array(16 * 1024 * 1024);
       }
     };
-    await expect(store.addFile('a.txt', endless())).rejects.toThrow('size');
+    const db = openDatabase(join(folder, 'other'));
+    const sources = new Sources(db, join(folder, 'other'));
+    await expect(sources.addFile('x', 'a.txt', endless())).rejects.toThrow('size');
+    db.close();
     expect(sent).toBe(Math.floor(MAX_FILE_SIZE / (16 * 1024 * 1024)) + 1);
     expect(files()).toEqual([]);
   });
@@ -108,9 +111,9 @@ describe('descriptions', () => {
     const changed = await patch(id, { tags: ['pneimatika', ' vārsti ', 'vārsti'], notes: '**!**' });
     expect(await changed.json()).toMatchObject({ title: 'a', tags: ['pneimatika', 'vārsti'] });
     await patch(id, { author: 'Anna' });
-    store.close();
-    store = new SourceStore(join(folder, 'data'));
-    expect(store.get(id)).toMatchObject({
+    app.close();
+    app = createApp({ data: join(folder, 'data'), site: folder, auth: null });
+    expect((await list())[0]).toMatchObject({
       author: 'Anna',
       notes: '**!**',
       tags: ['pneimatika', 'vārsti'],

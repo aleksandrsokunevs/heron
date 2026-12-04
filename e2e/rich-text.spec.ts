@@ -1,16 +1,13 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './site.ts';
+import { expect, storedLessons, test } from './site.ts';
 
-/** Text of the first page as the draft keeps it. */
-const saved = (page: Page) =>
-  page.evaluate(() => {
-    window.dispatchEvent(new Event('pagehide'));
-    const key = Object.keys(localStorage).find((name) => name.startsWith('heron:draft:'));
-    const draft = JSON.parse(localStorage.getItem(key ?? '') ?? '{}') as {
-      lesson: { pages: { blocks: { markdown?: string; latex?: string }[] }[] };
-    };
-    return draft.lesson.pages[0]?.blocks.map((block) => block.markdown ?? block.latex) ?? [];
-  });
+/** Text of the first page as the server keeps it. */
+const saved = async (page: Page) => {
+  const [lesson] = await storedLessons(page, `${new URL(page.url()).origin}/`);
+  return (lesson?.pages[0]?.blocks ?? []).map((block) =>
+    block.type === 'text' ? block.markdown : block.type === 'formula' ? block.latex : undefined,
+  );
+};
 
 const preview = (page: Page) => page.frameLocator('iframe').locator('.page:not([hidden])');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });

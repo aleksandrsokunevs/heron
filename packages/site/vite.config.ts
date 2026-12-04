@@ -81,7 +81,7 @@ export default defineConfig({
   resolve: { alias: { jszip: `${import.meta.dirname}/src/library/jszip.ts` } },
   plugins: [woff2Only, heronFiles],
   // `pnpm start` runs the server with the source library.
-  server: { proxy: { '/api': 'http://127.0.0.1:8080' } },
+  server: { proxy: { '/api': 'http://127.0.0.1:8080', '/auth': 'http://127.0.0.1:8080' } },
   build: {
     target: 'es2022',
     license: { fileName: 'licences.md' },
@@ -91,6 +91,9 @@ export default defineConfig({
         page('edit'),
         page('brand'),
         page('library'),
+        page('login'),
+        page('account'),
+        page('feedback'),
         page('preview-training'),
         page('preview-presentation'),
       ],

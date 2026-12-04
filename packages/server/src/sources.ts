@@ -1,48 +1,18 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdirSync, openSync, readSync, closeSync, rmSync } from 'node:fs';
 import { open, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
+import { newId, now, Refusal } from './database.ts';
 import {
   extensionOf,
   FILE_TYPES,
   MAX_FILE_SIZE,
   type FileExtension,
-  type ServerProblem,
   type Source,
   type SourceChange,
   type SourceKind,
 } from './types.ts';
-
-export class SourceError extends Error {
-  readonly problem: ServerProblem;
-  constructor(problem: ServerProblem) {
-    super(problem);
-    this.problem = problem;
-  }
-}
-
-/** Steps are never changed after a release; a new one is added at the end. */
-const MIGRATIONS = [
-  `CREATE TABLE sources (
-    id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL,
-    file_name TEXT,
-    media_type TEXT,
-    size INTEGER,
-    hash TEXT UNIQUE,
-    title TEXT NOT NULL,
-    author TEXT NOT NULL DEFAULT '',
-    rights_holder TEXT NOT NULL DEFAULT '',
-    license TEXT NOT NULL DEFAULT '',
-    origin TEXT NOT NULL DEFAULT '',
-    url TEXT NOT NULL DEFAULT '',
-    notes TEXT NOT NULL DEFAULT '',
-    tags TEXT NOT NULL DEFAULT '[]',
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-  ) STRICT`,
-];
 
 type Row = {
   id: string;
@@ -60,9 +30,12 @@ type Row = {
   tags: string;
   created_at: string;
   updated_at: string;
+  owner_id: string | null;
+  shared: number;
+  owner: string | null;
 };
 
-const fromRow = (row: Row): Source => ({
+const fromRow = (row: Row, reader: string): Source => ({
   id: row.id,
   kind: row.kind,
   file:
@@ -79,6 +52,9 @@ const fromRow = (row: Row): Source => ({
   tags: JSON.parse(row.tags) as string[],
   createdAt: row.created_at,
   updatedAt: row.updated_at,
+  shared: row.shared === 1,
+  mine: row.owner_id === reader,
+  owner: row.owner ?? '',
 });
 
 const ZIP = /^PK/;
@@ -108,81 +84,79 @@ function firstBytes(path: string): string {
   }
 }
 
-const newId = () => randomBytes(8).toString('hex');
+const SELECT = `SELECT sources.*, users.name AS owner FROM sources
+  LEFT JOIN users ON users.id = owner_id`;
 
-/** Sources in one folder: a database and the files, named by the id of their source. */
-export class SourceStore {
+/**
+ * Sources: their descriptions in the database and the files in a folder, named by the id of their
+ * source. A person sees their own and those that others share, and changes only their own.
+ */
+export class Sources {
   private readonly db: DatabaseSync;
   private readonly files: string;
   private readonly incoming: string;
 
-  constructor(folder: string) {
+  constructor(db: DatabaseSync, folder: string) {
+    this.db = db;
     this.files = join(folder, 'files');
     this.incoming = join(folder, 'incoming');
     // Uploads that were interrupted by a restart.
     rmSync(this.incoming, { recursive: true, force: true });
     for (const path of [this.files, this.incoming]) mkdirSync(path, { recursive: true });
-    this.db = new DatabaseSync(join(folder, 'heron.db'));
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000');
-    const { user_version: version } = this.db.prepare('PRAGMA user_version').get() as {
-      user_version: number;
-    };
-    MIGRATIONS.slice(version).forEach((step, index) => {
-      this.db.exec(`BEGIN; ${step}; PRAGMA user_version = ${version + index + 1}; COMMIT`);
-    });
-  }
-
-  close(): void {
-    this.db.close();
   }
 
   /** Newest first. */
-  list(): Source[] {
-    const rows = this.db.prepare('SELECT * FROM sources ORDER BY created_at DESC, rowid DESC');
-    return (rows.all() as Row[]).map(fromRow);
+  list(reader: string): Source[] {
+    const rows = this.db.prepare(
+      `${SELECT} WHERE owner_id = ? OR shared = 1 ORDER BY sources.created_at DESC, sources.rowid DESC`,
+    );
+    return (rows.all(reader) as Row[]).map((row) => fromRow(row, reader));
   }
 
-  get(id: string): Source | null {
-    const row = this.db.prepare('SELECT * FROM sources WHERE id = ?').get(id) as Row | undefined;
-    return row ? fromRow(row) : null;
+  get(reader: string, id: string): Source | null {
+    const row = this.db
+      .prepare(`${SELECT} WHERE sources.id = ? AND (owner_id = ? OR shared = 1)`)
+      .get(id, reader) as Row | undefined;
+    return row ? fromRow(row, reader) : null;
   }
 
   filePath(id: string): string {
     return join(this.files, id);
   }
 
-  addLink(url: string, title?: string): Source {
+  addLink(owner: string, url: string, title?: string): Source {
     const id = newId();
-    const now = new Date().toISOString();
+    const at = now();
     this.db
       .prepare(
-        `INSERT INTO sources (id, kind, title, url, created_at, updated_at)
-         VALUES (?, 'link', ?, ?, ?, ?)`,
+        `INSERT INTO sources (id, kind, title, url, created_at, updated_at, owner_id)
+         VALUES (?, 'link', ?, ?, ?, ?, ?)`,
       )
-      .run(id, title || url.replace(/^https?:\/\/(www\.)?|\/$/gi, ''), url, now, now);
-    return this.need(id);
+      .run(id, title || url.replace(/^https?:\/\/(www\.)?|\/$/gi, ''), url, at, at, owner);
+    return this.need(owner, id);
   }
 
-  /** Saves a file. The same content is kept once: then the source that has it is returned. */
+  /** Saves a file. A person keeps the same content once: then the source that has it is returned. */
   async addFile(
+    owner: string,
     name: string,
     content: AsyncIterable<Uint8Array>,
   ): Promise<{ source: Source; added: boolean }> {
     const extension = extensionOf(name);
-    if (!extension) throw new SourceError('type');
+    if (!extension) throw new Refusal('type');
     const id = newId();
     const incoming = join(this.incoming, id);
     try {
       const { hash, size } = await this.receive(incoming, content);
-      if (size === 0) throw new SourceError('empty');
+      if (size === 0) throw new Refusal('empty');
       const signature = SIGNATURES[extension];
-      if (signature && !signature.test(firstBytes(incoming))) throw new SourceError('content');
+      if (signature && !signature.test(firstBytes(incoming))) throw new Refusal('content');
 
-      const same = this.db.prepare('SELECT * FROM sources WHERE hash = ?').get(hash);
-      if (same) return { source: fromRow(same as Row), added: false };
+      const same = this.withHash(owner, hash);
+      if (same) return { source: same, added: false };
 
       const { kind, mediaType } = FILE_TYPES[extension];
-      const now = new Date().toISOString();
+      const at = now();
       const title =
         name
           .replace(/\.[^.]+$/, '')
@@ -193,21 +167,27 @@ export class SourceStore {
         this.db
           .prepare(
             `INSERT INTO sources
-               (id, kind, file_name, media_type, size, hash, title, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               (id, kind, file_name, media_type, size, hash, title, created_at, updated_at, owner_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
-          .run(id, kind, name, mediaType, size, hash, title, now, now);
+          .run(id, kind, name, mediaType, size, hash, title, at, at, owner);
       } catch (error) {
         // The same file sent twice at the same time.
         await rm(this.filePath(id), { force: true });
-        const first = this.db.prepare('SELECT * FROM sources WHERE hash = ?').get(hash);
-        if (first) return { source: fromRow(first as Row), added: false };
+        const first = this.withHash(owner, hash);
+        if (first) return { source: first, added: false };
         throw error;
       }
-      return { source: this.need(id), added: true };
+      return { source: this.need(owner, id), added: true };
     } finally {
       await rm(incoming, { force: true });
     }
+  }
+
+  private withHash(owner: string, hash: string): Source | null {
+    const row = this.db.prepare(`${SELECT} WHERE owner_id = ? AND hash = ?`).get(owner, hash) as
+      Row | undefined;
+    return row ? fromRow(row, owner) : null;
   }
 
   private async receive(path: string, content: AsyncIterable<Uint8Array>) {
@@ -217,7 +197,7 @@ export class SourceStore {
     try {
       for await (const part of content) {
         size += part.byteLength;
-        if (size > MAX_FILE_SIZE) throw new SourceError('size');
+        if (size > MAX_FILE_SIZE) throw new Refusal('size');
         hash.update(part);
         await file.writeFile(part);
       }
@@ -227,14 +207,15 @@ export class SourceStore {
     return { hash: hash.digest('hex'), size };
   }
 
-  update(id: string, change: SourceChange): Source | null {
-    const source = this.get(id);
+  update(owner: string, id: string, change: SourceChange): Source | null {
+    const source = this.get(owner, id);
     if (!source) return null;
+    if (!source.mine) throw new Refusal('forbidden');
     const next = Object.assign({}, source, change);
     this.db
       .prepare(
         `UPDATE sources SET title = ?, author = ?, rights_holder = ?, license = ?, origin = ?,
-           url = ?, notes = ?, tags = ?, updated_at = ? WHERE id = ?`,
+           url = ?, notes = ?, tags = ?, shared = ?, updated_at = ? WHERE id = ?`,
       )
       .run(
         next.title,
@@ -245,21 +226,28 @@ export class SourceStore {
         next.url,
         next.notes,
         JSON.stringify(next.tags),
-        new Date().toISOString(),
+        next.shared ? 1 : 0,
+        now(),
         id,
       );
-    return this.need(id);
+    return this.need(owner, id);
   }
 
-  async remove(id: string): Promise<boolean> {
-    const { changes } = this.db.prepare('DELETE FROM sources WHERE id = ?').run(id);
-    if (Number(changes) === 0) return false;
-    await rm(this.filePath(id), { force: true });
+  async remove(owner: string, id: string): Promise<boolean> {
+    const source = this.get(owner, id);
+    if (!source) return false;
+    if (!source.mine) throw new Refusal('forbidden');
+    this.db.prepare('DELETE FROM sources WHERE id = ?').run(id);
+    await this.removeFiles([id]);
     return true;
   }
 
-  private need(id: string): Source {
-    const source = this.get(id);
+  async removeFiles(ids: readonly string[]): Promise<void> {
+    await Promise.all(ids.map((id) => rm(this.filePath(id), { force: true })));
+  }
+
+  private need(reader: string, id: string): Source {
+    const source = this.get(reader, id);
     if (!source) throw new Error(`Source ${id} is gone`);
     return source;
   }

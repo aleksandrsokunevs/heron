@@ -74,7 +74,8 @@ Bez skolas zīmola faili ir Heron izskatā. Sākumlapas poga **Skolas zīmols** 
 faili, bet nodarbības avota failā tā nav, tāpēc to pašu nodarbību var izmantot cita skola. Ja skolas krāsa ir pārāk gaiša,
 tekstam automātiski ņem tumšāku toni. Grafiku krāsas zīmols nemaina.
 
-Zīmols glabājas pārlūkā. Uz citu datoru to pārnes ar zīmola failu, un to pašu failu saprot arī komandrinda:
+Zīmols ir viens visiem vietnes lietotājiem, un to maina tikai administrators. Uz citu Heron to pārnes ar zīmola failu,
+un to pašu failu saprot arī komandrinda:
 
 ```bash
 pnpm heron export examples/pid-ievads.json --brand skolas-zimols.json -o dist
@@ -97,18 +98,35 @@ Viena lapa ir viens slaids. Ja saturs neietilpst 1280×720, eksports par to brī
 
 ## Savs serveris
 
-Viens konteiners rāda vietni un glabā avotus. Dati ir mapē `/data`: datubāze `heron.db` un faili `files/`.
+Viens konteiners rāda vietni un glabā kontus, melnrakstus, avotus, zīmolu un atsauksmes. Dati ir mapē `/data`: datubāze
+`heron.db` un faili `files/`.
 
 ```bash
 docker build -t heron:latest .
 ```
 
 ```bash
-docker run --rm -p 127.0.0.1:8080:80 -v heron-data:/data heron:latest
+docker run --rm -p 127.0.0.1:8080:80 -e HERON_WITHOUT_LOGIN=yes -v heron-data:/data heron:latest
 ```
 
-Pieteikšanās Heron pagaidām nav: kurš var atvērt vietni, tas var arī lasīt un dzēst avotus. Tāpēc publiski pieejamu
-vietni vajag aizsargāt, piemēram, ar Cloudflare Access.
+Šādi Heron strādā vienam cilvēkam bez pieteikšanās: kurš var atvērt vietni, tas var visu lasīt un dzēst. Vairākiem
+lietotājiem vajag OpenID Connect servisu, piemēram, [Pocket ID](https://pocket-id.org). Bez viena vai otra konteiners
+nesākas, lai aizmirsts iestatījums neatvērtu datus internetam.
+
+| Mainīgais | Vērtība |
+|---|---|
+| `HERON_URL` | vietnes adrese, piemēram, `https://heron.skola.lv` |
+| `HERON_OIDC_ISSUER` | pieteikšanās servisa adrese |
+| `HERON_OIDC_CLIENT_ID`, `HERON_OIDC_CLIENT_SECRET` | klients, kura atgriešanās adrese ir `HERON_URL` + `/auth/callback` |
+| `HERON_GROUP` | grupa, kas drīkst lietot Heron; noklusējums `heron` |
+| `HERON_ADMIN_GROUP` | administratoru grupa; noklusējums `heron-admin` |
+
+Grupas servisam jādod laukā `groups`. Konts rodas pirmajā pieteikšanās reizē. Grupas pārbauda katrā pieteikšanās reizē,
+un pieteikšanās der 7 dienas; ja piekļuve jāslēdz uzreiz, administrators to dara lapā **Konts**.
+
+Melnraksti un avoti ir redzami tikai to īpašniekam, arī administratoram ne. Avotu var kopīgot: tad citi to redz un lieto,
+bet nemaina. Atsauksmes par Heron sūta ar pogu **Atsauksme**, un administrators uz tām atbild. Kas pieder kontam, to
+glabā arī datubāzes kopijas, tāpēc izdzēsta konta dati pazūd tikai tad, kad beidzas kopiju glabāšanas laiks.
 
 Datubāzes kopija, kamēr serveris strādā (izveido `/data/heron-backup.db` un to pārbauda):
 
@@ -139,8 +157,8 @@ Bez Docker: `pnpm build`, tad `pnpm start`. Dati tad ir mapē `data`.
 | `packages/models` | interaktīvie modeļi un to fizikas kodols |
 | `packages/player` | divi atskaņotāji: mācību un prezentācijas |
 | `packages/export` | komandrinda: nodarbības JSON → HTML faili |
-| `packages/server` | vietnes serveris un avotu glabātuve (Hono, SQLite) |
-| `packages/site` | sākumlapa, redaktors, glabātuve, skolas zīmols |
+| `packages/server` | vietnes serveris: pieteikšanās, konti, melnraksti, avoti, atsauksmes (Hono, SQLite) |
+| `packages/site` | sākumlapa, redaktors, glabātuve, skolas zīmols, konts, atsauksmes |
 | `examples` | paraugnodarbības |
 
 ## Licence

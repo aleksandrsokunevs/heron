@@ -54,3 +54,14 @@ legend {
   border-radius: 4px;
   background: var(--note);
 }
+.button.primary {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.button.primary:hover {
+  background: color-mix(in srgb, var(--fill) 85%, #000);
+}
+button.danger {
+  color: var(--bad);
+}

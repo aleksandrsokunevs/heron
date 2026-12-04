@@ -29,18 +29,18 @@ async function load(path: string): Promise<string> {
 
 /** Makes the same file as `heron export`. Rejects if the player or an image cannot be loaded. */
 export async function downloadHtml(lesson: Lesson, target: Target): Promise<void> {
-  const [template, assets] = await Promise.all([
+  const [template, assets, brand] = await Promise.all([
     load(`templates/${target}.html`),
     embeddedAssets(lessonFor(lesson, target)),
+    loadBrand(),
   ]);
-  const html = buildHtml(template, lesson, target, { assets, brand: loadBrand() });
+  const html = buildHtml(template, lesson, target, { assets, brand });
   save(fileName(lesson.id, target), html, 'text/html');
 }
 
 /** A finished lesson of the site, with the look of the school. */
 export async function downloadSample(lesson: Lesson, target: Target): Promise<void> {
   const name = fileName(lesson.id, target);
-  const html = await load(`lessons/${name}`);
-  const brand = loadBrand();
+  const [html, brand] = await Promise.all([load(`lessons/${name}`), loadBrand()]);
   save(name, brand ? embedBrand(html, brand) : html, 'text/html');
 }

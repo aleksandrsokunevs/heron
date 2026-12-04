@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, expect, type Page } from '@playwright/test';
+import type { Lesson } from '../packages/schema/src/index.ts';
 import { listen } from '../packages/server/src/listen.ts';
 
 const DIST = fileURLToPath(new URL('../packages/site/dist', import.meta.url));
@@ -12,7 +13,7 @@ export const test = base.extend<{ site: string }>({
   site: [
     async ({ context }, use) => {
       const data = mkdtempSync(join(tmpdir(), 'heron-'));
-      const server = await listen({ data, site: DIST, port: 0, hostname: '127.0.0.1' });
+      const server = await listen({ data, site: DIST, port: 0, hostname: '127.0.0.1', auth: null });
       const site = `http://127.0.0.1:${server.port}/`;
 
       const problems: string[] = [];
@@ -40,5 +41,13 @@ export const test = base.extend<{ site: string }>({
     { auto: true },
   ],
 });
+
+/** Lessons of the drafts as the server has them, newest first. */
+export const storedLessons = async (page: Page, site: string) => {
+  const drafts = (await (await page.request.get(`${site}api/drafts`)).json()) as {
+    lesson: Lesson;
+  }[];
+  return drafts.map(({ lesson }) => lesson);
+};
 
 export { expect };

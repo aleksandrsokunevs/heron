@@ -20,6 +20,7 @@ async function makeBrand(page: Page, site: string) {
   await page.getByLabel('Teksta fonts').selectOption('Open Sans');
   await page.getByLabel('Virsrakstu fonts').selectOption('Montserrat');
   await expect(page.getByLabel('Virsrakstu fonts')).toHaveValue('montserrat');
+  await expect(page.getByText('Saglabāts.')).toBeVisible();
 }
 
 async function download(page: Page, name: string, path: string) {
@@ -82,7 +83,7 @@ test('the brand file carries the look to another browser', async ({ page, site }
   page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Noņemt zīmolu' }).click();
   await expect(page.getByLabel('Skolas nosaukums')).toHaveValue('');
-  expect(await page.evaluate(() => localStorage.getItem('heron:brand'))).toBeNull();
+  await expect.poll(async () => (await page.request.get(`${site}api/brand`)).json()).toBeNull();
 
   await page.getByLabel('Atvērt zīmola failu').setInputFiles(path);
   await expect(page.getByLabel('Skolas nosaukums')).toHaveValue('Paraugu tehnikums');

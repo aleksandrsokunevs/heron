@@ -31,15 +31,6 @@
 .library :is(button, .button, input, select) {
   font-size: 1rem;
 }
-.button.primary {
-  border-color: var(--fill);
-  background: var(--fill);
-  color: var(--on-fill);
-}
-.button.primary:hover {
-  background: color-mix(in srgb, var(--fill) 85%, #000);
-}
-
 .library nav {
   display: flex;
   flex-direction: column;
@@ -53,6 +44,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
+}
+.library .filters :nth-child(3) {
+  grid-column: 1 / -1;
 }
 .library .count {
   margin: 0;
@@ -303,9 +297,6 @@ heron-source-preview {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-button.danger {
-  color: var(--bad);
-}
 .library .drop {
   position: fixed;
   inset: 1rem;
@@ -358,4 +349,26 @@ button.danger {
 .library aside heron-rich-text button {
   padding: 0.25em 0.6em;
   font-size: 0.9rem;
+}
+
+.library .name {
+  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+}
+.library dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.library dd {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+.library .share {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.library .share small {
+  display: block;
 }
