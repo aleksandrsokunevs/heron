@@ -35,22 +35,22 @@ legend {
   box-sizing: border-box;
   width: 100%;
   padding: 0.45em 0.6em;
-  border: 1px solid #7d8a97;
+  border: 1px solid var(--control-line);
   border-radius: 4px;
-  background: #fff;
+  background: var(--raised);
   color: inherit;
   font: inherit;
   font-size: 1rem;
   line-height: 1.45;
 }
 :is(textarea, select):focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 .warning {
   margin: 0 0 1rem;
   padding: 0.5rem 0.8rem;
-  border: 1px solid #d9b84a;
+  border: 1px solid var(--note-line);
   border-radius: 4px;
-  background: #fdf6dd;
+  background: var(--note);
 }

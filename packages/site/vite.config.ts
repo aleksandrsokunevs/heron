@@ -1,5 +1,5 @@
 import { exportLesson, readTemplate } from '@heron/export';
-import { katexWoff2Only } from '@heron/player/vite';
+import { woff2Only } from '@heron/player/vite';
 import { TARGETS, type BrandFont } from '@heron/schema';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
@@ -78,7 +78,7 @@ const page = (name: string) => `${import.meta.dirname}/${name}.html`;
 
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [katexWoff2Only, heronFiles],
+  plugins: [woff2Only, heronFiles],
   build: {
     target: 'es2022',
     license: { fileName: 'licences.md' },

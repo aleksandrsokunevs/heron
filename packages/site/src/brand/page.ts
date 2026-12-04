@@ -13,7 +13,7 @@ type FontUse = 'body' | 'heading';
 type ColorUse = 'primary' | 'heading';
 type FontChoice = { key: string; name: string };
 
-const DEFAULT_COLORS: Record<ColorUse, string> = { primary: '#1450b8', heading: '#1b2430' };
+const DEFAULT_COLORS: Record<ColorUse, string> = { primary: '#1f2a37', heading: '#1f2a37' };
 
 /** Values of the font menu that are not names of fonts of the site. */
 const DEFAULT = '';

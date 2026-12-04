@@ -7,6 +7,8 @@
   "exports": {
     "./embed": "./src/embed.ts",
     "./brand": "./src/brand.ts",
+    "./fonts": "./src/fonts.ts",
+    "./logo/*": "./src/logo/*",
     "./markdown": "./src/markdown.ts",
     "./training": "./src/training/player.ts",
     "./presentation": "./src/presentation/player.ts",
@@ -16,6 +18,8 @@
     "./vite": "./vite.config.ts"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "@heron/models": "workspace:*",
     "@heron/schema": "workspace:*",
     "katex": "^0.19.1",

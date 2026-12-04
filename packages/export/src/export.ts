@@ -46,6 +46,8 @@ export function readTemplate(target: Target): string {
         'with Reserved Font Names KaTeX_AMS, KaTeX_Caligraphic, KaTeX_Fraktur, KaTeX_Main, ' +
         'KaTeX_Math, KaTeX_SansSerif, KaTeX_Script, KaTeX_Size1, KaTeX_Size2, KaTeX_Size3, ' +
         'KaTeX_Size4, KaTeX_Typewriter.',
+      '## IBM Plex Sans, IBM Plex Mono (OFL-1.1)',
+      'Copyright 2017, 2019 IBM Corp. All rights reserved.',
       read('licences/OFL-1.1.txt'),
     ].join('\n\n');
     return completeTemplate(read(`dist/${target}/${target}.html`), licences);

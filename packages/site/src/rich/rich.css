@@ -7,7 +7,7 @@ heron-formula {
   flex-wrap: wrap;
   gap: 0.1rem;
   padding: 0.25rem;
-  border: 1px solid #7d8a97;
+  border: 1px solid var(--control-line);
   border-bottom: 0;
   border-radius: 4px 4px 0 0;
   background: var(--panel);
@@ -20,11 +20,11 @@ heron-formula {
   font-size: 0.95rem;
 }
 .editor .toolbar button:hover {
-  background: #dde4eb;
+  background: var(--hover);
 }
 .editor .toolbar button[aria-pressed='true'] {
   border-color: var(--accent);
-  background: #fff;
+  background: var(--raised);
   color: var(--accent);
 }
 .toolbar .source {
@@ -42,9 +42,9 @@ math-field {
   width: 100%;
   min-height: 4.5rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #7d8a97;
+  border: 1px solid var(--control-line);
   border-radius: 0 0 4px 4px;
-  background: #fff;
+  background: var(--raised);
 }
 math-field {
   display: block;
@@ -56,7 +56,7 @@ math-field::part(menu-toggle) {
 }
 .editor-place .text:focus,
 math-field:focus-within {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 .editor-place .text :is(p, li) {
@@ -71,7 +71,7 @@ math-field:focus-within {
 .editor-place .math {
   padding: 0 0.15em;
   border-radius: 3px;
-  background: #e9eef9;
+  background: var(--panel);
   cursor: pointer;
 }
 .editor-place .math.ProseMirror-selectednode {

@@ -5,6 +5,7 @@ import { downloadSample } from '../download.ts';
 import { listDrafts, newDraftId, removeDraft, saveDraft, type Draft } from '../drafts.ts';
 import { isEditable, newLesson } from '../edit.ts';
 import { t } from '../messages.ts';
+import wordmark from '@heron/player/logo/heron-wordmark.svg';
 import { LESSONS } from '../lessons.ts';
 
 const SHOWN_ISSUES = 5;
@@ -114,7 +115,7 @@ export class HeronStart extends LitElement {
   protected override render() {
     return html`<div class="start">
       <header>
-        <p class="brand"><img src="/icon.svg" alt="" width="32" height="32" />${t('site.title')}</p>
+        <p class="brand"><img src=${wordmark} alt=${t('site.title')} width="124" height="50" /></p>
         <h1>${t('start.heading')}</h1>
         <p class="intro">${t('start.intro')}</p>
         <div class="actions">

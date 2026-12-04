@@ -63,11 +63,11 @@
   text-align: left;
 }
 .editor nav .item:hover {
-  background: #dde4eb;
+  background: var(--hover);
 }
 .editor nav .item[aria-current] {
   border-color: var(--accent);
-  background: #fff;
+  background: var(--raised);
 }
 .editor nav .item.wrong {
   color: var(--bad);
@@ -97,7 +97,7 @@
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .editor input::placeholder {
-  color: #6a7784;
+  color: var(--muted);
 }
 .editor :is([type='radio'], [type='checkbox']) {
   width: 1.15rem;
@@ -153,7 +153,7 @@
   background: var(--panel);
 }
 .block.teacherNote > header {
-  background: #fdf6dd;
+  background: var(--note);
 }
 .block h3 {
   margin: 0 auto 0 0;
@@ -231,13 +231,13 @@
 }
 .preview [aria-pressed='true'] {
   border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .preview iframe {
   width: 100%;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--raised);
 }
 .preview.training iframe {
   flex: 1;

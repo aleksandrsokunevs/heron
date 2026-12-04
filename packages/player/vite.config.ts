@@ -1,13 +1,13 @@
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-/** Every supported browser reads woff2, so the larger KaTeX fallback fonts are left out. */
-export const katexWoff2Only: Plugin = {
-  name: 'heron:katex-woff2-only',
+/** Every supported browser reads woff2, so the larger fallback fonts are left out. */
+export const woff2Only: Plugin = {
+  name: 'heron:woff2-only',
   enforce: 'pre',
   transform(code, id) {
-    if (!/katex[^/]*\.css/.test(id)) return null;
-    return code.replace(/,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, '');
+    if (!/katex[^/]*\.css|@fontsource/.test(id)) return null;
+    return code.replace(/, ?url\([^)]+\.(?:woff|ttf)\) format\(["'](?:woff|truetype)["']\)/g, '');
   },
 };
 
@@ -17,7 +17,7 @@ export const katexWoff2Only: Plugin = {
  */
 export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
-  plugins: [katexWoff2Only, viteSingleFile()],
+  plugins: [woff2Only, viteSingleFile()],
   build: {
     outDir: `dist/${mode}`,
     rollupOptions: { input: `${import.meta.dirname}/${mode}.html` },

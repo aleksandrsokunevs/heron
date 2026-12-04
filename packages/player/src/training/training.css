@@ -55,10 +55,10 @@ heron-quiz {
   content: counter(page);
 }
 .sidebar a:hover {
-  background: #dfe6ed;
+  background: var(--hover);
 }
 .sidebar a[aria-current] {
-  background: #fff;
+  background: var(--raised);
   color: var(--accent);
   font-weight: 600;
 }
@@ -69,7 +69,7 @@ heron-quiz {
 .progress {
   margin: 1.25rem 0.75rem 0;
   padding-top: 1rem;
-  border-top: 1px solid #c3cdd6;
+  border-top: 1px solid var(--line);
   font-size: 0.9rem;
 }
 .progress p {
@@ -143,11 +143,11 @@ main {
 }
 .quiz [data-mark='correct'] {
   border-color: var(--good);
-  background: #e8f5ef;
+  background: var(--good-fill);
 }
 .quiz [data-mark='wrong'] {
   border-color: var(--bad);
-  background: #fbeee9;
+  background: var(--bad-fill);
 }
 .quiz [data-mark]::after {
   margin-left: auto;

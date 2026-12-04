@@ -44,9 +44,9 @@
   width: 3.5rem;
   height: 2.5rem;
   padding: 2px;
-  border: 1px solid #7d8a97;
+  border: 1px solid var(--control-line);
   border-radius: 4px;
-  background: #fff;
+  background: var(--raised);
 }
 .row .code {
   width: 7rem;
@@ -69,7 +69,7 @@
   box-sizing: border-box;
   width: 100%;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--raised);
 }
 .brand-page iframe.presentation {
   max-width: calc(55vh * 16 / 9);

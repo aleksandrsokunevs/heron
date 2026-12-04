@@ -47,7 +47,8 @@ export const t = createTranslator({
   'brand.chooseLogo': 'Izvēlēties attēlu',
   'brand.replaceLogo': 'Mainīt attēlu',
   'brand.removeLogo': 'Noņemt',
-  'brand.logoHint': 'Vislabāk SVG vai PNG ar caurspīdīgu fonu. Logo būs uz balta fona.',
+  'brand.logoHint':
+    'Vislabāk SVG vai PNG ar caurspīdīgu fonu. Ar skolas zīmolu faili ir uz balta fona.',
   'brand.logo.type': '"{file}" nav PNG, JPEG, WebP vai SVG attēls.',
   'brand.logo.size': 'Attēls "{file}" ir par lielu. Samazini to zem 300 KB.',
   'brand.logo.unreadable': 'Attēlu "{file}" nevar nolasīt.',
@@ -59,7 +60,7 @@ export const t = createTranslator({
   'brand.lightColor': 'Krāsa ir gaiša, tāpēc tekstam tiks izmantots tumšāks tās tonis.',
   'brand.bodyFont': 'Teksta fonts',
   'brand.headingFont': 'Virsrakstu fonts',
-  'brand.systemFont': 'Datora parastais fonts',
+  'brand.systemFont': 'Heron fonts (IBM Plex Sans)',
   'brand.sameFont': 'Tāds pats kā tekstam',
   'brand.ownFont': 'Savs fonta fails…',
   'brand.fontHint':

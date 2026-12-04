@@ -1,4 +1,5 @@
 import 'katex/dist/katex.min.css';
+import '@heron/player/fonts';
 import '@heron/player/base.css';
 import { applyBrand } from '@heron/player/brand';
 import { lessonFor, type Brand, type Lesson, type Target } from '@heron/schema';

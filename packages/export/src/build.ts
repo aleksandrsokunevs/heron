@@ -24,7 +24,7 @@ const LESSON = '<!--heron:lesson-->';
 
 // Inside the file, so that browsers do not look for /favicon.ico when it is on a web server.
 const ICON = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1450b8"/><path d="M5 25C9 25 10 8 15 8s4 9 7 9 2-4 5-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1F2A37"/><circle cx="32" cy="28" r="12" fill="#C8893B"/><path d="M32 16v-3l4.5-4.5M32 40v3l-4.5 4.5" fill="none" stroke="#F3EFE6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="28" r="2.8" fill="#F3EFE6"/><circle cx="47" cy="28" r="2.8" fill="#F3EFE6"/><path d="M17 31v16M47 31v16" fill="none" stroke="#F3EFE6" stroke-width="3.5" stroke-linecap="round"/><rect x="12" y="48" width="40" height="5" rx="2" fill="#F3EFE6"/></svg>',
 )}`;
 
 /** Adds what is the same for every lesson: the security policy, the icon and the licence texts. */

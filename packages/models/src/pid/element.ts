@@ -415,12 +415,12 @@ export class HeronPidStep extends LitElement {
 
   static override styles = css`
     :host {
-      --y: var(--heron-series-1, #1450b8);
-      --sp: var(--heron-series-2, #a3340b);
-      --u: var(--heron-series-3, #11714f);
-      --ink: var(--heron-ink, #1b2430);
-      --muted: var(--heron-muted, #51606f);
-      --line: var(--heron-line, #d5dce3);
+      --y: var(--heron-series-1, #1f8a8a);
+      --sp: var(--heron-series-2, #5b6573);
+      --u: var(--heron-series-3, #c8893b);
+      --ink: var(--heron-ink, #1f2a37);
+      --muted: var(--heron-muted, #5b6573);
+      --line: var(--heron-line, #d8d1c2);
       display: block;
       container-type: inline-size;
       color: var(--ink);
@@ -468,8 +468,9 @@ export class HeronPidStep extends LitElement {
       font-size: 0.85em;
       font-variant-numeric: tabular-nums;
     }
+    /* Bronze is too light for numbers on paper. */
     .plot .u-tick {
-      fill: var(--u);
+      fill: var(--heron-series-3-text, #8a5a1e);
     }
     .grid {
       stroke: var(--line);
@@ -491,11 +492,10 @@ export class HeronPidStep extends LitElement {
     }
     .u {
       stroke: var(--u);
-      stroke-width: 0.14em;
-      stroke-dasharray: 0.14em 0.18em;
+      stroke-width: 0.12em;
     }
     .frozen {
-      stroke: #8b96a1;
+      stroke: #a39a86;
     }
     .metrics {
       display: grid;
@@ -509,8 +509,9 @@ export class HeronPidStep extends LitElement {
     }
     .metrics dd {
       margin: 0;
-      font-size: 1.2em;
-      font-weight: 600;
+      font-family: var(--font-value, inherit);
+      font-size: 1.15em;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
     .metrics .before {
@@ -537,7 +538,7 @@ export class HeronPidStep extends LitElement {
       min-width: 0;
       height: 1.75em;
       margin: 0;
-      accent-color: var(--accent, var(--y));
+      accent-color: var(--focus, var(--y));
     }
     .number {
       display: flex;
@@ -552,11 +553,13 @@ export class HeronPidStep extends LitElement {
       box-sizing: border-box;
       width: 5.5em;
       padding: 0.25em 0.4em;
-      border: 1px solid #7d8a97;
+      border: 1px solid var(--control-line, #857d6d);
       border-radius: 4px;
-      background: #fff;
+      background: var(--raised, #fff);
       color: inherit;
       font: inherit;
+      font-family: var(--font-value, inherit);
+      font-weight: 500;
     }
     .fixed {
       display: flex;
@@ -578,18 +581,18 @@ export class HeronPidStep extends LitElement {
     }
     button {
       padding: 0.4em 0.9em;
-      border: 1px solid #7d8a97;
+      border: 1px solid var(--control-line, #857d6d);
       border-radius: 4px;
-      background: #fff;
+      background: var(--raised, #fff);
       color: inherit;
       font: inherit;
       cursor: pointer;
     }
     button:hover {
-      background: #eef2f6;
+      background: var(--hover, #eef2f6);
     }
     :is(button, input):focus-visible {
-      outline: 3px solid var(--accent, var(--y));
+      outline: 3px solid var(--focus, var(--y));
       outline-offset: 2px;
     }
     .toggle {
@@ -603,7 +606,7 @@ export class HeronPidStep extends LitElement {
       font-size: inherit;
       width: 1.1em;
       height: 1.1em;
-      accent-color: var(--accent, var(--y));
+      accent-color: var(--focus, var(--y));
     }
     @media print {
       .controls,

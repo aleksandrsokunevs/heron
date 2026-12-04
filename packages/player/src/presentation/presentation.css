@@ -4,7 +4,7 @@ heron-slide {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #fff;
+  background: var(--paper);
 }
 .slide {
   position: absolute;
@@ -12,7 +12,7 @@ heron-slide {
   left: 0;
   width: 1280px;
   height: 720px;
-  background: #fff;
+  background: var(--paper);
   font-size: 25px;
   line-height: 1.45;
   transform: scale(var(--scale, 1));
@@ -124,7 +124,7 @@ heron-slide {
 }
 .class-quiz li.correct {
   border-color: var(--good);
-  background: #e8f5ef;
+  background: var(--good-fill);
 }
 .class-quiz li i {
   margin-left: auto;
@@ -155,7 +155,7 @@ heron-slide {
     inset: 0;
     display: grid;
     place-content: center;
-    background: #10161d;
+    background: #0f141b;
   }
   .show:not(.overview) .slides {
     position: relative;
@@ -195,7 +195,7 @@ heron-slide {
     right: 0;
     bottom: 100%;
     padding: 0.5em 1em;
-    background: #fdf6dd;
+    background: var(--note);
     color: var(--ink);
   }
   .bar .message:empty {
@@ -221,13 +221,13 @@ heron-slide {
     align-items: center;
     gap: 0.6rem;
     padding: 0.8rem 1.5rem;
-    background: #10161d;
+    background: #0f141b;
   }
   .overview header button {
     color: var(--ink);
   }
   .overview header button.primary {
-    color: #fff;
+    border-color: var(--bronze);
   }
   .overview h1 {
     color: inherit;
@@ -244,7 +244,7 @@ heron-slide {
     position: relative;
   }
   .overview .frame.current {
-    outline: 4px solid #6fa0f5;
+    outline: 4px solid var(--bronze);
   }
   .choose {
     position: absolute;
@@ -255,7 +255,7 @@ heron-slide {
     background: none;
   }
   .choose:hover {
-    background: #1450b822;
+    background: #c8893b22;
   }
 
   .desk {
@@ -310,8 +310,8 @@ heron-slide {
     flex: 1;
     padding: 0.25rem 1.2rem;
     overflow: auto;
-    border: 1px solid #d9b84a;
-    background: #fdf6dd;
+    border: 1px solid var(--note-line);
+    background: var(--note);
     font-size: 1.15rem;
   }
 }
