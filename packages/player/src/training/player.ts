@@ -1,5 +1,6 @@
-import type { Block, Lesson } from '@heron/schema';
+import type { Block, Brand, Lesson } from '@heron/schema';
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
+import { renderLogo } from '../brand.ts';
 import { ContentRenderer } from '../content.ts';
 import type { Assets } from '../embed.ts';
 import { renderRights } from '../rights.ts';
@@ -20,6 +21,7 @@ export class HeronTraining extends LitElement {
   static override properties = {
     lesson: { attribute: false },
     assets: { attribute: false },
+    brand: { attribute: false },
     page: { state: true },
     progress: { state: true },
     message: { state: true },
@@ -27,6 +29,7 @@ export class HeronTraining extends LitElement {
 
   declare lesson: Lesson | null;
   declare assets: Assets;
+  declare brand: Brand | null;
   /** Index of the open page. */
   declare private page: number;
   declare private progress: Progress;
@@ -38,6 +41,7 @@ export class HeronTraining extends LitElement {
     super();
     this.lesson = null;
     this.assets = {};
+    this.brand = null;
     this.page = 0;
     this.progress = emptyProgress('');
     this.message = '';
@@ -135,6 +139,7 @@ export class HeronTraining extends LitElement {
     if (!lesson) return html`<p class="fatal">${common('error.noLesson')}</p>`;
     return html`<div class="shell">
       <header>
+        ${renderLogo(this.brand)}
         <h1>${lesson.title}</h1>
       </header>
       ${this.renderSidebar(lesson)}

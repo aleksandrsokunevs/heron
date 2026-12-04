@@ -68,8 +68,11 @@ const latvianErrors =
     }
   };
 
+export const describeIssues = (error: z.core.$ZodError, input: unknown): LessonIssue[] =>
+  error.issues.map(latvianErrors(input));
+
 export function validateLesson(input: unknown): ValidationResult {
   const result = lessonSchema.safeParse(input);
   if (result.success) return { ok: true, lesson: result.data };
-  return { ok: false, issues: result.error.issues.map(latvianErrors(input)) };
+  return { ok: false, issues: describeIssues(result.error, input) };
 }

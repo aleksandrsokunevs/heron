@@ -1,4 +1,4 @@
-import type { Lesson } from '@heron/schema';
+import type { Brand, Lesson } from '@heron/schema';
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { ContentRenderer } from '../content.ts';
@@ -36,6 +36,7 @@ export class HeronPresentation extends LitElement {
   static override properties = {
     lesson: { attribute: false },
     assets: { attribute: false },
+    brand: { attribute: false },
     state: { state: true },
     overview: { state: true },
     message: { state: true },
@@ -43,6 +44,7 @@ export class HeronPresentation extends LitElement {
 
   declare lesson: Lesson | null;
   declare assets: Assets;
+  declare brand: Brand | null;
   declare private state: DeckState | null;
   declare private overview: boolean;
   declare private message: string;
@@ -55,6 +57,7 @@ export class HeronPresentation extends LitElement {
     super();
     this.lesson = null;
     this.assets = {};
+    this.brand = null;
     this.state = null;
     this.overview = false;
     this.message = '';
@@ -158,6 +161,7 @@ export class HeronPresentation extends LitElement {
     if (this.presenter) {
       return html`<heron-presenter
         .lesson=${lesson}
+        .brand=${this.brand}
         .content=${this.content}
         .deck=${deck}
         .state=${state}
@@ -177,6 +181,7 @@ export class HeronPresentation extends LitElement {
               <heron-slide
                 .page=${page}
                 .meta=${lesson.meta}
+                .brand=${this.brand}
                 .content=${this.content}
                 .deck=${deck}
                 .state=${state}

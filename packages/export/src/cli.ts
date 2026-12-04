@@ -3,10 +3,15 @@ import { TARGETS, type Target } from '@heron/schema';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ExportError, exportLesson } from './export.ts';
+import { ExportError, exportLesson, readBrand } from './export.ts';
 import { t } from './messages.ts';
 
-type Arguments = { input: string; targets: readonly Target[]; output: string | undefined };
+type Arguments = {
+  input: string;
+  targets: readonly Target[];
+  output: string | undefined;
+  brand: string | undefined;
+};
 
 function readArguments(): Arguments {
   const parsed = (() => {
@@ -15,6 +20,7 @@ function readArguments(): Arguments {
         allowPositionals: true,
         options: {
           output: { type: 'string', short: 'o' },
+          brand: { type: 'string' },
           target: { type: 'string', default: 'all' },
         },
       });
@@ -24,20 +30,20 @@ function readArguments(): Arguments {
   })();
   const [command, input, ...rest] = parsed.positionals;
   if (command !== 'export' || !input || rest.length > 0) throw new ExportError(t('usage'));
-  const { output, target } = parsed.values;
+  const { brand, output, target } = parsed.values;
   if (target === 'all') {
     // Two files do not fit in one name; older instructions used to give a file here.
     if (output?.endsWith('.html')) throw new ExportError(t('folderNeeded', { output }));
-    return { input, targets: TARGETS, output };
+    return { input, targets: TARGETS, output, brand };
   }
   const single = TARGETS.find((name) => name === target);
   if (!single) throw new ExportError(t('usage'));
-  return { input, targets: [single], output };
+  return { input, targets: [single], output, brand };
 }
 
 try {
-  const { input, targets, output } = readArguments();
-  const { files, warnings } = exportLesson(input, targets);
+  const { input, targets, output, brand } = readArguments();
+  const { files, warnings } = exportLesson(input, targets, brand ? readBrand(brand) : null);
   for (const { name, html } of files) {
     const path = files.length > 1 ? join(output ?? '.', name) : (output ?? name);
     try {

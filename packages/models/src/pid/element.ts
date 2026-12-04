@@ -537,7 +537,7 @@ export class HeronPidStep extends LitElement {
       min-width: 0;
       height: 1.75em;
       margin: 0;
-      accent-color: var(--y);
+      accent-color: var(--accent, var(--y));
     }
     .number {
       display: flex;
@@ -589,7 +589,7 @@ export class HeronPidStep extends LitElement {
       background: #eef2f6;
     }
     :is(button, input):focus-visible {
-      outline: 3px solid var(--y);
+      outline: 3px solid var(--accent, var(--y));
       outline-offset: 2px;
     }
     .toggle {
@@ -603,7 +603,7 @@ export class HeronPidStep extends LitElement {
       font-size: inherit;
       width: 1.1em;
       height: 1.1em;
-      accent-color: var(--y);
+      accent-color: var(--accent, var(--y));
     }
     @media print {
       .controls,

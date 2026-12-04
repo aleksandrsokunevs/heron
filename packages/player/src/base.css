@@ -3,18 +3,18 @@
   --muted: #51606f;
   --line: #d5dce3;
   --panel: #eef2f6;
+  /* Readable as text on a light background. `applyBrand` sets this and the next ones. */
   --accent: #1450b8;
+  --fill: #1450b8;
+  --on-fill: #fff;
+  --heading: inherit;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --font-heading: inherit;
   --good: #11714f;
   --bad: #a3340b;
   color: var(--ink);
   background: #fff;
-  font:
-    1.0625rem/1.6 system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Noto Sans',
-    sans-serif;
+  font: 1.0625rem/1.6 var(--font-body);
 }
 body {
   margin: 0;
@@ -23,6 +23,12 @@ body {
   padding: 2rem;
 }
 
+h1,
+h2,
+h3 {
+  color: var(--heading);
+  font-family: var(--font-heading);
+}
 h1 {
   margin: 0;
   font-size: 1.15rem;
@@ -94,12 +100,12 @@ button,
   background: #e3e9ef;
 }
 button.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 button.primary:hover {
-  background: #0e3f94;
+  background: color-mix(in srgb, var(--fill) 85%, #000);
 }
 button:disabled {
   border-color: var(--line);

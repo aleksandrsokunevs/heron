@@ -87,34 +87,6 @@
 .form h2 {
   font-size: 1.4rem;
 }
-.field {
-  display: block;
-  margin-bottom: 1rem;
-}
-.field > span,
-.options legend {
-  display: block;
-  margin-bottom: 0.25rem;
-  padding: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.field small {
-  display: block;
-  margin-top: 0.25rem;
-  overflow-wrap: anywhere;
-}
-.editor :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0.45em 0.6em;
-  border: 1px solid #7d8a97;
-  border-radius: 4px;
-  background: #fff;
-  color: inherit;
-  font-family: inherit;
-  line-height: 1.45;
-}
 .editor textarea {
   min-height: 4.5rem;
   max-height: 60vh;
@@ -123,10 +95,6 @@
 }
 .editor textarea.code {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-}
-.editor :is(textarea, select):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
 }
 .editor input::placeholder {
   color: #6a7784;
@@ -172,14 +140,6 @@
   text-align: left;
   text-decoration: underline;
 }
-.warning {
-  margin: 0 0 1rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid #d9b84a;
-  border-radius: 4px;
-  background: #fdf6dd;
-}
-
 .block {
   margin-bottom: 1rem;
   border: 1px solid var(--line);

@@ -14,10 +14,19 @@ heron-quiz {
   grid-area: header;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 1.25rem;
   padding: 0.7rem 1.5rem;
   border-bottom: 1px solid var(--line);
+}
+.branded .shell > header {
+  border-top: 6px solid var(--fill);
+  print-color-adjust: exact;
+}
+.logo {
+  flex: none;
+  max-width: min(14rem, 40vw);
+  max-height: 2.75rem;
+  font-weight: 600;
 }
 .sidebar {
   grid-area: sidebar;

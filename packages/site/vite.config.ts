@@ -1,10 +1,40 @@
 import { exportLesson, readTemplate } from '@heron/export';
 import { katexWoff2Only } from '@heron/player/vite';
-import { TARGETS } from '@heron/schema';
-import { readdirSync } from 'node:fs';
+import { TARGETS, type BrandFont } from '@heron/schema';
+import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 
 const EXAMPLES = `${import.meta.dirname}/../../examples`;
+const FONTS = `${import.meta.dirname}/node_modules/@fontsource`;
+
+/** Open fonts (OFL-1.1) with all Latvian letters, ready to be put into a brand. */
+function readFont(directory: string): BrandFont {
+  const read = (file: string) => readFileSync(`${directory}/${file}`);
+  const { family } = JSON.parse(read('metadata.json').toString()) as { family: string };
+  const ranges = JSON.parse(read('unicode.json').toString()) as Record<string, string>;
+  const key = directory.replace(/.*\//, '');
+  // The first line of the licence; the package of Source Serif does not name the real owner.
+  const copyright = key.startsWith('source-serif')
+    ? 'Copyright 2014 - 2023 Adobe (http://www.adobe.com/)'
+    : read('LICENSE')
+        .toString()
+        .trim()
+        .split(/\n| \S+\.ttf:/)[0];
+  return {
+    name: family,
+    notice: `${family}: ${copyright}, OFL-1.1`,
+    faces: ([400, 700] as const).flatMap((weight) =>
+      // Greek letters are needed for quantities like τ, but some of the fonts have none.
+      ['latin', 'latin-ext', 'greek']
+        .filter((subset) => subset in ranges)
+        .map((subset) => ({
+          weight,
+          data: `data:font/woff2;base64,${read(`files/${key}-${subset}-${weight}-normal.woff2`).toString('base64')}`,
+          unicodeRange: ranges[subset] ?? '',
+        })),
+    ),
+  };
+}
 
 /** Finished sample lessons, and the empty players into which the editor puts a lesson. */
 function generatedFiles(): Map<string, string> {
@@ -15,6 +45,12 @@ function generatedFiles(): Map<string, string> {
       files.set(`lessons/${file.name}`, file.html);
     }
   }
+  const fonts = readdirSync(FONTS).map((name) => ({ name, font: readFont(`${FONTS}/${name}`) }));
+  for (const { name, font } of fonts) files.set(`fonts/${name}.json`, JSON.stringify(font));
+  files.set(
+    'fonts/index.json',
+    JSON.stringify(fonts.map(({ name, font }) => ({ key: name, name: font.name }))),
+  );
   return files;
 }
 
@@ -23,10 +59,12 @@ const heronFiles: Plugin = {
   configureServer(server) {
     const files = generatedFiles();
     server.middlewares.use((request, response, next) => {
-      const html = files.get((request.url ?? '').slice(1).replace(/[?#].*$/, ''));
-      if (html === undefined) return next();
-      response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      response.end(html);
+      const path = (request.url ?? '').slice(1).replace(/[?#].*$/, '');
+      const content = files.get(path);
+      if (content === undefined) return next();
+      const type = path.endsWith('.json') ? 'application/json' : 'text/html; charset=utf-8';
+      response.setHeader('Content-Type', type);
+      response.end(content);
     });
   },
   generateBundle() {
@@ -45,7 +83,13 @@ export default defineConfig({
     target: 'es2022',
     license: { fileName: 'licences.md' },
     rollupOptions: {
-      input: [page('index'), page('edit'), page('preview-training'), page('preview-presentation')],
+      input: [
+        page('index'),
+        page('edit'),
+        page('brand'),
+        page('preview-training'),
+        page('preview-presentation'),
+      ],
     },
   },
 });

@@ -1,4 +1,4 @@
-import type { BlockOf, Lesson } from '@heron/schema';
+import type { BlockOf, Brand, Lesson } from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import type { ContentRenderer } from '../content.ts';
@@ -22,6 +22,7 @@ export function formatTime(milliseconds: number): string {
 export class HeronPresenter extends LitElement {
   static override properties = {
     lesson: { attribute: false },
+    brand: { attribute: false },
     content: { attribute: false },
     deck: { attribute: false },
     state: { attribute: false },
@@ -29,6 +30,7 @@ export class HeronPresenter extends LitElement {
   };
 
   declare lesson: Lesson;
+  declare brand: Brand | null;
   declare content: ContentRenderer;
   declare deck: Deck;
   declare state: DeckState;
@@ -74,6 +76,7 @@ export class HeronPresenter extends LitElement {
       html`<heron-slide
         .page=${page}
         .meta=${this.lesson.meta}
+        .brand=${this.brand}
         .content=${this.content}
         .deck=${this.deck}
         .state=${this.state}

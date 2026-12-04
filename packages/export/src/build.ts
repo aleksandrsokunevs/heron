@@ -1,6 +1,6 @@
 // Safe for the browser: the editor builds files with the same code as the command line.
-import { embedLesson, type Assets } from '@heron/player/embed';
-import { lessonFor, type Lesson, type LessonIssue, type Target } from '@heron/schema';
+import { embedBrand, embedLesson, type Assets } from '@heron/player/embed';
+import { lessonFor, type Brand, type Lesson, type LessonIssue, type Target } from '@heron/schema';
 import katex from 'katex';
 import { t } from './messages.ts';
 
@@ -40,9 +40,10 @@ export function buildHtml(
   template: string,
   lesson: Lesson,
   target: Target,
-  assets: Assets = {},
+  { assets = {}, brand = null }: { assets?: Assets | undefined; brand?: Brand | null } = {},
 ): string {
-  return embedLesson(template, { lesson: lessonFor(lesson, target), assets });
+  const html = embedLesson(template, { lesson: lessonFor(lesson, target), assets });
+  return brand ? embedBrand(html, brand) : html;
 }
 
 /** Problems that the schema cannot see, with paths into the whole lesson. */

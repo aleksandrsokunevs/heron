@@ -21,6 +21,10 @@ const ALLOWED = new Set([
 // Permissive, but not on the CLAUDE.md list: accepted for tooling that never reaches an export.
 const TOOLING_ONLY = new Set(['0BSD', 'BlueOak-1.0.0', 'Python-2.0', 'CC-BY-4.0']);
 
+// Accepted for fonts only (author's decision, 2026-12-04).
+const FONTS_ONLY = 'OFL-1.1';
+const isFont = (name: string) => name.startsWith('@fontsource/');
+
 const FILE = new URL('../docs/LICENCES.md', import.meta.url);
 const START = '<!-- generated:start -->';
 const END = '<!-- generated:end -->';
@@ -33,12 +37,17 @@ const rejected: string[] = [];
 const rows: string[] = [];
 for (const licence of Object.keys(report).sort()) {
   const names = (report[licence] ?? []).map((p) => p.name).sort();
-  if (!ALLOWED.has(licence) && !TOOLING_ONLY.has(licence)) {
+  const fonts = licence === FONTS_ONLY && names.every(isFont);
+  if (!ALLOWED.has(licence) && !TOOLING_ONLY.has(licence) && !fonts) {
     rejected.push(`${licence}: ${names.join(', ')}`);
   }
   // Platform-specific binaries vary per machine, so they are not listed by name.
   const stable = names.filter((n) => !/(linux|darwin|win32|android|freebsd|wasm32)/.test(n));
-  const note = TOOLING_ONLY.has(licence) ? ' (tikai izstrādes rīkos)' : '';
+  const note = TOOLING_ONLY.has(licence)
+    ? ' (tikai izstrādes rīkos)'
+    : fonts
+      ? ' (tikai fonti)'
+      : '';
   rows.push(`| ${licence}${note} | ${stable.join(', ')} |`);
 }
 

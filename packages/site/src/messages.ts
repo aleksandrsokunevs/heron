@@ -35,6 +35,49 @@ export const t = createTranslator({
   'start.storage':
     'Pārlūks neļauj saglabāt melnrakstu. Iespējams, ir atvērts privātais logs vai beigusies vieta.',
 
+  'start.downloadFailed': 'Failu neizdevās lejupielādēt. Pārlādē lapu un mēģini vēlreiz.',
+  'start.brand': 'Skolas zīmols',
+
+  'brand.heading': 'Skolas zīmols',
+  'brand.intro':
+    'Logo, krāsas un fonti, ko saņem visas nodarbības: mācību faili un prezentācijas. Pašas nodarbības tas nemaina, tāpēc to pašu avota failu var izmantot arī cita skola.',
+  'brand.name': 'Skolas nosaukums',
+  'brand.nameHint': 'Redzams, ja nav logo. Ar logo to nolasa ekrāna lasītājs.',
+  'brand.logo': 'Logo',
+  'brand.chooseLogo': 'Izvēlēties attēlu',
+  'brand.replaceLogo': 'Mainīt attēlu',
+  'brand.removeLogo': 'Noņemt',
+  'brand.logoHint': 'Vislabāk SVG vai PNG ar caurspīdīgu fonu. Logo būs uz balta fona.',
+  'brand.logo.type': '"{file}" nav PNG, JPEG, WebP vai SVG attēls.',
+  'brand.logo.size': 'Attēls "{file}" ir par lielu. Samazini to zem 300 KB.',
+  'brand.logo.unreadable': 'Attēlu "{file}" nevar nolasīt.',
+  'brand.primary': 'Pamatkrāsa',
+  'brand.primaryHint': 'Pogas, saites un josla augšmalā. Grafiku krāsas nemainās.',
+  'brand.headingColor': 'Virsrakstu krāsa',
+  'brand.code': '{label}, kods',
+  'brand.defaultColor': 'Atjaunot sākotnējo',
+  'brand.lightColor': 'Krāsa ir gaiša, tāpēc tekstam tiks izmantots tumšāks tās tonis.',
+  'brand.bodyFont': 'Teksta fonts',
+  'brand.headingFont': 'Virsrakstu fonts',
+  'brand.systemFont': 'Datora parastais fonts',
+  'brand.sameFont': 'Tāds pats kā tekstam',
+  'brand.ownFont': 'Savs fonta fails…',
+  'brand.fontHint':
+    'Fonts tiek iekļauts katrā failā un palielina to par 100–200 KB. Savu fontu pievieno tikai tad, ja tā licence ļauj to izplatīt kopā ar dokumentu.',
+  'brand.font.type': '"{file}" nav WOFF2, WOFF, TTF vai OTF fonts.',
+  'brand.font.size': 'Fonts "{file}" ir par lielu. Der fails līdz 600 KB, vislabāk WOFF2.',
+  'brand.font.unreadable': 'Fontu "{file}" nevar nolasīt.',
+  'brand.fontsFailed': 'Fontus neizdevās ielādēt. Pārlādē lapu un mēģini vēlreiz.',
+  'brand.notSaved':
+    'Pārlūks zīmolu nesaglabā. Iespējams, ir beigusies vieta vai atvērts privātais logs.',
+  'brand.export': 'Lejupielādēt zīmola failu',
+  'brand.import': 'Atvērt zīmola failu',
+  'brand.importFailed': 'Failu "{file}" nevar atvērt: tas nav Heron zīmola fails.',
+  'brand.clear': 'Noņemt zīmolu',
+  'brand.confirmClear': 'Noņemt logo, krāsas un fontus?',
+  'brand.storage':
+    'Zīmols glabājas šajā pārlūkā. Uz citu datoru vai kolēģim to pārnes ar zīmola failu.',
+
   'new.title': 'Jauna nodarbība',
   'new.page': 'Jauna lapa',
 

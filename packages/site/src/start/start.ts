@@ -1,11 +1,11 @@
-import { fileName } from '@heron/export/build';
 import '@heron/models/pid/element';
 import { lessonFor, TARGETS, validateLesson, type Lesson, type Target } from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
+import { downloadSample } from '../download.ts';
 import { listDrafts, newDraftId, removeDraft, saveDraft, type Draft } from '../drafts.ts';
 import { isEditable, newLesson } from '../edit.ts';
 import { t } from '../messages.ts';
-import { LESSONS } from './lessons.ts';
+import { LESSONS } from '../lessons.ts';
 
 const SHOWN_ISSUES = 5;
 
@@ -95,6 +95,15 @@ export class HeronStart extends LitElement {
     ];
   }
 
+  private async download(lesson: Lesson, target: Target): Promise<void> {
+    this.errors = [];
+    try {
+      await downloadSample(lesson, target);
+    } catch {
+      this.errors = [t('start.downloadFailed')];
+    }
+  }
+
   private discard({ id, lesson }: Draft): void {
     const title = lesson.title || t('untitled');
     if (!confirm(t('start.confirmDelete', { title }))) return;
@@ -116,6 +125,7 @@ export class HeronStart extends LitElement {
             ${t('start.import')}
             <input type="file" accept=".json,application/json" @change=${this.importFile} />
           </label>
+          <a class="button" href="brand.html">${t('start.brand')}</a>
         </div>
         <div role="alert">
           ${
@@ -157,16 +167,20 @@ export class HeronStart extends LitElement {
   private renderLesson(lesson: Lesson) {
     const questions = lesson.pages.flatMap((p) => p.blocks).filter((b) => b.type === 'quiz').length;
     const file = (target: Target) => {
-      const address = `lessons/${fileName(lesson.id, target)}`;
+      const address = `preview-${target}.html?lesson=${lesson.id}`;
       const names = { title: lesson.title, kind: t(`start.${target}`) };
       return html`<li>
         <span>${t(`start.${target}`)}</span>
         <a class="button" href=${address} aria-label=${t('start.openNamed', names)}
           >${t('start.open')}</a
         >
-        <a href=${address} download aria-label=${t('start.downloadNamed', names)}
-          >${t('start.download')}</a
+        <button
+          type="button"
+          aria-label=${t('start.downloadNamed', names)}
+          @click=${() => this.download(lesson, target)}
         >
+          ${t('start.download')}
+        </button>
       </li>`;
     };
     return html`<article>

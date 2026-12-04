@@ -2,7 +2,9 @@ import type { Assets } from '@heron/player/embed';
 import { imageSources } from '@heron/player/markdown';
 import {
   lessonFor,
+  validateBrand,
   validateLesson,
+  type Brand,
   type Lesson,
   type LessonIssue,
   type Target,
@@ -102,16 +104,27 @@ function collectImages(lesson: Lesson, target: Target, folder: string) {
   return { assets, issues };
 }
 
-export function readLesson(file: string): Lesson {
+function readJson(file: string): unknown {
   let text: string;
   try {
     text = readFileSync(file, 'utf8');
   } catch {
     throw new ExportError(t('readFailed', { file }));
   }
-  const result = validateLesson(parseJson(text.replace(/^\uFEFF/, ''), file));
+  return parseJson(text.replace(/^\uFEFF/, ''), file);
+}
+
+export function readLesson(file: string): Lesson {
+  const result = validateLesson(readJson(file));
   if (result.ok) return result.lesson;
   throw new ExportError(t('invalid', { count: result.issues.length }), result.issues);
+}
+
+/** Reads the look of a school, as the site saves it. */
+export function readBrand(file: string): Brand {
+  const result = validateBrand(readJson(file));
+  if (result.ok) return result.brand;
+  throw new ExportError(t('invalidBrand', { file }), result.issues);
 }
 
 export type ExportedFile = { target: Target; name: string; html: string };
@@ -120,6 +133,7 @@ export type ExportedFile = { target: Target; name: string; html: string };
 export function exportLesson(
   file: string,
   targets: readonly Target[],
+  brand: Brand | null = null,
 ): { files: ExportedFile[]; warnings: string[] } {
   const lesson = readLesson(file);
   const images = targets.map((target) => collectImages(lesson, target, dirname(resolve(file))));
@@ -131,7 +145,7 @@ export function exportLesson(
   const files = targets.map((target, index) => ({
     target,
     name: fileName(lesson.id, target),
-    html: buildHtml(readTemplate(target), lesson, target, images[index]?.assets),
+    html: buildHtml(readTemplate(target), lesson, target, { assets: images[index]?.assets, brand }),
   }));
   const warnings = targets.includes('presentation')
     ? fullSlides(lesson).map((slide) => t('slideTooFull', slide))

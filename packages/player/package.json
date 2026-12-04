@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     "./embed": "./src/embed.ts",
+    "./brand": "./src/brand.ts",
     "./markdown": "./src/markdown.ts",
     "./training": "./src/training/player.ts",
     "./presentation": "./src/presentation/player.ts",

@@ -1,7 +1,8 @@
 import type { PidViewEvent } from '@heron/models/pid/element';
-import type { Block, LessonMeta, Page } from '@heron/schema';
+import type { Block, Brand, LessonMeta, Page } from '@heron/schema';
 import { html, LitElement, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
+import { renderLogo } from '../brand.ts';
 import type { ContentRenderer } from '../content.ts';
 import { renderRights } from '../rights.ts';
 import type { Deck, DeckState } from './deck.ts';
@@ -18,6 +19,7 @@ export class HeronSlide extends LitElement {
   static override properties = {
     page: { attribute: false },
     meta: { attribute: false },
+    brand: { attribute: false },
     content: { attribute: false },
     deck: { attribute: false },
     state: { attribute: false },
@@ -25,6 +27,7 @@ export class HeronSlide extends LitElement {
 
   declare page: Page;
   declare meta: LessonMeta;
+  declare brand: Brand | null;
   declare content: ContentRenderer;
   declare deck: Deck;
   /** Passed separately from the deck, so that a change of the state renders the slide again. */
@@ -58,7 +61,7 @@ export class HeronSlide extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (!changed.has('page') || !this.blocks) return;
+    if (!this.blocks || !(changed.has('page') || changed.has('brand'))) return;
     this.fit();
     for (const block of this.blocks.children) this.resize?.observe(block);
     // Formula fonts change the height of the content once they are loaded.
@@ -121,6 +124,7 @@ export class HeronSlide extends LitElement {
           )}
         </div>
       </div>
+      ${renderLogo(this.brand)}
       <div class="rights">${renderRights(this.meta)}</div>
     </div>`;
   }
