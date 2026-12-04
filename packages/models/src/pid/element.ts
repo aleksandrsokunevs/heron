@@ -1,0 +1,561 @@
+import { css, html, LitElement, nothing, svg, type PropertyValues } from 'lit';
+import { extent, linearScale, linePath, niceTicks } from '../chart.ts';
+import { formatNumber } from '../i18n.ts';
+import {
+  PID_PARAM_NAMES,
+  PID_PARAMS,
+  resolvePidConfig,
+  type PidConfig,
+  type PidConfigInput,
+  type PidParam,
+} from './config.ts';
+import { describePidStep } from './describe.ts';
+import { PARAM_TEXT, t } from './messages.ts';
+import { simulatePidStep, type Metrics, type PidSeries } from './simulate.ts';
+
+const OPEN_LOOP_PARAMS: readonly PidParam[] = [
+  'plantGain',
+  'tau',
+  'deadTime',
+  'setpoint',
+  'duration',
+];
+
+type MetricRow = { key: string; label: string; format: (m: Metrics) => string };
+
+const seconds = (value: number) => `${formatNumber(value)} s`;
+const ifSettled = (m: Metrics, value: number) =>
+  m.settlingTime2pct === null ? t('metrics.tooShort') : formatNumber(value, 3);
+
+const METRIC_ROWS: Record<'overshoot' | 'rise' | 'settling' | 'error' | 'final', MetricRow> = {
+  overshoot: {
+    key: 'overshoot',
+    label: t('metrics.overshoot'),
+    format: (m) => `${formatNumber(m.overshootPct, 1)} %`,
+  },
+  rise: {
+    key: 'rise',
+    label: t('metrics.rise'),
+    format: (m) => (m.riseTime10_90 === null ? t('metrics.notReached') : seconds(m.riseTime10_90)),
+  },
+  settling: {
+    key: 'settling',
+    label: t('metrics.settling'),
+    format: (m) =>
+      m.settlingTime2pct === null ? t('metrics.notSettled') : seconds(m.settlingTime2pct),
+  },
+  error: {
+    key: 'error',
+    label: t('metrics.error'),
+    format: (m) => ifSettled(m, m.steadyStateError),
+  },
+  final: {
+    key: 'final',
+    label: t('metrics.final'),
+    format: (m) => ifSettled(m, m.finalValue),
+  },
+};
+
+export class HeronPidStep extends LitElement {
+  static override properties = {
+    config: { type: Object },
+    locked: { type: Array },
+    current: { state: true },
+    frozen: { state: true },
+    showOutput: { state: true },
+    size: { state: true },
+  };
+
+  /** Values from the lesson; "reset" returns to them. */
+  declare config: PidConfigInput;
+  /** Parameters the learner cannot change. */
+  declare locked: readonly PidParam[];
+  declare private current: PidConfig;
+  declare private frozen: PidSeries | null;
+  declare private showOutput: boolean;
+  /** Rendered chart width and font size, px. */
+  declare private size: { width: number; font: number };
+
+  private series: PidSeries = simulatePidStep(resolvePidConfig());
+  private observer: ResizeObserver | undefined;
+
+  constructor() {
+    super();
+    this.config = {};
+    this.locked = [];
+    this.current = resolvePidConfig();
+    this.frozen = null;
+    this.showOutput = false;
+    this.size = { width: 640, font: 16 };
+  }
+
+  describe(): string {
+    return describePidStep();
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver === 'undefined') return;
+    this.observer = new ResizeObserver(() => this.measure());
+    this.observer.observe(this);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.observer?.disconnect();
+  }
+
+  private measure(): void {
+    const width = this.renderRoot.querySelector('.chart')?.clientWidth ?? 0;
+    const font = Number.parseFloat(getComputedStyle(this).fontSize) || 16;
+    if (width > 0 && (width !== this.size.width || font !== this.size.font)) {
+      this.size = { width, font };
+    }
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has('config')) {
+      this.current = resolvePidConfig(this.config);
+      this.frozen = null;
+    }
+    if (changed.has('config') || changed.has('current')) {
+      this.series = simulatePidStep(this.current);
+    }
+  }
+
+  private setParam(name: PidParam, value: number): void {
+    if (this.locked.includes(name) || !Number.isFinite(value)) return;
+    const { min, max } = PID_PARAMS[name];
+    const next = { ...this.current, [name]: Math.min(max, Math.max(min, value)) };
+    if (next.uMin < next.uMax) this.current = next;
+  }
+
+  private onSlider(name: PidParam, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.setParam(name, input.valueAsNumber);
+    input.value = String(this.current[name]);
+  }
+
+  /** While typing, only complete in-range values are applied, so the text is never rewritten. */
+  private onNumberInput(name: PidParam, event: Event): void {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    const { min, max } = PID_PARAMS[name];
+    if (value >= min && value <= max) this.setParam(name, value);
+  }
+
+  private onNumberChange(name: PidParam, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.setParam(name, input.valueAsNumber);
+    input.value = String(this.current[name]);
+  }
+
+  private reset(): void {
+    this.current = resolvePidConfig(this.config);
+  }
+
+  private get params(): readonly PidParam[] {
+    return this.current.mode === 'open' ? OPEN_LOOP_PARAMS : PID_PARAM_NAMES;
+  }
+
+  private labelFor(name: PidParam): string {
+    return this.current.mode === 'open' && name === 'setpoint'
+      ? t('param.input')
+      : t(`param.${name}`);
+  }
+
+  private symbolFor(name: PidParam): string {
+    return this.current.mode === 'open' && name === 'setpoint' ? 'u' : PARAM_TEXT[name].symbol;
+  }
+
+  protected override render() {
+    const free = this.params.filter((name) => !this.locked.includes(name));
+    const fixed = this.params.filter((name) => this.locked.includes(name) && name !== 'duration');
+    return html`
+      ${this.renderLegend()}
+      <div class="chart">${this.renderChart()}</div>
+      ${this.renderMetrics()}
+      ${
+        free.length > 0
+          ? html`<div class="controls" role="group" aria-label=${t('controls.group')}>
+              ${free.map((name) => this.renderControl(name))}
+            </div>`
+          : nothing
+      }
+      ${
+        fixed.length > 0
+          ? html`<p class="fixed">
+              ${t('controls.locked')}:
+              ${fixed.map(
+                (name) =>
+                  html`<span title=${this.labelFor(name)}
+                    >${this.symbolFor(name)} = ${formatNumber(this.current[name])}
+                    ${PARAM_TEXT[name].unit}</span
+                  >`,
+              )}
+            </p>`
+          : nothing
+      }
+      <div class="actions">
+        <button type="button" data-action="reset" @click=${() => this.reset()}>
+          ${t('controls.reset')}
+        </button>
+        <button
+          type="button"
+          data-action="compare"
+          title=${t('controls.compareHint')}
+          @click=${() => (this.frozen = this.series)}
+        >
+          ${t('controls.compare')}
+        </button>
+        ${
+          this.frozen
+            ? html`<button type="button" data-action="clear" @click=${() => (this.frozen = null)}>
+                ${t('controls.clearCompare')}
+              </button>`
+            : nothing
+        }
+        ${
+          this.current.mode === 'closed'
+            ? html`<label class="toggle">
+                <input
+                  type="checkbox"
+                  .checked=${this.showOutput}
+                  @change=${(e: Event) =>
+                    (this.showOutput = (e.target as HTMLInputElement).checked)}
+                />
+                ${t('controls.showOutput')}
+              </label>`
+            : nothing
+        }
+      </div>
+    `;
+  }
+
+  private renderControl(name: PidParam) {
+    const { min, max, step } = PID_PARAMS[name];
+    const { unit } = PARAM_TEXT[name];
+    const label = this.labelFor(name);
+    const value = String(this.current[name]);
+    return html`<div class="control" data-param=${name}>
+      <label for=${name}>${label} <b>${this.symbolFor(name)}</b></label>
+      <input
+        id=${name}
+        type="range"
+        min=${min}
+        max=${max}
+        step=${step}
+        .value=${value}
+        aria-label=${label}
+        aria-valuetext=${`${formatNumber(this.current[name])} ${unit}`.trim()}
+        @input=${(e: Event) => this.onSlider(name, e)}
+      />
+      <span class="number">
+        <input
+          type="number"
+          min=${min}
+          max=${max}
+          step=${step}
+          .value=${value}
+          aria-label=${t('controls.valueOf', { name: label })}
+          @input=${(e: Event) => this.onNumberInput(name, e)}
+          @change=${(e: Event) => this.onNumberChange(name, e)}
+        />
+        <span class="unit">${unit}</span>
+      </span>
+    </div>`;
+  }
+
+  private renderLegend() {
+    const open = this.current.mode === 'open';
+    const item = (kind: string, text: string) =>
+      html`<li>
+        <svg viewBox="0 0 28 8" aria-hidden="true"><path class=${kind} d="M0 4H28" /></svg>${text}
+      </li>`;
+    return html`<ul class="legend">
+      ${item('y', t('chart.y'))} ${item('sp', open ? t('chart.input') : t('chart.sp'))}
+      ${this.showOutput && !open ? item('u', t('chart.u')) : nothing}
+      ${this.frozen ? item('frozen', t('chart.frozen')) : nothing}
+    </ul>`;
+  }
+
+  private renderChart() {
+    const { width, font } = this.size;
+    const { series, frozen, current } = this;
+    const height = Math.round(Math.min(width * 0.55, Math.max(260, font * 22)));
+    const withOutput = this.showOutput && current.mode === 'closed';
+    const left = font * 3.2;
+    const right = width - (withOutput ? font * 3.2 : font);
+    const top = font * 0.8;
+    const bottom = height - font * 2.9;
+
+    const ranges = [extent(series.y), ...(frozen ? [extent(frozen.y)] : [])];
+    const yTicks = niceTicks(
+      Math.min(0, ...ranges.map((r) => r[0])),
+      Math.max(current.setpoint * 1.05, ...ranges.map((r) => r[1])),
+    );
+    const x = linearScale([0, current.duration], [left, right]);
+    const y = linearScale([yTicks[0] as number, yTicks.at(-1) as number], [bottom, top]);
+    const xTicks = niceTicks(0, current.duration, width < font * 30 ? 4 : 8).filter(
+      (value) => value <= current.duration,
+    );
+
+    const [uLow, uHigh] = extent(series.u);
+    const uTicks = niceTicks(Math.min(0, uLow), Math.max(0, uHigh));
+    const u = linearScale([uTicks[0] as number, uTicks.at(-1) as number], [bottom, top]);
+
+    const label = t('chart.label', {
+      duration: formatNumber(current.duration),
+      setpoint: formatNumber(current.setpoint),
+      end: formatNumber(series.y.at(-1) as number, 3),
+      peak: formatNumber((ranges[0] as [number, number])[1], 3),
+    });
+
+    return html`<svg class="plot" viewBox="0 0 ${width} ${height}" role="img" aria-label=${label}>
+      <defs>
+        <clipPath id="area">
+          <rect x=${left} y="0" width=${right - left} height=${bottom + 2} />
+        </clipPath>
+      </defs>
+      ${yTicks.map(
+        (value) =>
+          svg`<line class="grid" x1=${left} x2=${right} y1=${y(value)} y2=${y(value)} />
+            <text x=${left - font * 0.4} y=${y(value)} dy="0.32em" text-anchor="end">${formatNumber(value, 4)}</text>`,
+      )}
+      ${xTicks.map(
+        (value) =>
+          svg`<line class="grid" x1=${x(value)} x2=${x(value)} y1=${top} y2=${bottom} />
+            <text x=${x(value)} y=${bottom + font * 1.1} text-anchor="middle">${formatNumber(value, 4)}</text>`,
+      )}
+      <text x=${(left + right) / 2} y=${height - font * 0.4} text-anchor="middle">
+        ${t('chart.time')}
+      </text>
+      ${
+        withOutput
+          ? uTicks.map(
+              (value) =>
+                svg`<text class="u-tick" x=${right + font * 0.4} y=${u(value)} dy="0.32em">${formatNumber(value, 4)}</text>`,
+            )
+          : nothing
+      }
+      <g clip-path="url(#area)">
+        ${frozen ? svg`<path class="frozen" d=${linePath(frozen.t, frozen.y, x, y)} />` : nothing}
+        <path class="sp" d="M${left} ${y(current.setpoint)}H${right}" />
+        ${withOutput ? svg`<path class="u" d=${linePath(series.t, series.u, x, u)} />` : nothing}
+        <path class="y" d=${linePath(series.t, series.y, x, y)} />
+      </g>
+    </svg>`;
+  }
+
+  private renderMetrics() {
+    const { overshoot, rise, settling, error, final } = METRIC_ROWS;
+    const rows =
+      this.current.mode === 'open' ? [final, rise, settling] : [overshoot, rise, settling, error];
+    return html`<dl class="metrics" aria-label=${t('metrics.title')}>
+      ${rows.map(
+        ({ key, label, format }) =>
+          html`<div data-metric=${key}>
+            <dt>${label}</dt>
+            <dd>${format(this.series.metrics)}</dd>
+            ${
+              this.frozen
+                ? html`<dd class="before">
+                    ${t('metrics.before', { value: format(this.frozen.metrics) })}
+                  </dd>`
+                : nothing
+            }
+          </div>`,
+      )}
+    </dl>`;
+  }
+
+  static override styles = css`
+    :host {
+      --y: var(--heron-series-1, #1450b8);
+      --sp: var(--heron-series-2, #a3340b);
+      --u: var(--heron-series-3, #11714f);
+      --ink: var(--heron-ink, #1b2430);
+      --muted: var(--heron-muted, #51606f);
+      --line: var(--heron-line, #d5dce3);
+      display: block;
+      color: var(--ink);
+      font-size: 1em;
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25em 1.25em;
+      margin: 0 0 0.5em;
+      padding: 0;
+      list-style: none;
+      font-size: 0.9em;
+    }
+    .legend svg {
+      width: 1.75em;
+      height: 0.5em;
+      margin-right: 0.4em;
+      vertical-align: middle;
+    }
+    .plot {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .plot text {
+      fill: var(--muted);
+      font-size: 0.85em;
+      font-variant-numeric: tabular-nums;
+    }
+    .plot .u-tick {
+      fill: var(--u);
+    }
+    .grid {
+      stroke: var(--line);
+      stroke-width: 1;
+    }
+    path {
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+    }
+    .y {
+      stroke: var(--y);
+      stroke-width: 3;
+    }
+    .sp {
+      stroke: var(--sp);
+      stroke-width: 2;
+      stroke-dasharray: 8 5;
+    }
+    .u {
+      stroke: var(--u);
+      stroke-width: 2;
+      stroke-dasharray: 2 3;
+    }
+    .frozen {
+      stroke: #8b96a1;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10.5em, 1fr));
+      gap: 0.75em 1.25em;
+      margin: 0.75em 0 1.25em;
+    }
+    .metrics dt {
+      color: var(--muted);
+      font-size: 0.85em;
+    }
+    .metrics dd {
+      margin: 0;
+      font-size: 1.2em;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .metrics .before {
+      color: var(--muted);
+      font-size: 0.85em;
+      font-weight: 400;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr));
+      gap: 0.9em 2em;
+    }
+    .control {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.1em 0.75em;
+    }
+    .control label {
+      grid-column: 1 / -1;
+    }
+    input[type='range'] {
+      width: 100%;
+      min-width: 0;
+      height: 1.75em;
+      margin: 0;
+      accent-color: var(--y);
+    }
+    .number {
+      display: flex;
+      align-items: center;
+      gap: 0.35em;
+    }
+    .unit {
+      min-width: 1.6em;
+      color: var(--muted);
+    }
+    input[type='number'] {
+      box-sizing: border-box;
+      width: 5.5em;
+      padding: 0.25em 0.4em;
+      border: 1px solid #7d8a97;
+      border-radius: 4px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+    .fixed {
+      margin: 1em 0 0;
+      color: var(--muted);
+      font-size: 0.9em;
+    }
+    .fixed span {
+      margin-left: 0.75em;
+      white-space: nowrap;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6em;
+      margin-top: 1.1em;
+    }
+    button {
+      padding: 0.4em 0.9em;
+      border: 1px solid #7d8a97;
+      border-radius: 4px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #eef2f6;
+    }
+    :is(button, input):focus-visible {
+      outline: 3px solid var(--y);
+      outline-offset: 2px;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+    }
+    .toggle input {
+      width: 1.1em;
+      height: 1.1em;
+      accent-color: var(--y);
+    }
+    @media print {
+      .controls,
+      .actions {
+        display: none;
+      }
+      .plot {
+        max-width: 16cm;
+      }
+    }
+  `;
+}
+
+if (!customElements.get('heron-pid-step')) customElements.define('heron-pid-step', HeronPidStep);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'heron-pid-step': HeronPidStep;
+  }
+}
