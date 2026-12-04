@@ -12,13 +12,13 @@ mkdirSync(folder);
 writeFileSync(join(root, 'secret.png'), 'x');
 afterAll(() => rmSync(root, { recursive: true }));
 
-function exportBlock(block: object): () => string {
+function exportBlock(block: object): () => unknown {
   const file = join(folder, 'lesson.json');
   const meta = { authors: ['A'], rightsHolder: 'A', license: 'CC0-1.0', createdAt: '2026-12-04' };
   const pages = [{ id: 'p', title: 'P', blocks: [{ id: 'b', ...block }] }];
   const lesson = { schemaVersion: 0, id: 'l', title: 'L', language: 'lv', meta, pages };
   writeFileSync(file, JSON.stringify(lesson));
-  return () => exportLesson(file);
+  return () => exportLesson(file, ['training', 'presentation']);
 }
 const text = (markdown: string) => exportBlock({ type: 'text', markdown });
 
@@ -44,15 +44,23 @@ describe('exportLesson errors', () => {
     );
   });
 
+  it('needs at least one page for every target', () => {
+    expect(exportBlock({ type: 'teacherNote', markdown: 'x' })).toThrow(
+      'pages: mācību failam nepaliek neviena lapa',
+    );
+  });
+
   it('points to the place of a JSON syntax error', () => {
     const file = join(folder, 'bad.json');
     writeFileSync(file, '{\n  "id": x\n}');
-    expect(() => exportLesson(file)).toThrow(/nav derīgs JSON/);
+    expect(() => exportLesson(file, ['training'])).toThrow(/nav derīgs JSON/);
     writeFileSync(file, '{\n  "id": 1,\n}');
-    expect(() => exportLesson(file)).toThrow(/3\. rindā, 1\. zīmē/);
+    expect(() => exportLesson(file, ['training'])).toThrow(/3\. rindā, 1\. zīmē/);
   });
 
   it('reports a missing file', () => {
-    expect(() => exportLesson(join(folder, 'nav.json'))).toThrow('Nevar nolasīt failu');
+    expect(() => exportLesson(join(folder, 'nav.json'), ['training'])).toThrow(
+      'Nevar nolasīt failu',
+    );
   });
 });

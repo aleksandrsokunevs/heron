@@ -5,7 +5,8 @@
   "license": "EUPL-1.2",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./targets": "./src/targets.ts"
   },
   "dependencies": {
     "@heron/models": "workspace:*",

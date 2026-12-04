@@ -36,10 +36,11 @@ export function renderMarkdown(source: string, assets: Assets = {}): string {
   return markdown.render(source, { assets });
 }
 
+export const parseMarkdown = (source: string) => markdown.parse(source, {});
+
 /** Image sources used in the text, exactly as the renderer will look them up. */
 export function imageSources(source: string): string[] {
-  return markdown
-    .parse(source, {})
+  return parseMarkdown(source)
     .flatMap((token) => token.children ?? [])
     .filter((token) => token.type === 'image')
     .map((token) => String(token.attrGet('src') ?? ''));

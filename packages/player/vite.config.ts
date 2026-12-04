@@ -1,12 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { embedLesson } from './src/embed.ts';
-
-const EXAMPLE = new URL('../../examples/pid-ievads.json', import.meta.url);
 
 /** Every supported browser reads woff2, so the larger KaTeX fallback fonts are left out. */
-const katexWoff2Only: Plugin = {
+export const katexWoff2Only: Plugin = {
   name: 'heron:katex-woff2-only',
   enforce: 'pre',
   transform(code, id) {
@@ -15,20 +11,17 @@ const katexWoff2Only: Plugin = {
   },
 };
 
-/** `pnpm dev` shows the example lesson; the build leaves the placeholders for the exporter. */
-const devLesson: Plugin = {
-  name: 'heron:dev-lesson',
-  apply: 'serve',
-  transformIndexHtml: (html) =>
-    embedLesson(html, { lesson: JSON.parse(readFileSync(EXAMPLE, 'utf8')), assets: {} }),
-  handleHotUpdate({ file, server }) {
-    if (file.endsWith('/examples/pid-ievads.json')) server.ws.send({ type: 'full-reload' });
-  },
-  configureServer: (server) => void server.watcher.add(EXAMPLE.pathname),
-};
-
-export default defineConfig({
+/**
+ * `vite build --mode <target>` makes the template of one target. Separate builds guarantee that
+ * the file of a learner carries no presentation code and the other way round.
+ */
+export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
-  plugins: [katexWoff2Only, devLesson, viteSingleFile()],
-  build: { license: { fileName: 'licences.md' }, target: 'es2022' },
-});
+  plugins: [katexWoff2Only, viteSingleFile()],
+  build: {
+    outDir: `dist/${mode}`,
+    rollupOptions: { input: `${import.meta.dirname}/${mode}.html` },
+    license: { fileName: 'licences.md' },
+    target: 'es2022',
+  },
+}));

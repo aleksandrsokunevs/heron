@@ -101,6 +101,19 @@ describe('<heron-pid-step>', () => {
     expect(m.root.querySelector('.plot path.frozen')).toBeNull();
   });
 
+  it('reports changes and shows the state of another instance', async () => {
+    const [a, b] = [await mount({ kp: 1 }), await mount({ kp: 1 })];
+    a.element.addEventListener('heron-model-change', (event) => {
+      b.element.view = (event as CustomEvent).detail;
+    });
+    await a.click('compare');
+    await a.set(a.slider('kp'), '4');
+    await b.element.updateComplete;
+    expect(b.slider('kp').value).toBe('4');
+    expect(b.metric('error')).toBe('0,2');
+    expect(b.root.querySelector('.plot path.frozen')).not.toBeNull();
+  });
+
   it('open mode hides the controller and shows the final value', async () => {
     const m = await mount({ mode: 'open', plantGain: 2 });
     expect(m.slider('kp')).toBeNull();

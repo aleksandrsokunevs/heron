@@ -7,6 +7,7 @@ export const t = createTranslator({
   correctMin: 'jābūt pareizās atbildes kārtas numuram, skaitot no 0',
   correct: 'nav tāda atbildes varianta; numurus skaita no 0, lielākais ir {max}',
   reserved: '"{id}" ir rezervēts vārds, izvēlies citu',
+  visibleIn: 'vajag vismaz vienu mērķi; ja redzams visur, lauku izlaid',
   blocks: 'lapā vajag vismaz vienu bloku',
   authors: 'vajag vismaz vienu autoru',
   date: 'jābūt datumam formātā GGGG-MM-DD',

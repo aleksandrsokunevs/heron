@@ -1,0 +1,334 @@
+/* A slide is always laid out at 1280 × 720 px and scaled to the width of its element. */
+heron-slide {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #fff;
+}
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  background: #fff;
+  font-size: 25px;
+  line-height: 1.45;
+  transform: scale(var(--scale, 1));
+  transform-origin: 0 0;
+}
+.slide .body {
+  position: absolute;
+  inset: 0 0 56px;
+  box-sizing: border-box;
+  padding: 36px 56px 0;
+}
+.slide h2 {
+  margin: 0 0 22px;
+  font-size: 42px;
+}
+.slide h3 {
+  margin: 0 0 12px;
+  font-size: 30px;
+}
+.slide .blocks > * + * {
+  margin-top: 24px;
+}
+.slide .text :is(p, li) {
+  max-width: none;
+}
+.slide .text :is(p, ul, ol, table) {
+  margin: 0 0 18px;
+}
+.slide .text > :last-child {
+  margin-bottom: 0;
+}
+.slide heron-pid-step {
+  font-size: 20px;
+  --heron-print-chart-width: none;
+}
+.slide .aside {
+  margin-bottom: 20px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+.slide .aside :is(ul, ol) {
+  padding-left: 1.2em;
+}
+.slide .aside .formula {
+  font-size: 0.95em;
+}
+.rights {
+  position: absolute;
+  bottom: 8px;
+  left: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  align-content: center;
+  width: 660px;
+  height: 40px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.class-quiz .question {
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+.class-quiz .question span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+.class-quiz ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.class-quiz li {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.class-quiz li b {
+  color: var(--accent);
+}
+.class-quiz li.correct {
+  border-color: var(--good);
+  background: #e8f5ef;
+}
+.class-quiz li i {
+  margin-left: auto;
+  color: var(--good);
+  font-style: normal;
+  font-weight: 700;
+}
+.class-quiz .answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 20px;
+}
+.class-quiz .answer button {
+  flex: none;
+}
+.class-quiz .explanation {
+  margin: 0;
+  visibility: hidden;
+}
+.class-quiz.revealed .explanation {
+  visibility: visible;
+}
+
+@media screen {
+  .show {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    background: #10161d;
+  }
+  .show:not(.overview) .slides {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+  }
+  /* Hidden slides keep their layout, so turning a slide never measures or moves anything. */
+  .show:not(.overview) .frame {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .show:not(.overview) .frame.current {
+    visibility: visible;
+  }
+  .bar {
+    position: absolute;
+    right: 4.375cqw;
+    bottom: 0.9cqw;
+    display: flex;
+    align-items: center;
+    gap: 0.5cqw;
+    color: var(--muted);
+    font-size: 1.2cqw;
+  }
+  .bar button {
+    padding: 0.25em 0.7em;
+  }
+  .bar .count {
+    min-width: 3.6em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar .message {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    padding: 0.5em 1em;
+    background: #fdf6dd;
+    color: var(--ink);
+  }
+  .bar .message:empty {
+    display: none;
+  }
+  .black {
+    position: fixed;
+    inset: 0;
+    background: #000;
+  }
+
+  .show.overview {
+    display: block;
+    overflow: auto;
+    color: #fff;
+  }
+  .overview header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.5rem;
+    background: #10161d;
+  }
+  .overview header button {
+    color: var(--ink);
+  }
+  .overview header button.primary {
+    color: #fff;
+  }
+  .overview h1 {
+    margin-right: auto;
+  }
+  .overview .slides {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+    padding: 0.75rem 1.5rem 2rem;
+    color: var(--ink);
+  }
+  .overview .frame {
+    position: relative;
+  }
+  .overview .frame.current {
+    outline: 4px solid #6fa0f5;
+  }
+  .choose {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .choose:hover {
+    background: #1450b822;
+  }
+
+  .desk {
+    display: grid;
+    box-sizing: border-box;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem 1.5rem;
+    height: 100vh;
+    padding: 1rem 1.5rem;
+    background: var(--panel);
+  }
+  .desk header {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .desk .timer {
+    margin-left: auto;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .desk .tools {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .desk [aria-pressed='true'] {
+    background: #000;
+    color: #fff;
+  }
+  .desk aside {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .desk aside > heron-slide {
+    flex: none;
+    width: min(100%, 20rem);
+  }
+  .desk aside > h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+  }
+  .desk aside > * + h3 {
+    margin-top: 1rem;
+  }
+  .desk .notes {
+    flex: 1;
+    padding: 0.25rem 1.2rem;
+    overflow: auto;
+    border: 1px solid #d9b84a;
+    background: #fdf6dd;
+    font-size: 1.15rem;
+  }
+}
+
+/* One slide per A4 page, or four with `print-4`. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  .bar,
+  .choose,
+  .black,
+  .overview header,
+  .slide button {
+    display: none;
+  }
+  .frame {
+    width: 1040px;
+    break-inside: avoid;
+  }
+  .frame + .frame {
+    break-before: page;
+  }
+  .frame heron-slide {
+    outline: 1px solid var(--line);
+  }
+  .frame .slide {
+    transform: scale(0.8125);
+  }
+  .print-4 .slides {
+    display: grid;
+    grid-template-columns: repeat(2, 512px);
+    gap: 16px;
+  }
+  .print-4 .frame {
+    width: 512px;
+    break-before: auto;
+  }
+  .print-4 .frame .slide {
+    transform: scale(0.4);
+  }
+}

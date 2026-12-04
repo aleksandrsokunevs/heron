@@ -126,6 +126,16 @@ describe('validateLesson', () => {
       'pages[1].blocks[1].correct: jābūt veselam skaitlim',
     ],
     [
+      'empty visibleIn',
+      (l) => (l.pages[0].visibleIn = []),
+      'pages[0].visibleIn: vajag vismaz vienu mērķi; ja redzams visur, lauku izlaid',
+    ],
+    [
+      'unknown target',
+      (l) => (l.pages[0].blocks[0].visibleIn = ['web']),
+      'pages[0].blocks[0].visibleIn[0]: jābūt vienam no: "training", "presentation"',
+    ],
+    [
       'date',
       (l) => (l.meta.createdAt = '04.12.2026'),
       'meta.createdAt: jābūt datumam formātā GGGG-MM-DD',

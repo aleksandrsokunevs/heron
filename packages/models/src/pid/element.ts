@@ -23,6 +23,10 @@ const OPEN_LOOP_PARAMS: readonly PidParam[] = [
   'duration',
 ];
 
+/** Everything a person can change in the model; enough to show the same state elsewhere. */
+export type PidView = { values: PidConfig; compared: PidConfig | null; showOutput: boolean };
+export type PidViewEvent = CustomEvent<PidView>;
+
 type MetricRow = { key: string; label: string; format: (m: Metrics) => string };
 
 const seconds = (value: number) => `${formatNumber(value)} s`;
@@ -63,8 +67,9 @@ export class HeronPidStep extends LitElement {
     config: { type: Object },
     locked: { type: Array },
     ranges: { type: Object },
+    view: { attribute: false },
     current: { state: true },
-    frozen: { state: true },
+    compared: { state: true },
     showOutput: { state: true },
     size: { state: true },
   };
@@ -75,13 +80,16 @@ export class HeronPidStep extends LitElement {
   declare locked: readonly PidParam[];
   /** Narrower slider limits from the lesson. */
   declare ranges: PidRanges;
+  /** State to show, for example from another window. Changes are reported by `heron-model-change`. */
+  declare view: PidView | null;
   declare private current: PidConfig;
-  declare private frozen: PidSeries | null;
+  declare private compared: PidConfig | null;
   declare private showOutput: boolean;
   /** Rendered chart width and font size, px. */
   declare private size: { width: number; font: number };
 
   private series: PidSeries = simulatePidStep(resolvePidConfig());
+  private frozen: PidSeries | null = null;
   private observer: ResizeObserver | undefined;
 
   constructor() {
@@ -90,7 +98,8 @@ export class HeronPidStep extends LitElement {
     this.locked = [];
     this.ranges = {};
     this.current = resolvePidConfig();
-    this.frozen = null;
+    this.view = null;
+    this.compared = null;
     this.showOutput = false;
     this.size = { width: 640, font: 16 };
   }
@@ -122,18 +131,38 @@ export class HeronPidStep extends LitElement {
   protected override willUpdate(changed: PropertyValues): void {
     if (changed.has('config')) {
       this.current = resolvePidConfig(this.config);
-      this.frozen = null;
+      this.compared = null;
     }
-    if (changed.has('config') || changed.has('current')) {
-      this.series = simulatePidStep(this.current);
+    if (changed.has('view') && this.view) {
+      this.current = this.view.values;
+      this.compared = this.view.compared;
+      this.showOutput = this.view.showOutput;
     }
+    if (changed.has('current')) this.series = simulatePidStep(this.current);
+    if (changed.has('compared')) this.frozen = this.compared && simulatePidStep(this.compared);
+  }
+
+  /** Applies a change made by the person and reports it. */
+  private change(change: Partial<PidView>): void {
+    const {
+      values = this.current,
+      compared = this.compared,
+      showOutput = this.showOutput,
+    } = change;
+    this.current = values;
+    this.compared = compared;
+    this.showOutput = showOutput;
+    const detail: PidView = { values, compared, showOutput };
+    this.dispatchEvent(
+      new CustomEvent('heron-model-change', { detail, bubbles: true, composed: true }),
+    );
   }
 
   private setParam(name: PidParam, value: number): void {
     if (this.locked.includes(name) || !Number.isFinite(value)) return;
     const { min, max } = paramLimits(name, this.ranges);
     const next = { ...this.current, [name]: Math.min(max, Math.max(min, value)) };
-    if (next.uMin < next.uMax) this.current = next;
+    if (next.uMin < next.uMax) this.change({ values: next });
   }
 
   private onSlider(name: PidParam, event: Event): void {
@@ -156,7 +185,7 @@ export class HeronPidStep extends LitElement {
   }
 
   private reset(): void {
-    this.current = resolvePidConfig(this.config);
+    this.change({ values: resolvePidConfig(this.config) });
   }
 
   private get params(): readonly PidParam[] {
@@ -183,6 +212,7 @@ export class HeronPidStep extends LitElement {
         ${this.renderMetrics()}
       </div>
       <div class="panel">
+        <slot name="aside"></slot>
         ${
           free.length > 0
             ? html`<div class="controls" role="group" aria-label=${t('controls.group')}>
@@ -212,13 +242,17 @@ export class HeronPidStep extends LitElement {
             type="button"
             data-action="compare"
             title=${t('controls.compareHint')}
-            @click=${() => (this.frozen = this.series)}
+            @click=${() => this.change({ compared: this.current })}
           >
             ${t('controls.compare')}
           </button>
           ${
             this.frozen
-              ? html`<button type="button" data-action="clear" @click=${() => (this.frozen = null)}>
+              ? html`<button
+                  type="button"
+                  data-action="clear"
+                  @click=${() => this.change({ compared: null })}
+                >
                   ${t('controls.clearCompare')}
                 </button>`
               : nothing
@@ -230,7 +264,7 @@ export class HeronPidStep extends LitElement {
                     type="checkbox"
                     .checked=${this.showOutput}
                     @change=${(e: Event) =>
-                      (this.showOutput = (e.target as HTMLInputElement).checked)}
+                      this.change({ showOutput: (e.target as HTMLInputElement).checked })}
                   />
                   ${t('controls.showOutput')}
                 </label>`
@@ -572,15 +606,12 @@ export class HeronPidStep extends LitElement {
       accent-color: var(--y);
     }
     @media print {
-      .layout {
-        display: block;
-      }
       .controls,
       .actions {
         display: none;
       }
       .plot {
-        max-width: 16cm;
+        max-width: var(--heron-print-chart-width, 16cm);
       }
     }
   `;

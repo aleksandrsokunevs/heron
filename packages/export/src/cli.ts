@@ -1,39 +1,57 @@
 #!/usr/bin/env node
+import { TARGETS, type Target } from '@heron/schema';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ExportError, exportLesson } from './export.ts';
 import { t } from './messages.ts';
 
-function readArguments(): { input: string; output: string } {
-  try {
-    const { positionals, values } = parseArgs({
-      allowPositionals: true,
-      options: { output: { type: 'string', short: 'o' } },
-    });
-    const [command, input, ...rest] = positionals;
-    if (command === 'export' && input && rest.length === 0) {
-      return { input, output: values.output ?? `${basename(input, '.json')}.html` };
+type Arguments = { input: string; targets: readonly Target[]; output: string | undefined };
+
+function readArguments(): Arguments {
+  const parsed = (() => {
+    try {
+      return parseArgs({
+        allowPositionals: true,
+        options: {
+          output: { type: 'string', short: 'o' },
+          target: { type: 'string', default: 'all' },
+        },
+      });
+    } catch {
+      throw new ExportError(t('usage'));
     }
-  } catch {
-    // Unknown option: falls through to the usage text.
+  })();
+  const [command, input, ...rest] = parsed.positionals;
+  if (command !== 'export' || !input || rest.length > 0) throw new ExportError(t('usage'));
+  const { output, target } = parsed.values;
+  if (target === 'all') {
+    // Two files do not fit in one name; older instructions used to give a file here.
+    if (output?.endsWith('.html')) throw new ExportError(t('folderNeeded', { output }));
+    return { input, targets: TARGETS, output };
   }
-  throw new ExportError(t('usage'));
+  const single = TARGETS.find((name) => name === target);
+  if (!single) throw new ExportError(t('usage'));
+  return { input, targets: [single], output };
 }
 
 try {
-  const { input, output } = readArguments();
-  const html = exportLesson(input);
-  try {
-    mkdirSync(dirname(output), { recursive: true });
-    writeFileSync(output, html);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new ExportError(t('writeFailed', { file: output, reason }));
+  const { input, targets, output } = readArguments();
+  const { files, warnings } = exportLesson(input, targets);
+  for (const { name, html } of files) {
+    const path = files.length > 1 ? join(output ?? '.', name) : (output ?? name);
+    try {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, html);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new ExportError(t('writeFailed', { file: path, reason }));
+    }
+    const bytes = Buffer.byteLength(html);
+    console.log(t('done', { file: path, size: Math.round(bytes / 1000) }));
+    if (bytes > 1_000_000) console.warn(t('large', { file: path }));
   }
-  const bytes = Buffer.byteLength(html);
-  console.log(t('done', { file: output, size: Math.round(bytes / 1000) }));
-  if (bytes > 1_000_000) console.warn(t('large'));
+  for (const warning of warnings) console.warn(warning);
 } catch (error) {
   if (!(error instanceof ExportError)) throw error;
   console.error(error.message);

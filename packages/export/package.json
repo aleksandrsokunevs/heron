@@ -5,7 +5,9 @@
   "license": "EUPL-1.2",
   "type": "module",
   "exports": {
-    ".": "./src/export.ts"
+    ".": "./src/export.ts",
+    "./build": "./src/build.ts",
+    "./slide-size": "./src/slide-size.ts"
   },
   "dependencies": {
     "@heron/models": "workspace:*",

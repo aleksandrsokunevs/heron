@@ -1,7 +1,14 @@
 import { createTranslator } from '@heron/models/i18n';
 
 export const t = createTranslator({
-  usage: 'Lietošana: pnpm heron export <nodarbība.json> [-o <fails.html>]',
+  usage: [
+    'Lietošana: pnpm heron export <nodarbība.json> [--target all|training|presentation] [-o <kur>]',
+    '  all           abi faili; -o ir mape (noklusējums)',
+    '  training      mācību fails skolēnam; -o ir fails',
+    '  presentation  prezentācija klasei; -o ir fails',
+  ].join('\n'),
+  folderNeeded:
+    'Ar --target all rodas divi faili, tāpēc -o jābūt mapei, nevis "{output}". Vienam failam pievieno --target training vai --target presentation.',
   readFailed: 'Nevar nolasīt failu: {file}',
   writeFailed: 'Nevar ierakstīt failu: {file} ({reason})',
   badJson: 'Fails nav derīgs JSON: {file} ({reason})',
@@ -15,5 +22,9 @@ export const t = createTranslator({
   imageType: 'attēla "{src}" formāts nav atbalstīts; der {types}',
   imageMissing: 'attēls "{src}" nav atrasts',
   done: 'Izveidots {file} ({size} KB)',
-  large: 'Uzmanību: fails ir lielāks par 1 MB.',
+  large: 'Uzmanību: {file} ir lielāks par 1 MB.',
+  slideTooFull:
+    'Uzmanību: {slide}. slaids "{title}" ir par pilnu 1280×720 ekrānam (aptuveni par {excess} px). Prezentācijā tas tiks samazināts; labāk sadali to divās lapās.',
+  'empty.training': 'mācību failam nepaliek neviena lapa; pārbaudi visibleIn',
+  'empty.presentation': 'prezentācijai nepaliek neviena lapa; pārbaudi visibleIn',
 });

@@ -6,7 +6,13 @@
   "type": "module",
   "exports": {
     "./embed": "./src/embed.ts",
-    "./markdown": "./src/markdown.ts"
+    "./markdown": "./src/markdown.ts",
+    "./training": "./src/training/player.ts",
+    "./presentation": "./src/presentation/player.ts",
+    "./base.css": "./src/base.css",
+    "./training.css": "./src/training/training.css",
+    "./presentation.css": "./src/presentation/presentation.css",
+    "./vite": "./vite.config.ts"
   },
   "dependencies": {
     "@heron/models": "workspace:*",
@@ -20,7 +26,6 @@
     "vite-plugin-singlefile": "^2.3.4"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build"
+    "build": "vite build --mode training && vite build --mode presentation"
   }
 }

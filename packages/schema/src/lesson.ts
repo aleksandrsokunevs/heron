@@ -6,20 +6,30 @@ import {
 } from '@heron/models/pid/schema';
 import { z } from 'zod';
 import { t } from './messages.ts';
+import { TARGETS } from './targets.ts';
 
-/** Page id that would clash with the `#presenter` address. */
+/** Page id that would clash with the address of the presenter window. */
 export const RESERVED_PAGE_ID = 'presenter';
 
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, t('id'));
 const text = z.string().trim().min(1, t('empty'));
 
-const textBlock = z.strictObject({ id, type: z.literal('text'), markdown: text });
-const formulaBlock = z.strictObject({ id, type: z.literal('formula'), latex: text });
-const teacherNoteBlock = z.strictObject({ id, type: z.literal('teacherNote'), markdown: text });
+/** Default: every target. */
+const visibleIn = z.array(z.enum(TARGETS)).min(1, t('visibleIn')).optional();
+
+const textBlock = z.strictObject({ id, visibleIn, type: z.literal('text'), markdown: text });
+const formulaBlock = z.strictObject({ id, visibleIn, type: z.literal('formula'), latex: text });
+const teacherNoteBlock = z.strictObject({
+  id,
+  visibleIn,
+  type: z.literal('teacherNote'),
+  markdown: text,
+});
 
 const modelBlock = z
   .strictObject({
     id,
+    visibleIn,
     type: z.literal('model'),
     model: z.literal('pid-step'),
     version: z.literal(1),
@@ -37,6 +47,7 @@ const modelBlock = z
 const quizBlock = z
   .strictObject({
     id,
+    visibleIn,
     type: z.literal('quiz'),
     question: text,
     options: z.array(text).min(2, t('options')),
@@ -62,6 +73,7 @@ export const blockSchema = z.discriminatedUnion('type', [
 export const pageSchema = z.strictObject({
   id: id.refine((value) => value !== RESERVED_PAGE_ID, t('reserved', { id: RESERVED_PAGE_ID })),
   title: text,
+  visibleIn,
   blocks: z.array(blockSchema).min(1, t('blocks')),
 });
 

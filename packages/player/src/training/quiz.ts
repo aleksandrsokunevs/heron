@@ -1,5 +1,6 @@
 import type { BlockOf } from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
+import { t as common } from '../messages.ts';
 import { t } from './messages.ts';
 
 export type QuizAnswerEvent = CustomEvent<{ id: string; choice: number | null }>;
@@ -55,7 +56,7 @@ export class HeronQuiz extends LitElement {
     };
     return html`<form class="quiz" @submit=${(e: Event) => this.submit(e)}>
       <fieldset ?disabled=${checked}>
-        <legend><span>${t('quiz.label')}</span> ${block.question}</legend>
+        <legend><span>${common('quiz.label')}</span> ${block.question}</legend>
         ${block.options.map(
           (option, index) =>
             html`<label data-mark=${mark(index)}>

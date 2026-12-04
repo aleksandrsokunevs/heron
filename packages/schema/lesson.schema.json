@@ -73,6 +73,17 @@
             "type": "string",
             "minLength": 1
           },
+          "visibleIn": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "training",
+                "presentation"
+              ]
+            }
+          },
           "blocks": {
             "minItems": 1,
             "type": "array",
@@ -84,6 +95,17 @@
                     "id": {
                       "type": "string",
                       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
                     },
                     "type": {
                       "type": "string",
@@ -108,6 +130,17 @@
                       "type": "string",
                       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                     },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
+                    },
                     "type": {
                       "type": "string",
                       "const": "formula"
@@ -130,6 +163,17 @@
                     "id": {
                       "type": "string",
                       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
                     },
                     "type": {
                       "type": "string",
@@ -407,6 +451,17 @@
                       "type": "string",
                       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                     },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
+                    },
                     "type": {
                       "type": "string",
                       "const": "quiz"
@@ -449,6 +504,17 @@
                     "id": {
                       "type": "string",
                       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
                     },
                     "type": {
                       "type": "string",

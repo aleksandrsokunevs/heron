@@ -1,0 +1,232 @@
+heron-training,
+heron-quiz {
+  display: block;
+}
+.shell {
+  display: grid;
+  grid-template:
+    'header header' auto
+    'sidebar main' 1fr
+    'footer footer' auto / 17rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+.shell > header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.sidebar {
+  grid-area: sidebar;
+  padding: 1.25rem 0.75rem;
+  background: var(--panel);
+}
+.sidebar ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: page;
+}
+.sidebar a {
+  display: block;
+  padding: 0.5rem 0.75rem 0.5rem 2.1rem;
+  border-radius: 4px;
+  color: inherit;
+  line-height: 1.35;
+  text-decoration: none;
+  counter-increment: page;
+}
+.sidebar a::before {
+  float: left;
+  margin-left: -1.35rem;
+  color: var(--muted);
+  content: counter(page);
+}
+.sidebar a:hover {
+  background: #dfe6ed;
+}
+.sidebar a[aria-current] {
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+}
+.done {
+  color: var(--good);
+  font-weight: 700;
+}
+.progress {
+  margin: 1.25rem 0.75rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid #c3cdd6;
+  font-size: 0.9rem;
+}
+.progress p {
+  margin: 0.25rem 0;
+}
+.progress progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--good);
+}
+.progress :is(button, .button) {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+main {
+  grid-area: main;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 52rem;
+  padding: 2rem 2.5rem;
+}
+.page > * + * {
+  margin-top: 1.5rem;
+}
+.page > heron-pid-step {
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--line);
+}
+
+.quiz fieldset {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+.quiz legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+.quiz legend span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+.quiz label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin-top: 0.4rem;
+  padding: 0.5em 0.8em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.quiz input {
+  flex: none;
+  align-self: center;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0;
+  font-size: inherit;
+  accent-color: var(--accent);
+}
+.quiz fieldset:disabled label {
+  cursor: default;
+}
+.quiz [data-mark='correct'] {
+  border-color: var(--good);
+  background: #e8f5ef;
+}
+.quiz [data-mark='wrong'] {
+  border-color: var(--bad);
+  background: #fbeee9;
+}
+.quiz [data-mark]::after {
+  margin-left: auto;
+  font-weight: 700;
+  content: '✓';
+}
+.quiz [data-mark='wrong']::after {
+  content: '✗';
+}
+.quiz .right strong {
+  color: var(--good);
+}
+.quiz .not-right strong {
+  color: var(--bad);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  color: var(--muted);
+}
+footer {
+  grid-area: footer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  padding: 0.8rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 52rem) {
+  .shell {
+    grid-template:
+      'header' auto
+      'main' auto
+      'sidebar' auto
+      'footer' auto / minmax(0, 1fr);
+  }
+  main {
+    padding: 1.25rem 1rem;
+  }
+  .shell > header,
+  footer {
+    padding-inline: 1rem;
+  }
+  h2 {
+    font-size: 1.55rem;
+  }
+}
+
+/* Printing gives the whole lesson, whichever page is open. */
+@media print {
+  .shell {
+    display: block;
+  }
+  .sidebar,
+  .pager,
+  .shell button {
+    display: none;
+  }
+  main {
+    display: block;
+    max-width: none;
+    padding: 0;
+    font-size: 11pt;
+  }
+  .shell > header,
+  footer {
+    padding-inline: 0;
+  }
+  .page[hidden] {
+    display: block;
+  }
+  .page + .page {
+    margin-top: 2.5rem;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  heron-pid-step,
+  heron-quiz,
+  .formula {
+    break-inside: avoid;
+  }
+}

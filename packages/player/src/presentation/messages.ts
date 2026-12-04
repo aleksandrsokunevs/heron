@@ -1,0 +1,36 @@
+import { createTranslator } from '@heron/models/i18n';
+
+export const t = createTranslator({
+  'slide.previous': 'Iepriekšējais slaids',
+  'slide.next': 'Nākamais slaids',
+  'slide.position': '{current}. slaids no {total}',
+  'slide.go': '{current}. slaids: {title}',
+  'show.overview': 'Pārskats',
+  'show.overviewHint': 'Visi slaidi (taustiņš Esc)',
+  'show.presenter': 'Skolotāja skats',
+  'show.presenterHint': 'Otrs logs ar piezīmēm un nākamo slaidu (taustiņš S)',
+  'show.fullscreen': 'Pilnekrāns',
+  'show.fullscreenHint': 'Pilnekrāns (taustiņš F)',
+  'show.popupBlocked':
+    'Pārlūks bloķēja skolotāja logu. Atļauj uznirstošos logus šai lapai un mēģini vēlreiz.',
+  'overview.close': 'Atpakaļ uz slaidu',
+  'overview.print1': 'Drukāt pa 1 slaidam lapā',
+  'overview.print4': 'Drukāt pa 4 slaidiem lapā',
+  'quiz.show': 'Rādīt atbildi',
+  'quiz.hide': 'Paslēpt atbildi',
+  'quiz.correct': 'Pareizā atbilde',
+  'presenter.title': 'Skolotāja skats: {title}',
+  'presenter.current': 'Pašreizējais slaids',
+  'presenter.next': 'Nākamais slaids',
+  'presenter.last': 'Šis ir pēdējais slaids.',
+  'presenter.notes': 'Piezīmes',
+  'presenter.noNotes': 'Šim slaidam piezīmju nav.',
+  'presenter.time': 'Laiks no sākuma',
+  'presenter.restart': 'Sākt laiku no jauna',
+  'presenter.black': 'Melns ekrāns',
+  'presenter.blackHint': 'Melns ekrāns klasei (taustiņš B)',
+  'presenter.unlock': '🔓 Atslēgt parametrus',
+  'presenter.lock': '🔒 Slēgt parametrus',
+  'presenter.waiting':
+    'Nav savienojuma ar prezentācijas logu. Atver šo skatu no prezentācijas ar taustiņu S.',
+});
