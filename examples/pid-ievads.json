@@ -1,0 +1,286 @@
+{
+  "$schema": "../packages/schema/lesson.schema.json",
+  "schemaVersion": 0,
+  "id": "pid-ievads",
+  "title": "Ievads PID regulēšanā",
+  "language": "lv",
+  "meta": {
+    "authors": ["Aleksandrs Okuņevs"],
+    "rightsHolder": "Aleksandrs Okuņevs",
+    "license": "CC-BY-SA-4.0",
+    "origin": "Heron paraugs",
+    "createdAt": "2026-12-04"
+  },
+  "pages": [
+    {
+      "id": "kas-ir-regulesana",
+      "title": "Kas ir regulēšana",
+      "blocks": [
+        {
+          "id": "ievads",
+          "type": "text",
+          "markdown": "Krāsnī jāuztur 200 °C. Ja sildītāju vienkārši ieslēdz uz pusi jaudas, temperatūra būs atkarīga no telpas, no durvju atvēršanas un no tā, kas krāsnī ielikts. Lai uzturētu tieši 200 °C, temperatūra ir **jāmēra** un jauda visu laiku **jāpielāgo**. To sauc par regulēšanu.\n\n# No kā sastāv regulēšanas cilpa\n\n| Jēdziens | Apzīmējums | Krāsnī |\n|---|---|---|\n| Uzdevums | sp | vēlamā temperatūra, 200 °C |\n| Izeja | y | izmērītā temperatūra |\n| Kļūda | e = sp − y | cik grādu vēl trūkst |\n| Regulators | | ierīce, kas no kļūdas aprēķina jaudu |\n| Regulatora izeja | u | sildītāja jauda |\n| Objekts | | pati krāsns |\n\nIzmērītā izeja atgriežas pie regulatora, tāpēc cilpu sauc par **slēgtu**. Ja regulators izeju nemēra, ķēde ir **atvērta**."
+        },
+        {
+          "id": "jautajums-kluda",
+          "type": "quiz",
+          "question": "Krāsns uzdevums ir 200 °C, termopāris rāda 185 °C. Cik liela ir kļūda e?",
+          "options": ["−15 °C", "15 °C", "185 °C"],
+          "correct": 1,
+          "explanation": "e = sp − y = 200 − 185 = 15 °C. Kļūda ir pozitīva, tātad krāsns vēl jāsilda."
+        },
+        {
+          "id": "piezime-ievads",
+          "type": "teacherNote",
+          "markdown": "Laiks: ap 5 minūtēm. Palūdz nosaukt regulēšanas cilpas no prakses: kompresora spiediens, dzinēja ātrums, ledusskapis. Katrā piemērā atrodiet uzdevumu, izeju un objektu."
+        }
+      ]
+    },
+    {
+      "id": "objekts-ar-inerci",
+      "title": "Objekts ar inerci",
+      "blocks": [
+        {
+          "id": "inerce-teksts",
+          "type": "text",
+          "markdown": "Vispirms aplūkosim tikai objektu, bez regulatora. Ieslēdzot sildītāju, krāsns nesasilst uzreiz: sākumā temperatūra aug strauji, tad arvien lēnāk. Tādu objektu raksturo divi skaitļi:\n\n- **pastiprinājums K**: cik liela izeja galu galā atbilst vienai ieejas vienībai;\n- **laika konstante τ** (tau): cik lēns ir objekts. Pēc laika τ izeja ir sasniegusi **63 %** no galīgās vērtības, bet pēc 4τ jau aptuveni 98 %.\n\nModelī ieeja laikā t = 0 lec no 0 uz 1. Maini τ un K un vēro, kas mainās: līknes augstums vai ātrums?"
+        },
+        {
+          "id": "modelis-objekts",
+          "type": "model",
+          "model": "pid-step",
+          "version": 1,
+          "config": {
+            "mode": "open",
+            "plantGain": 1,
+            "tau": 5,
+            "deadTime": 0,
+            "setpoint": 1,
+            "duration": 40
+          },
+          "locked": ["deadTime", "setpoint", "duration"]
+        },
+        {
+          "id": "jautajums-tau",
+          "type": "quiz",
+          "question": "Objektam K = 1 un τ = 8 s. Ieeja lec no 0 uz 1. Cik liela ir izeja pēc 8 sekundēm?",
+          "options": ["aptuveni 0,50", "aptuveni 0,63", "aptuveni 0,98", "tieši 1"],
+          "correct": 1,
+          "explanation": "8 sekundes ir tieši viena laika konstante, tāpēc izeja ir 63 % no galīgās vērtības 1. Pārbaudi modelī: iestati τ = 8 s un nolasi līkni pie t = 8 s."
+        },
+        {
+          "id": "piezime-objekts",
+          "type": "teacherNote",
+          "markdown": "Laiks: ap 8 minūtēm. Iesaldē līkni ar τ = 5 s (poga \"Salīdzināt\") un iestati τ = 10 s: galīgā vērtība paliek 1, bet kāpuma laiks dubultojas no 11 s uz 22 s. Pēc tam maini K: mainās augstums, bet ne ātrums."
+        }
+      ]
+    },
+    {
+      "id": "p-regulators",
+      "title": "P regulators un nostabilizētā kļūda",
+      "blocks": [
+        {
+          "id": "p-teksts",
+          "type": "text",
+          "markdown": "Vienkāršākais regulators reizina kļūdu ar koeficientu Kp. Jo lielāka kļūda, jo lielāka jauda: **u = Kp · e**.\n\nTaču ar P regulatoru izeja uzdevumu nesasniedz. Ja kļūda kļūtu 0, arī jauda būtu 0 un krāsns atdzistu. Tāpēc cilpa apstājas tur, kur atlikusī kļūda dod tieši tik lielu jaudu, cik vajag temperatūras uzturēšanai. To sauc par **nostabilizēto kļūdu**:"
+        },
+        {
+          "id": "p-formula",
+          "type": "formula",
+          "latex": "e = \\frac{sp}{1 + K_p \\cdot K}"
+        },
+        {
+          "id": "p-uzdevums",
+          "type": "text",
+          "markdown": "Modelī K = 1 un uzdevums ir 1. Iestati Kp = 1, tad 4 un tad 9. Katru reizi vispirms aprēķini kļūdu ar formulu un tikai tad salīdzini ar rādītāju zem grafika."
+        },
+        {
+          "id": "modelis-p",
+          "type": "model",
+          "model": "pid-step",
+          "version": 1,
+          "config": {
+            "kp": 1,
+            "ki": 0,
+            "kd": 0,
+            "plantGain": 1,
+            "tau": 5,
+            "deadTime": 0,
+            "setpoint": 1,
+            "duration": 20
+          },
+          "locked": [
+            "ki",
+            "kd",
+            "plantGain",
+            "tau",
+            "deadTime",
+            "setpoint",
+            "uMin",
+            "uMax",
+            "duration"
+          ]
+        },
+        {
+          "id": "jautajums-p",
+          "type": "quiz",
+          "question": "Objektam K = 1, regulatoram Kp = 4, uzdevums ir 50 °C virs telpas temperatūras. Cik liela ir nostabilizētā kļūda?",
+          "options": ["0 °C", "10 °C", "12,5 °C", "40 °C"],
+          "correct": 1,
+          "explanation": "e = 50 / (1 + 4 · 1) = 10 °C. Krāsns nostabilizējas 40 °C virs telpas temperatūras."
+        },
+        {
+          "id": "piezime-p",
+          "type": "teacherNote",
+          "markdown": "Laiks: ap 10 minūtēm. Pareizās vērtības: Kp = 1 dod kļūdu 0,5; Kp = 4 dod 0,2; Kp = 9 dod 0,1. Pajautā, kāpēc nevar vienkārši ņemt ļoti lielu Kp. Atbilde būs 5. lapā."
+        }
+      ]
+    },
+    {
+      "id": "i-dala",
+      "title": "I daļa novērš kļūdu",
+      "blocks": [
+        {
+          "id": "i-teksts",
+          "type": "text",
+          "markdown": "Integrālā daļa kļūdu **uzkrāj**. Kamēr kļūda nav 0, uzkrātā summa mainās un regulators jaudu koriģē. Mainīties tā beidz tikai tad, kad kļūda ir 0. Tāpēc ar I daļu nostabilizētā kļūda pazūd:"
+        },
+        {
+          "id": "i-formula",
+          "type": "formula",
+          "latex": "u(t) = K_p \\cdot e(t) + K_i \\int_0^t e(s)\\, ds"
+        },
+        {
+          "id": "i-uzdevums",
+          "type": "text",
+          "markdown": "Sāc ar Ki = 0 un nospied \"Salīdzināt\", lai P regulatora līkne paliek redzama. Tad pamazām palielini Ki.\n\n1. Pie kura Ki kļūda 40 sekundēs pazūd, bet izeja vēl nepārsniedz uzdevumu?\n2. Kas notiek, ja Ki ir pārāk liels?\n\nIeslēdz arī regulatora izeju u(t) un paskaties, kāda jauda paliek, kad kļūda ir 0."
+        },
+        {
+          "id": "modelis-pi",
+          "type": "model",
+          "model": "pid-step",
+          "version": 1,
+          "config": {
+            "kp": 1,
+            "ki": 0,
+            "kd": 0,
+            "plantGain": 1,
+            "tau": 5,
+            "deadTime": 0,
+            "setpoint": 1,
+            "duration": 40
+          },
+          "locked": ["kd", "plantGain", "tau", "deadTime", "setpoint", "uMin", "uMax", "duration"]
+        },
+        {
+          "id": "jautajums-i",
+          "type": "quiz",
+          "question": "Kāpēc ar I daļu izeja nostabilizējas tieši uz uzdevuma?",
+          "options": [
+            "Tāpēc, ka I daļa palielina objekta pastiprinājumu",
+            "Tāpēc, ka uzkrātā summa mainās, kamēr kļūda nav 0",
+            "Tāpēc, ka I daļa reaģē uz kļūdas izmaiņas ātrumu"
+          ],
+          "correct": 1,
+          "explanation": "Kamēr ir kaut neliela kļūda, summa turpina mainīties un regulators jaudu koriģē. Līdzsvars iespējams tikai pie kļūdas 0."
+        },
+        {
+          "id": "piezime-i",
+          "type": "teacherNote",
+          "markdown": "Laiks: ap 10 minūtēm. Ieteicamās vērtības pie Kp = 1:\n\n- Ki = 0,1: pārregulēšanas nav, bet 40 sekundēs izeja vēl nenostabilizējas;\n- Ki = 0,2: pārregulēšanas nav, nostabilizējas aptuveni 20 sekundēs;\n- Ki = 0,5: pārregulēšana aptuveni 10 %;\n- Ki = 1: pārregulēšana aptuveni 23 %."
+        }
+      ]
+    },
+    {
+      "id": "aizkave",
+      "title": "Aizkave un pārregulēšana",
+      "blocks": [
+        {
+          "id": "aizkave-teksts",
+          "type": "text",
+          "markdown": "Bieži izeja nesāk mainīties uzreiz. Ja termopāris ir tālu no sildītāja, siltums to sasniedz tikai pēc laika. Šo laiku sauc par **aizkavi θ** (teta).\n\nAizkaves laikā regulators redz vecu informāciju un turpina sildīt, kaut gan jaudas jau pietiek. Izeja pārskrien pāri savai galīgajai vērtībai. Pārskrējienu procentos no šīs galīgās vērtības sauc par **pārregulēšanu**.\n\n# Uzdevums\n\nAizkave ir 2 s. Atrodi lielāko Kp, pie kura pārregulēšana vēl ir **mazāka par 10 %**. Pēc tam iestati Kp = 5 un paskaties, kas notiek ar cilpu."
+        },
+        {
+          "id": "modelis-aizkave",
+          "type": "model",
+          "model": "pid-step",
+          "version": 1,
+          "config": {
+            "kp": 3,
+            "ki": 0,
+            "kd": 0,
+            "plantGain": 1,
+            "tau": 5,
+            "deadTime": 2,
+            "setpoint": 1,
+            "duration": 60
+          },
+          "locked": [
+            "ki",
+            "kd",
+            "plantGain",
+            "tau",
+            "deadTime",
+            "setpoint",
+            "uMin",
+            "uMax",
+            "duration"
+          ]
+        },
+        {
+          "id": "jautajums-aizkave",
+          "type": "quiz",
+          "question": "Kura Kp vērtība ir lielākā, pie kuras pārregulēšana šajā modelī ir mazāka par 10 %?",
+          "options": ["0,5", "1,3", "2", "3"],
+          "correct": 1,
+          "explanation": "Pie Kp = 1,3 pārregulēšana ir 9,7 %, bet pie Kp = 1,4 jau 12,2 %. Pie Kp = 2 tā ir aptuveni 29 %, pie Kp = 3 aptuveni 60 %."
+        },
+        {
+          "id": "piezime-aizkave",
+          "type": "teacherNote",
+          "markdown": "Laiks: ap 8 minūtēm. Uzsver, ka bez aizkaves (3. lapa) P regulators šim objektam pārregulēšanu nerada ne pie viena Kp. Pie Kp = 5 cilpa ir nestabila: svārstības aug, līdz tās ierobežo regulatora izejas robežas. Stabilitātes robeža ir aptuveni Kp = 4,6."
+        }
+      ]
+    },
+    {
+      "id": "kopsavilkums",
+      "title": "Kopsavilkums",
+      "blocks": [
+        {
+          "id": "kopsavilkums-teksts",
+          "type": "text",
+          "markdown": "- **Regulators** salīdzina izmērīto izeju ar uzdevumu un pēc kļūdas maina objekta ieeju.\n- **Laika konstante τ** rāda, cik lēns ir objekts: pēc τ sasniegti 63 % no galīgās vērtības.\n- **P daļa** reaģē uzreiz, bet atstāj nostabilizēto kļūdu. Lielāks Kp kļūdu samazina.\n- **I daļa** kļūdu novērš, bet pārāk liels Ki rada pārregulēšanu.\n- **Aizkave θ** ierobežo, cik lielu Kp drīkst lietot: pārāk liels Kp cilpu padara nestabilu.\n\nAtbildi uz trim pašpārbaudes jautājumiem. Ja kāda atbilde nav pareiza, atgriezies attiecīgajā lapā un izmēģini modeli vēlreiz."
+        },
+        {
+          "id": "parbaude-kp",
+          "type": "quiz",
+          "question": "P regulatoram palielina Kp no 1 uz 9 (K = 1, uzdevums 1, aizkaves nav). Kā mainās nostabilizētā kļūda?",
+          "options": ["No 0,5 uz 0,1", "No 1 uz 9", "Tā kļūst 0", "Tā nemainās"],
+          "correct": 0,
+          "explanation": "1 / (1 + 1) = 0,5 un 1 / (1 + 9) = 0,1. Kļūda samazinās, bet P regulators vien to līdz 0 nenovērš."
+        },
+        {
+          "id": "parbaude-i",
+          "type": "quiz",
+          "question": "Spiediena regulators ilgstoši tur 5,8 bar, kaut gan uzdevums ir 6 bar. Regulatoram ir tikai P daļa. Ko darīt, lai kļūda pazustu pavisam?",
+          "options": ["Samazināt Kp", "Pievienot I daļu", "Palielināt aizkavi"],
+          "correct": 1,
+          "explanation": "Pastāvīga kļūda ir raksturīga P regulatoram. I daļa kļūdu uzkrāj un koriģē izeju, līdz spiediens ir 6 bar."
+        },
+        {
+          "id": "parbaude-aizkave",
+          "type": "quiz",
+          "question": "Cilpa ar aizkavi svārstās arvien stiprāk. Kas jādara vispirms?",
+          "options": ["Jāsamazina Kp", "Jāpalielina Kp", "Jāpalielina uzdevums"],
+          "correct": 0,
+          "explanation": "Aizkaves dēļ pārāk liels Kp padara cilpu nestabilu. Samazinot Kp, svārstības norimst."
+        },
+        {
+          "id": "piezime-kopsavilkums",
+          "type": "teacherNote",
+          "markdown": "Laiks: ap 4 minūtēm. Skolēni progresu var saglabāt failā ar pogu \"Eksportēt manu progresu\" un iesūtīt skolotājam."
+        }
+      ]
+    }
+  ]
+}
