@@ -404,6 +404,10 @@ export class HeronPidStep extends LitElement {
         grid-template-columns: minmax(0, 1fr) 19em;
         gap: 2.5em;
       }
+      .layout .metrics {
+        grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+        margin-bottom: 0;
+      }
     }
     .legend {
       display: flex;

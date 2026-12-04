@@ -142,25 +142,93 @@ test('progress can be exported and imported', async ({ page }) => {
   await expect(page.getByText('Pareizas atbildes: 1 no 8')).toBeVisible();
 });
 
-test('presentation mode turns pages with arrows and hides teacher notes', async ({ page }) => {
-  await page.goto(URL);
-  await page.keyboard.press('p');
-  await expect(page.locator('.sidebar')).toBeHidden();
-  await page.keyboard.press('ArrowRight');
-  await expect(heading(page)).toHaveText('Objekts ar inerci');
-  await page.keyboard.press('ArrowLeft');
-  await expect(heading(page)).toHaveText('Kas ir regulēšana');
-  await expect(page.locator('.note')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.sidebar')).toBeVisible();
+const count = (page: Page) => page.locator('.slide-bar .count');
+
+test('presentation is a 16:9 slide that fills the window', async ({ page }) => {
+  for (const [width, height] of [
+    [1920, 1080],
+    [1366, 768],
+    [1024, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(URL);
+    await page.keyboard.press('p');
+    const box = await page.locator('.stage').boundingBox();
+    if (!box) throw new Error('No slide');
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 2);
+    expect(Math.max(box.width / width, box.height / height)).toBeCloseTo(1, 2);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.sidebar')).toBeVisible();
+  }
 });
 
-test('#presenter shows teacher notes and keeps the mode between pages', async ({ page }) => {
-  await page.goto(`${URL}#presenter`);
-  await expect(page.locator('.page:not([hidden]) .note')).toBeVisible();
+test('every slide fits without scrolling and arrows walk through all of them', async ({ page }) => {
+  await page.goto(URL);
+  await page.keyboard.press('p');
+  await page.evaluate(() => document.fonts.ready);
+  const total = Number((await count(page).textContent())?.split('/')[1]);
+  expect(total).toBeGreaterThan(6);
+  const seen = new Set<string>();
+  for (let slide = 1; slide <= total; slide++) {
+    await expect(count(page)).toHaveText(`${slide} / ${total}`);
+    const state = await page.evaluate(() => {
+      const current = document.querySelector('.page:not([hidden])') as HTMLElement;
+      const blocks = current.querySelector('.blocks') as HTMLElement;
+      const overflow =
+        blocks.getBoundingClientRect().bottom - current.getBoundingClientRect().bottom;
+      return { overflow, zoom: Number(blocks.style.zoom) || 1, text: current.innerText };
+    });
+    expect(state.overflow, `slide ${slide}`).toBeLessThanOrEqual(2);
+    expect(state.zoom, `slide ${slide}`).toBeGreaterThanOrEqual(0.85);
+    seen.add(state.text);
+    await page.keyboard.press('ArrowRight');
+  }
+  expect(seen.size).toBe(total);
+  await expect(heading(page)).toHaveText('Kopsavilkums');
+  for (let slide = total - 1; slide >= 1; slide--) {
+    await page.keyboard.press('ArrowLeft');
+    await expect(count(page)).toHaveText(`${slide} / ${total}`);
+  }
+  await expect(heading(page)).toHaveText('Kas ir regulēšana');
+  await expect(page.locator('.note, .notes')).toHaveCount(0);
+});
+
+test('a clicker turns slides even after a slider was used', async ({ page }) => {
+  await page.goto(`${URL}#p-regulators`);
+  await page.keyboard.press('p');
+  while (!(await model(page).isVisible())) await page.keyboard.press('PageDown');
+  const slider = model(page).getByRole('slider');
+  await slider.focus();
   await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('1.1');
+  await page.keyboard.press('PageDown');
+  await expect(page.locator('.page:not([hidden]) heron-quiz')).toBeVisible();
+  await expect(model(page)).toBeHidden();
+});
+
+test('a question stays on its slide when the explanation appears', async ({ page }) => {
+  await page.goto(`${URL}#p-regulators`);
+  await page.keyboard.press('p');
+  const quiz = page.locator('.page:not([hidden]) heron-quiz');
+  while (!(await quiz.isVisible())) await page.keyboard.press('ArrowRight');
+  await quiz.getByRole('radio').nth(1).check();
+  await quiz.getByRole('button', { name: 'Pārbaudīt' }).click();
+  await expect(quiz.getByText('Pareizi!')).toBeVisible();
+  const bar = await page.locator('.slide-bar').boundingBox();
+  const box = await quiz.boundingBox();
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual((bar?.y ?? 0) + 2);
+});
+
+test('#presenter shows teacher notes beside the slide and keeps the mode', async ({ page }) => {
+  await page.goto(`${URL}#presenter`);
+  const notes = page.locator('.notes');
+  await expect(notes).toContainText('ap 5 minūtēm');
+  while ((await heading(page).textContent()) !== 'Objekts ar inerci') {
+    await page.keyboard.press('ArrowRight');
+  }
   await expect(page).toHaveURL(/#presenter\/objekts-ar-inerci$/);
-  await expect(page.locator('.page:not([hidden]) .note')).toBeVisible();
+  await expect(notes).toContainText('ap 8 minūtēm');
+  await expect(page.locator('.stage .note')).toHaveCount(0);
 });
 
 test('nothing overflows sideways on a phone, laptop or projector', async ({ page }) => {
@@ -185,6 +253,7 @@ test('nothing overflows sideways on a phone, laptop or projector', async ({ page
 
 test('printing shows every page with charts but without controls', async ({ page }) => {
   await page.goto(URL);
+  await page.keyboard.press('p');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.page h2')).toHaveCount(6);
   for (const title of await page.locator('.page h2').all()) await expect(title).toBeVisible();
@@ -193,4 +262,6 @@ test('printing shows every page with charts but without controls', async ({ page
   }
   await expect(page.locator('heron-pid-step .controls').first()).toBeHidden();
   await expect(page.locator('.sidebar')).toBeHidden();
+  await expect(page.locator('.slide-bar')).toBeHidden();
+  for (const quiz of await page.locator('heron-quiz').all()) await expect(quiz).toBeVisible();
 });

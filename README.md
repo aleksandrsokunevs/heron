@@ -24,7 +24,8 @@ Nodarbības eksports vienā HTML failā (vispirms vajadzīgs `pnpm build`):
 pnpm heron export examples/pid-ievads.json -o dist/pid-ievads.html
 ```
 
-Failu atver ar dubultklikšķi. Taustiņš **P** ieslēdz prezentācijas režīmu, bultiņas pāršķir lapas.
+Failu atver ar dubultklikšķi. Taustiņš **P** ieslēdz prezentācijas režīmu, bultiņas vai pults pāršķir 16:9 slaidus,
+**Esc** beidz prezentāciju. Lai slaids aizpildītu visu ekrānu, nospied F11.
 Skolotāja piezīmes redzamas, ja adreses beigās pieraksta `#presenter`. Piezīmes un pareizās atbildes paliek
 faila pirmkodā, tāpēc neliec tur neko slepenu.
 

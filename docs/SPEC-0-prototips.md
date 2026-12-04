@@ -105,7 +105,10 @@ Konfigurācija (Zod, ar noklusējumiem un robežām):
 ## 4. `packages/player` — atskaņotājs
 
 - **Apmācības režīms** (noklusējums): kreisajā pusē lapu saraksts ar progresu, saturs pa labi; "Iepriekšējā / Nākamā".
-- **Prezentācijas režīms** (poga vai taustiņš P): viena lapa uz ekrāna, lieli fonti, bultiņas pāršķir, `teacherNote` slēpts (redzams tikai, ja atvērts ar `#presenter`).
+- **Prezentācijas režīms** (poga vai taustiņš P): 16:9 slaidi (1280 × 720, mērogoti uz logu) bez ritināšanas.
+  Lapu automātiski sadala slaidos: modelis un jautājums dabū savu slaidu, teksts un formulas aizpilda pārējos.
+  Bultiņas vai pults (PageUp/PageDown) pāršķir slaidus, pēc lapas pēdējā slaida seko nākamā lapa.
+  `teacherNote` slēpts; tas redzams tikai, ja atvērts ar `#presenter`, un tad ir blakus slaidam.
 - Quiz: izvēle → pārbaude → skaidrojums; rezultāts saglabājas.
 - Progress un atbildes `localStorage` ar atslēgu no `lesson.id`; try/catch ap visu krātuves darbu.
 - "Eksportēt manu progresu" (JSON lejupielāde) un "Importēt".

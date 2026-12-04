@@ -31,7 +31,7 @@ const dictionary = {
     'Grafiks: izeja y(t) {duration} sekundēs. Uzdevums {setpoint}, vērtība beigās {end}, lielākā vērtība {peak}.',
   'metrics.title': 'Rādītāji',
   'metrics.overshoot': 'Pārregulēšana',
-  'metrics.rise': 'Kāpuma laiks (10–90 %)',
+  'metrics.rise': 'Kāpuma laiks (10–⁠90 %)',
   'metrics.settling': 'Nostabilizēšanās laiks (±2 %)',
   'metrics.error': 'Nostabilizētā kļūda',
   'metrics.final': 'Nostabilizētā vērtība',
