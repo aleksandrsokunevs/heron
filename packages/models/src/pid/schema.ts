@@ -10,6 +10,9 @@ import {
   type PidRanges,
 } from './config.ts';
 
+// Zod can compile schemas with eval, and tests for it. The security policy of the site forbids eval.
+z.config({ jitless: true });
+
 const t = createTranslator({
   range: 'jābūt {min}–{max}',
   limits: 'uMin jābūt mazākam par uMax',

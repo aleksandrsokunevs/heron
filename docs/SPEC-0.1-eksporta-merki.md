@@ -57,12 +57,12 @@ bet eksports brīdina (latviski), ja slaida saturs pārsniedz ekrāna augstumu p
 
 ## Pieņemšanas kritēriji
 
-- [ ] `--target all` izveido divus failus; katrs strādā no `file://` bezsaistē (Playwright, bloķēts tīkls).
-- [ ] `training` failā nav teksta no neviena `teacherNote` (tests: meklē paraugteksta virkni faila saturā — 0 atrasts).
-- [ ] `training` failā nav prezentācijas režīma pogas un koda (tests: nav `presenter` atslēgvārdu/komponentu).
-- [ ] `presentation` failā prezentētāja skats atveras otrā logā un sinhronizē slaidu un modeļa parametrus.
-- [ ] `visibleIn` bloki parādās tikai attiecīgajā mērķī.
-- [ ] Klases jautājumā prezentācijā atbilde parādās tikai pēc "Rādīt atbildi".
-- [ ] Eksports brīdina par slaidu, kas neietilpst 1280×720.
-- [ ] `examples/pid-ievads.json` papildināts ar vismaz vienu `visibleIn` piemēru katram mērķim.
-- [ ] README atjaunināts ar abiem eksporta veidiem.
+- [x] `--target all` izveido divus failus; katrs strādā no `file://` bezsaistē (Playwright, bloķēts tīkls).
+- [x] `training` failā nav teksta no neviena `teacherNote` (tests: meklē paraugteksta virkni faila saturā — 0 atrasts).
+- [x] `training` failā nav prezentācijas režīma pogas un koda (tests: nav `presenter` atslēgvārdu/komponentu).
+- [x] `presentation` failā prezentētāja skats atveras otrā logā un sinhronizē slaidu un modeļa parametrus.
+- [x] `visibleIn` bloki parādās tikai attiecīgajā mērķī.
+- [x] Klases jautājumā prezentācijā atbilde parādās tikai pēc "Rādīt atbildi".
+- [x] Eksports brīdina par slaidu, kas neietilpst 1280×720.
+- [x] `examples/pid-ievads.json` papildināts ar vismaz vienu `visibleIn` piemēru katram mērķim.
+- [x] README atjaunināts ar abiem eksporta veidiem.

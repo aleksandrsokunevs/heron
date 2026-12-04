@@ -52,7 +52,8 @@ heron/
     schema/      # Zod shēma nodarbībai, blokiem, metadatiem
     models/      # Lit Web Components: <heron-pid-step> u.c. + fizikas kodols (tīras funkcijas)
     player/      # atskaņotājs: apmācības un prezentācijas režīms, progress localStorage
-    export/      # CLI: lesson.json -> viens .html fails
+    export/      # CLI: lesson.json -> mācību fails un prezentācija (SPEC 0.1)
+    site/        # sākumlapa un redaktors (heron.okunevs.pro), melnraksti localStorage
   examples/      # paraugnodarbības JSON (pid-ievads.json)
   docs/          # specifikācijas pa posmiem
 ```

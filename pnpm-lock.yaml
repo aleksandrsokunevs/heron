@@ -280,6 +280,31 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/site:
+    dependencies:
+      '@heron/export':
+        specifier: workspace:*
+        version: link:../export
+      '@heron/models':
+        specifier: workspace:*
+        version: link:../models
+      '@heron/player':
+        specifier: workspace:*
+        version: link:../player
+      '@heron/schema':
+        specifier: workspace:*
+        version: link:../schema
+      katex:
+        specifier: ^0.19.1
+        version: 0.19.1
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+    devDependencies:
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@26.6.11)
+
 packages:
 
   '@cacheable/memory@2.2.0':

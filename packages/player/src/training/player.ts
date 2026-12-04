@@ -82,7 +82,9 @@ export class HeronTraining extends LitElement {
     this.markVisited();
     void this.updateComplete.then(() => {
       window.scrollTo(0, 0);
-      // Lets keyboard and screen reader users continue from the new page.
+      // Lets keyboard and screen reader users continue from the new page. In the preview of the
+      // editor the author is still in the form, so the focus stays there.
+      if (!document.hasFocus()) return;
       this.querySelector<HTMLElement>('.page:not([hidden]) h2')?.focus({ preventScroll: true });
     });
   };

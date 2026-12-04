@@ -1,0 +1,192 @@
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { fileUrl } from './offline.ts';
+import { expect, test } from './site.ts';
+
+const preview = (page: Page) => page.frameLocator('iframe');
+
+async function newLesson(page: Page, site: string) {
+  await page.goto(site);
+  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jauna nodarbība');
+}
+
+test('the start page opens both files of the sample lesson', async ({ page, site }) => {
+  await page.goto(site);
+  await page.getByRole('link', { name: 'Atvērt: Ievads PID regulēšanā, Mācību fails' }).click();
+  await expect(page.locator('heron-training h1')).toHaveText('Ievads PID regulēšanā');
+  await page.goBack();
+  await page.getByRole('link', { name: 'Atvērt: Ievads PID regulēšanā, Prezentācija' }).click();
+  await expect(page.locator('.frame.current heron-slide h2')).toBeVisible();
+});
+
+test('a lesson can be written, previewed, reloaded and downloaded', async ({ page, site }) => {
+  await newLesson(page, site);
+  await expect(page.locator('[data-download=training]')).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Par nodarbību, Autori: nedrīkst būt tukšs' }).click();
+  await page.getByLabel('Nosaukums', { exact: true }).fill('Pneimatikas pamati');
+  await page.getByLabel('Autori').pressSequentially('Anna Ozola, Jānis Bērziņš');
+  await page.getByLabel('Tiesību īpašnieks').fill('Skola');
+  await expect(page.getByLabel('Faila nosaukums')).toHaveValue('pneimatikas-pamati');
+
+  await page.getByRole('button', { name: '1. Jauna lapa' }).click();
+  await page.getByLabel('Nosaukums', { exact: true }).fill('Spiediens');
+  await page.locator('.block.text textarea').fill('Spiediens ir **spēks** uz laukumu.');
+  await expect(preview(page).locator('strong')).toHaveText('spēks');
+
+  await page.locator('[data-add=quiz]').click();
+  await page.keyboard.type('Kurā vienībā mēra spiedienu?');
+  await page.getByLabel('A variants').fill('N');
+  await page.getByLabel('B variants').fill('Pa');
+  await page.getByLabel('B ir pareizā atbilde').check();
+  await page.getByLabel('Skaidrojums pēc atbildes').fill('1 Pa = 1 N/m².');
+  await page.locator('[data-add=model]').click();
+  await page.locator('[data-add=teacherNote]').click();
+  await page.keyboard.type('SLEPENS');
+  await expect(preview(page).locator('heron-pid-step')).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('.block')).toHaveCount(4);
+
+  const files: Record<string, string> = {};
+  for (const target of ['training', 'presentation', 'source']) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator(`[data-download=${target}]`).click(),
+    ]);
+    files[download.suggestedFilename()] = await download.path();
+  }
+  expect(Object.keys(files)).toEqual([
+    'pneimatikas-pamati.html',
+    'pneimatikas-pamati-prezentacija.html',
+    'pneimatikas-pamati.json',
+  ]);
+  const training = files['pneimatikas-pamati.html'] ?? '';
+  expect(readFileSync(training, 'utf8')).not.toContain('SLEPENS');
+  expect(readFileSync(files['pneimatikas-pamati-prezentacija.html'] ?? '', 'utf8')).toContain(
+    'SLEPENS',
+  );
+
+  // The source file can be opened again.
+  await page.goto(site);
+  await page.getByLabel('Atvērt avota failu').setInputFiles(files['pneimatikas-pamati.json'] ?? '');
+  await expect(page.locator('.block')).toHaveCount(4);
+});
+
+test('the downloaded file works without the site', async ({ page, site }, testInfo) => {
+  await page.goto(site);
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-download=training]').click(),
+  ]);
+  const path = testInfo.outputPath('nodarbiba.html');
+  await download.saveAs(path);
+  await page.goto(fileUrl(path));
+  await expect(page.locator('heron-training h1')).toHaveText('Ievads PID regulēšanā');
+});
+
+test('pages can be added, copied, moved, deleted and all of it undone', async ({ page, site }) => {
+  await newLesson(page, site);
+  const titles = page.locator('nav ol .item');
+  const title = page.getByLabel('Nosaukums', { exact: true });
+  const undo = page.getByRole('button', { name: 'Atsaukt' });
+  await title.fill('Pirmā');
+  await page.getByRole('button', { name: 'Pievienot lapu' }).click();
+  await title.fill('Otrā');
+  await page.getByRole('button', { name: 'Dublēt lapu' }).click();
+  await expect(titles).toContainText(['Pirmā', 'Otrā', 'Otrā']);
+  await page.getByRole('button', { name: 'Dzēst lapu' }).click();
+  await page.getByRole('button', { name: 'Pārvietot lapu augstāk' }).click();
+  await expect(titles).toContainText(['Otrā', 'Pirmā']);
+  await undo.click();
+  await undo.click();
+  await expect(titles).toHaveCount(3);
+  while (await undo.isEnabled()) await undo.click();
+  await expect(titles).toHaveText([/Jauna lapa/]);
+});
+
+test('model values reach the preview while typing', async ({ page, site }) => {
+  await newLesson(page, site);
+  await page.locator('[data-add=model]').click();
+  const kp = page.getByLabel('Proporcionālais koeficients: Sākuma vērtība');
+  await kp.pressSequentially('1.05');
+  await expect(kp).toHaveValue('1.05');
+  const slider = preview(page).locator('heron-pid-step input[type=number]').first();
+  await expect(slider).toHaveValue('1.05');
+  await kp.fill('20');
+  await expect(page.locator('.problems')).toContainText('Kp: sākuma vērtība 20 ir ārpus');
+  await page.getByLabel('Proporcionālais koeficients: Slīdnis līdz').fill('25');
+  await expect(slider).toHaveValue('20');
+});
+
+test('the preview follows the open page and its target without taking the focus', async ({
+  page,
+  site,
+}) => {
+  await page.goto(site);
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  // The first page is a slide only, so the presentation opens by itself.
+  await expect(page.locator('[data-preview=presentation]')).toHaveAttribute('aria-pressed', 'true');
+  const item = page.locator('nav ol .item').nth(4);
+  await item.click();
+  await expect(preview(page).locator('.frame.current h2')).toContainText('P regulators un');
+  await page.locator('[data-preview=training]').click();
+  await expect(preview(page).locator('.page:not([hidden]) h2')).toContainText('P regulators un');
+  await page.locator('nav ol .item').nth(6).click();
+  await expect(preview(page).locator('.page:not([hidden]) h2')).toContainText('I daļa');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('iframe')).not.toBeFocused();
+});
+
+test('a draft opens in a full window with a presenter window', async ({ page, site }) => {
+  await page.goto(site);
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  const [show] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: 'Atvērt pilnā logā' }).click(),
+  ]);
+  await expect(show.locator('.count')).toHaveText('1 / 13');
+  const [presenter] = await Promise.all([show.waitForEvent('popup'), show.keyboard.press('s')]);
+  await expect(presenter.locator('.notes')).toContainText('Laiks');
+  await show.keyboard.press('ArrowRight');
+  await expect(presenter.locator('.notes')).toContainText('pirkstiem');
+});
+
+test('drafts can be deleted and wrong files are explained', async ({ page, site }) => {
+  await newLesson(page, site);
+  await page.goto(site);
+  await expect(page.locator('.drafts li')).toHaveCount(1);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Dzēst melnrakstu' }).click();
+  await expect(page.locator('.drafts li')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+
+  const open = (name: string, text: string) =>
+    page
+      .getByLabel('Atvērt avota failu')
+      .setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
+  await open('x.json', 'nav json');
+  await expect(page.locator('.errors')).toContainText('nav Heron avota fails');
+  await open('y.json', '{"title": 5}');
+  await expect(page.locator('.errors')).toContainText('title: jābūt tekstam');
+});
+
+test('nothing overflows sideways on a phone or laptop', async ({ page, site }) => {
+  await page.goto(site);
+  const overflow = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  for (const width of [360, 1366]) {
+    await page.setViewportSize({ width, height: 768 });
+    expect(await overflow()).toBe(0);
+  }
+  await page.getByRole('button', { name: 'Veidot savu variantu' }).click();
+  await page.locator('nav ol .item').nth(2).click();
+  for (const width of [360, 820, 1366]) {
+    await page.setViewportSize({ width, height: 768 });
+    expect(await overflow()).toBe(0);
+  }
+});

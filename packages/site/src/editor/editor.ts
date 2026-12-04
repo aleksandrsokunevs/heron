@@ -1,0 +1,554 @@
+import { fullSlides } from '@heron/export/slide-size';
+import { lessonFor, TARGETS, type Block, type Lesson, type Target } from '@heron/schema';
+import { html, LitElement, nothing, type PropertyValues } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { repeat } from 'lit/directives/repeat.js';
+import { downloadHtml, downloadJson } from '../download.ts';
+import { draftKey, loadDraft, saveDraft } from '../drafts.ts';
+import {
+  addBlock,
+  addPage,
+  BLOCK_TYPES,
+  duplicatePage,
+  move,
+  removePage,
+  rename,
+  setVisibility,
+  updatePage,
+  visibilityOf,
+  withField,
+  type BlockType,
+  type Visibility,
+} from '../edit.ts';
+import { findProblems, targetProblem, type Problem } from '../issues.ts';
+import { t } from '../messages.ts';
+import { renderBlockForm, textField } from './block-forms.ts';
+
+const SAVE_DELAY = 250;
+/** Typing in one field with shorter pauses is one step for "undo". */
+const SAME_STEP = 2000;
+const HISTORY = 200;
+
+const LICENCES = ['CC-BY-SA-4.0', 'CC-BY-4.0', 'CC0-1.0'];
+
+type Step = { lesson: Lesson; selected: number };
+
+export class HeronEditor extends LitElement {
+  static override properties = {
+    draftId: { attribute: false },
+    lesson: { state: true },
+    selected: { state: true },
+    target: { state: true },
+    history: { state: true },
+    saved: { state: true },
+    message: { state: true },
+  };
+
+  declare draftId: string;
+  declare private lesson: Lesson | null;
+  /** Index of the open page, or -1 for the information about the whole lesson. */
+  declare private selected: number;
+  declare private target: Target;
+  declare private history: Step[];
+  declare private saved: boolean;
+  declare private message: string;
+
+  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private lastField = '';
+  private lastChange = 0;
+
+  constructor() {
+    super();
+    this.draftId = '';
+    this.lesson = null;
+    this.selected = 0;
+    this.target = 'training';
+    this.history = [];
+    this.saved = true;
+    this.message = '';
+  }
+
+  protected override createRenderRoot() {
+    return this;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.lesson = loadDraft(this.draftId)?.lesson ?? null;
+    window.addEventListener('storage', this.onStorage);
+    window.addEventListener('pagehide', this.flush);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.flush();
+    window.removeEventListener('storage', this.onStorage);
+    window.removeEventListener('pagehide', this.flush);
+  }
+
+  /** The same draft was changed in another tab; continue from there instead of overwriting it. */
+  private readonly onStorage = (event: StorageEvent): void => {
+    if (event.key !== draftKey(this.draftId) || event.newValue === null) return;
+    const lesson = loadDraft(this.draftId)?.lesson;
+    if (!lesson || !this.lesson) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = undefined;
+    this.remember('');
+    this.lesson = lesson;
+    this.selected = Math.min(this.selected, lesson.pages.length - 1);
+  };
+
+  private readonly flush = (): void => {
+    if (this.saveTimer === undefined || !this.lesson) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = undefined;
+    this.saved = saveDraft(this.draftId, this.lesson);
+  };
+
+  private remember(field: string): void {
+    if (!this.lesson) return;
+    const now = Date.now();
+    const sameStep = field !== '' && field === this.lastField && now - this.lastChange < SAME_STEP;
+    this.lastField = field;
+    this.lastChange = now;
+    if (sameStep) return;
+    this.history = [...this.history, { lesson: this.lesson, selected: this.selected }].slice(
+      -HISTORY,
+    );
+  }
+
+  /** `field` is given while typing; every other change is saved at once and undone on its own. */
+  private change(lesson: Lesson, field = '', selected = this.selected): void {
+    this.remember(field);
+    this.apply(lesson, selected, field !== '');
+  }
+
+  private apply(lesson: Lesson, selected: number, later: boolean): void {
+    this.lesson = lesson;
+    this.selected = selected;
+    this.message = '';
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(this.flush, SAVE_DELAY);
+    if (!later) this.flush();
+  }
+
+  private undo(): void {
+    const step = this.history.at(-1);
+    if (!step) return;
+    this.history = this.history.slice(0, -1);
+    this.lastField = '';
+    this.apply(step.lesson, step.selected, false);
+  }
+
+  private shows(target: Target, index: number): boolean {
+    const id = this.lesson?.pages[index]?.id;
+    return (
+      !this.lesson ||
+      id === undefined ||
+      lessonFor(this.lesson, target).pages.some((page) => page.id === id)
+    );
+  }
+
+  /** A page that only one file has should be seen at once when it is opened. */
+  protected override willUpdate(changed: PropertyValues): void {
+    if (!changed.has('selected') || this.shows(this.target, this.selected)) return;
+    this.target = TARGETS.find((target) => this.shows(target, this.selected)) ?? this.target;
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    const { lesson } = this;
+    if (!lesson) return;
+    document.title = t('edit.title', { title: lesson.title || t('untitled') });
+    if (changed.has('selected') || changed.has('lesson')) this.showInPreview();
+  }
+
+  private showInPreview(): void {
+    const id = this.lesson?.pages[this.selected]?.id;
+    const preview = this.querySelector('iframe')?.contentWindow;
+    if (id === undefined || !preview) return;
+    const address = new URL(preview.location.href);
+    if (address.protocol === 'about:' || address.hash === `#${id}`) return;
+    address.hash = id;
+    // Replaced, so that "back" in the browser leaves the editor.
+    preview.location.replace(address.href);
+  }
+
+  private async select(index: number): Promise<void> {
+    this.selected = index;
+    this.lastField = '';
+    await this.updateComplete;
+    this.querySelector('.form')?.scrollTo(0, 0);
+  }
+
+  private async addBlock(type: BlockType): Promise<void> {
+    if (!this.lesson) return;
+    this.change(addBlock(this.lesson, this.selected, type));
+    await this.updateComplete;
+    const block = [...this.querySelectorAll('.block')].at(-1);
+    block?.scrollIntoView({ block: 'nearest' });
+    block?.querySelector<HTMLElement>('.body :is(textarea, select)')?.focus();
+  }
+
+  private async download(target: Target): Promise<void> {
+    if (!this.lesson) return;
+    this.message = '';
+    try {
+      await downloadHtml(this.lesson, target);
+    } catch {
+      this.message = t('edit.downloadFailed');
+    }
+  }
+
+  protected override render() {
+    const { lesson } = this;
+    if (!lesson) {
+      return html`<main class="missing">
+        <p>${t('edit.missing')}</p>
+        <a class="button" href="./">${t('edit.back')}</a>
+      </main>`;
+    }
+    const problems = findProblems(lesson);
+    return html`<div class="editor">
+      ${this.renderHeader(lesson, problems)} ${this.renderPages(lesson, problems)}
+      <main class="form">
+        ${problems.length > 0 ? this.renderProblems(problems) : nothing}
+        ${this.selected < 0 ? this.renderSettings(lesson) : this.renderPage(lesson)}
+      </main>
+      ${this.renderPreview(lesson)}
+    </div>`;
+  }
+
+  private renderHeader(lesson: Lesson, problems: Problem[]) {
+    const button = (target: Target) => {
+      const reason = targetProblem(lesson, target);
+      return html`<button
+        type="button"
+        class="primary"
+        data-download=${target}
+        title=${reason ?? nothing}
+        ?disabled=${problems.length > 0 || reason !== undefined}
+        @click=${() => this.download(target)}
+      >
+        ${t(`edit.${target}`)}
+      </button>`;
+    };
+    return html`<header>
+      <a href="./">${t('edit.back')}</a>
+      <h1>${lesson.title || t('untitled')}</h1>
+      <span class="status ${this.saved && !this.message ? '' : 'bad'}" role="status">
+        ${this.message || t(this.saved ? 'edit.saved' : 'edit.notSaved')}
+      </span>
+      <button
+        type="button"
+        title=${t('edit.undoHint')}
+        ?disabled=${this.history.length === 0}
+        @click=${() => this.undo()}
+      >
+        ${t('edit.undo')}
+      </button>
+      <span class="downloads">
+        <span>${t('edit.download')}</span>
+        ${TARGETS.map(button)}
+        <button
+          type="button"
+          data-download="source"
+          title=${t('edit.sourceHint')}
+          @click=${() => downloadJson(lesson)}
+        >
+          ${t('edit.source')}
+        </button>
+      </span>
+    </header>`;
+  }
+
+  private renderProblems(problems: Problem[]) {
+    return html`<section class="problems" aria-labelledby="problems">
+      <h2 id="problems">${t('edit.problems', { count: problems.length })}</h2>
+      <ul>
+        ${problems.map(
+          ({ page, text }) =>
+            html`<li>
+              <button type="button" @click=${() => this.select(page ?? -1)}>${text}</button>
+            </li>`,
+        )}
+      </ul>
+    </section>`;
+  }
+
+  private renderPages(lesson: Lesson, problems: Problem[]) {
+    const { selected } = this;
+    const item = (index: number, content: unknown) => {
+      const wrong = problems.some((problem) => (problem.page ?? -1) === index);
+      return html`<button
+        type="button"
+        class="item ${wrong ? 'wrong' : ''}"
+        aria-current=${index === selected ? 'page' : nothing}
+        @click=${() => this.select(index)}
+      >
+        ${content}
+      </button>`;
+    };
+    const tool = (label: string, sign: string, disabled: boolean, action: () => void) =>
+      html`<button
+        type="button"
+        class="icon"
+        aria-label=${label}
+        title=${label}
+        ?disabled=${disabled}
+        @click=${action}
+      >
+        ${sign}
+      </button>`;
+    const moveTo = (to: number) =>
+      this.change({ ...lesson, pages: move(lesson.pages, selected, to) }, '', to);
+    const last = lesson.pages.length - 1;
+    return html`<nav aria-label=${t('pages.label')}>
+      ${item(-1, t('pages.settings'))}
+      <ol>
+        ${repeat(
+          lesson.pages,
+          (page) => page.id,
+          (page, index) => {
+            const visibility = visibilityOf(page);
+            return html`<li>
+              ${item(
+                index,
+                html`<span>${index + 1}.</span>
+                  <span
+                    >${page.title || t('untitled')}
+                    ${
+                      visibility === 'both'
+                        ? nothing
+                        : html`<small>${t(`pages.only.${visibility}`)}</small>`
+                    }</span
+                  >`,
+              )}
+            </li>`;
+          },
+        )}
+      </ol>
+      <div class="tools">
+        ${tool(t('pages.up'), '↑', selected < 1, () => moveTo(selected - 1))}
+        ${tool(t('pages.down'), '↓', selected < 0 || selected === last, () => moveTo(selected + 1))}
+        ${tool(t('pages.duplicate'), '⧉', selected < 0, () =>
+          this.change(duplicatePage(lesson, selected), '', selected + 1),
+        )}
+        ${tool(t('pages.remove'), '✕', selected < 0 || last === 0, () =>
+          this.change(removePage(lesson, selected), '', Math.min(selected, last - 1)),
+        )}
+      </div>
+      <button
+        type="button"
+        @click=${() => {
+          const index = selected < 0 ? lesson.pages.length : selected + 1;
+          this.change(addPage(lesson, index), '', index);
+        }}
+      >
+        ${t('pages.add')}
+      </button>
+    </nav>`;
+  }
+
+  private renderSettings(lesson: Lesson) {
+    const { meta } = lesson;
+    const setMeta = (change: Partial<Lesson['meta']>, field: string) =>
+      this.change({ ...lesson, meta: { ...meta, ...change } }, field);
+    const value = (event: Event) => (event.target as HTMLInputElement).value;
+    return html`<h2>${t('pages.settings')}</h2>
+      ${textField(t('field.title'), lesson.title, (title) =>
+        this.change(rename(lesson, title), 'title'),
+      )}
+      ${textField(
+        t('field.id'),
+        lesson.id,
+        (id) => this.change({ ...lesson, id }, 'id'),
+        `${lesson.id}.html, ${lesson.id}-prezentacija.html`,
+      )}
+      <label class="field">
+        <span>${t('field.authors')}</span>
+        <input
+          type="text"
+          .value=${meta.authors.join(', ')}
+          @input=${(e: Event) => {
+            const authors = value(e)
+              .split(',')
+              .map((name) => name.trim())
+              .filter(Boolean);
+            setMeta({ authors }, 'authors');
+          }}
+        />
+        <small>${t('field.authorsHint')}</small>
+      </label>
+      ${textField(t('field.rightsHolder'), meta.rightsHolder, (rightsHolder) =>
+        setMeta({ rightsHolder }, 'rightsHolder'),
+      )}
+      <label class="field">
+        <span>${t('field.license')}</span>
+        <input
+          type="text"
+          list="licences"
+          .value=${live(meta.license)}
+          @input=${(e: Event) => setMeta({ license: value(e) }, 'license')}
+        />
+        <datalist id="licences">
+          ${LICENCES.map((name) => html`<option value=${name}></option>`)}
+        </datalist>
+      </label>
+      ${textField(
+        t('field.origin'),
+        meta.origin ?? '',
+        (origin) =>
+          this.change(
+            { ...lesson, meta: withField(meta, 'origin', origin.trim() ? origin : undefined) },
+            'origin',
+          ),
+        t('field.originHint'),
+      )}
+      <label class="field">
+        <span>${t('field.createdAt')}</span>
+        <input
+          type="date"
+          .value=${live(meta.createdAt)}
+          @change=${(e: Event) => setMeta({ createdAt: value(e) }, 'createdAt')}
+        />
+      </label>`;
+  }
+
+  private renderVisibility(value: Visibility, label: string, change: (value: Visibility) => void) {
+    return html`<select
+      class="visibility"
+      aria-label=${label}
+      .value=${live(value)}
+      @change=${(e: Event) => change((e.target as HTMLSelectElement).value as Visibility)}
+    >
+      ${(['both', ...TARGETS] as const).map(
+        (option) =>
+          html`<option value=${option} ?selected=${option === value}>
+            ${t(`visible.${option}`)}
+          </option>`,
+      )}
+    </select>`;
+  }
+
+  private renderPage(lesson: Lesson) {
+    const index = this.selected;
+    const page = lesson.pages[index];
+    if (!page) return nothing;
+    const slides = lessonFor(lesson, 'presentation').pages;
+    const tooFull = fullSlides(lesson).some(({ slide }) => slides[slide - 1]?.id === page.id);
+    const setBlocks = (blocks: Block[], field = '') =>
+      this.change(
+        updatePage(lesson, index, (p) => ({ ...p, blocks })),
+        field,
+      );
+    return html`<div class="page-head">
+        ${textField(t('field.title'), page.title, (title) =>
+          this.change(
+            updatePage(lesson, index, (p) => ({ ...p, title })),
+            `title-${page.id}`,
+          ),
+        )}
+        <label class="field">
+          <span>${t('visible.label')}</span>
+          ${this.renderVisibility(visibilityOf(page), t('visible.label'), (value) =>
+            this.change(updatePage(lesson, index, (p) => setVisibility(p, value))),
+          )}
+        </label>
+      </div>
+      ${tooFull ? html`<p class="warning">${t('pages.tooFull')}</p>` : nothing}
+      ${repeat(
+        page.blocks,
+        (block) => block.id,
+        (block, b) => this.renderBlock(block, b, page.blocks, setBlocks),
+      )}
+      <div class="add">
+        <span>${t('block.add')}</span>
+        ${BLOCK_TYPES.map(
+          (type) =>
+            html`<button type="button" data-add=${type} @click=${() => this.addBlock(type)}>
+              ${t(`block.${type}`)}
+            </button>`,
+        )}
+      </div>`;
+  }
+
+  private renderBlock(
+    block: Block,
+    index: number,
+    blocks: Block[],
+    setBlocks: (blocks: Block[], field?: string) => void,
+  ) {
+    const type = t(`block.${block.type}`);
+    const tool = (
+      name: 'up' | 'down' | 'remove',
+      sign: string,
+      disabled: boolean,
+      next: () => Block[],
+    ) =>
+      html`<button
+        type="button"
+        class="icon"
+        aria-label=${t(`block.${name}`, { type })}
+        ?disabled=${disabled}
+        @click=${() => setBlocks(next())}
+      >
+        ${sign}
+      </button>`;
+    return html`<section class="block ${block.type}" aria-label=${type}>
+      <header>
+        <h3>${type}</h3>
+        ${
+          block.type === 'teacherNote'
+            ? html`<small>${t('visible.note')}</small>`
+            : this.renderVisibility(
+                visibilityOf(block),
+                `${type}: ${t('visible.label')}`,
+                (value) => setBlocks(blocks.with(index, setVisibility(block, value))),
+              )
+        }
+        ${tool('up', '↑', index === 0, () => move(blocks, index, index - 1))}
+        ${tool('down', '↓', index === blocks.length - 1, () => move(blocks, index, index + 1))}
+        ${tool('remove', '✕', false, () => blocks.toSpliced(index, 1))}
+      </header>
+      <div class="body">
+        ${renderBlockForm(block, (next, field) =>
+          setBlocks(blocks.with(index, next), `${field}-${block.id}`),
+        )}
+      </div>
+    </section>`;
+  }
+
+  private renderPreview(lesson: Lesson) {
+    const { target } = this;
+    const address = `preview-${target}.html?draft=${this.draftId}`;
+    const page = lesson.pages[this.selected];
+    return html`<aside class="preview ${target}" aria-label=${t('preview.label')}>
+      <header>
+        ${TARGETS.map(
+          (option) =>
+            html`<button
+              type="button"
+              data-preview=${option}
+              aria-pressed=${option === target}
+              @click=${() => (this.target = option)}
+            >
+              ${t(`edit.${option}`)}
+            </button>`,
+        )}
+        <a href=${page ? `${address}#${page.id}` : address} target="_blank">${t('preview.full')}</a>
+      </header>
+      ${
+        this.shows(target, this.selected)
+          ? nothing
+          : html`<p class="warning">${t(`preview.notHere.${target}`)}</p>`
+      }
+      <iframe
+        title=${t('preview.label')}
+        src=${`${address}&embedded`}
+        @load=${() => this.showInPreview()}
+      ></iframe>
+    </aside>`;
+  }
+}
+
+customElements.define('heron-editor', HeronEditor);

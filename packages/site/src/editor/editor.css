@@ -1,0 +1,329 @@
+.missing {
+  padding: 2rem;
+}
+.editor {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 15rem minmax(24rem, 1fr) minmax(0, 1.05fr);
+  height: 100vh;
+}
+.editor > header {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.editor > header h1 {
+  overflow: hidden;
+  max-width: 24em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor .status {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.editor .status.bad {
+  color: var(--bad);
+}
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.editor :is(button, .button, input, select, textarea) {
+  font-size: 1rem;
+}
+
+.editor nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+.editor nav ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editor nav .item {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+.editor nav .item:hover {
+  background: #dde4eb;
+}
+.editor nav .item[aria-current] {
+  border-color: var(--accent);
+  background: #fff;
+}
+.editor nav .item.wrong {
+  color: var(--bad);
+}
+.editor nav .item small {
+  display: block;
+}
+.editor nav .tools {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.form {
+  padding: 1.25rem;
+  overflow: auto;
+}
+.form h2 {
+  font-size: 1.4rem;
+}
+.field {
+  display: block;
+  margin-bottom: 1rem;
+}
+.field > span,
+.options legend {
+  display: block;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.field small {
+  display: block;
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.editor :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45em 0.6em;
+  border: 1px solid #7d8a97;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font-family: inherit;
+  line-height: 1.45;
+}
+.editor textarea {
+  min-height: 4.5rem;
+  max-height: 60vh;
+  resize: vertical;
+  field-sizing: content;
+}
+.editor textarea.code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.editor :is(textarea, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.editor input::placeholder {
+  color: #6a7784;
+}
+.editor :is([type='radio'], [type='checkbox']) {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.page-head > :first-child {
+  flex: 1 1 14rem;
+}
+.page-head > :last-child {
+  flex: 0 0 12rem;
+}
+.problems {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bad);
+  border-radius: 4px;
+}
+.problems h2 {
+  margin: 0 0 0.4rem;
+  color: var(--bad);
+  font-size: 1rem;
+}
+.problems ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problems button {
+  padding: 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: underline;
+}
+.warning {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #d9b84a;
+  border-radius: 4px;
+  background: #fdf6dd;
+}
+
+.block {
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.block > header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.8rem;
+  background: var(--panel);
+}
+.block.teacherNote > header {
+  background: #fdf6dd;
+}
+.block h3 {
+  margin: 0 auto 0 0;
+  font-size: 1rem;
+}
+.editor .block > header select {
+  width: auto;
+  padding: 0.2em 0.4em;
+}
+.block .body {
+  padding: 0.8rem;
+}
+.block .body > .field:last-child {
+  margin-bottom: 0;
+}
+.options {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+.options div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+.options small {
+  display: block;
+  margin-bottom: 0.6rem;
+}
+.block .table {
+  overflow-x: auto;
+}
+.block table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.block :is(th, td) {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-align: left;
+}
+.block th small {
+  display: block;
+}
+.block td input[type='number'] {
+  min-width: 5rem;
+}
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.75rem;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+.preview header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.preview header a {
+  margin-left: auto;
+}
+.preview [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.preview iframe {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.preview.training iframe {
+  flex: 1;
+}
+.preview.presentation iframe {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 75rem) {
+  .editor {
+    grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / 13rem minmax(0, 1fr);
+  }
+  .editor nav {
+    grid-row: 2 / 4;
+  }
+  .preview {
+    border-top: 1px solid var(--line);
+  }
+  .preview.presentation iframe {
+    width: auto;
+    max-width: 100%;
+    min-height: 0;
+    flex: 1;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 48rem) {
+  .editor {
+    display: block;
+    height: auto;
+  }
+  .editor nav,
+  .form,
+  .preview {
+    overflow: visible;
+    border-inline: 0;
+  }
+  .preview.training iframe {
+    height: 80vh;
+  }
+}
+@media (max-width: 30rem) {
+  .block > header {
+    flex-wrap: wrap;
+  }
+  .block h3 {
+    width: 100%;
+  }
+}

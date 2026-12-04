@@ -21,12 +21,17 @@ const CONTENT_SECURITY_POLICY = [
 const HEAD = '<!--heron:head-->';
 const LESSON = '<!--heron:lesson-->';
 
-/** Adds what is the same for every lesson: the security policy and the licence texts. */
+// Inside the file, so that browsers do not look for /favicon.ico when it is on a web server.
+const ICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1450b8"/><path d="M5 25C9 25 10 8 15 8s4 9 7 9 2-4 5-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+)}`;
+
+/** Adds what is the same for every lesson: the security policy, the icon and the licence texts. */
 export function completeTemplate(player: string, licences: string): string {
   const policy = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`;
   const texts = `<script type="text/plain" id="heron-licences">\n${licences.replace(/<\//g, '< /')}\n</script>`;
   return player
-    .replace(HEAD, () => `${policy}\n${HEAD}`)
+    .replace(HEAD, () => `${policy}\n<link rel="icon" href="${ICON}" />\n${HEAD}`)
     .replace(LESSON, () => `${LESSON}\n${texts}`);
 }
 

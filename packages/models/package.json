@@ -8,7 +8,8 @@
     "./i18n": "./src/i18n.ts",
     "./pid": "./src/pid/index.ts",
     "./pid/schema": "./src/pid/schema.ts",
-    "./pid/element": "./src/pid/element.ts"
+    "./pid/element": "./src/pid/element.ts",
+    "./pid/messages": "./src/pid/messages.ts"
   },
   "dependencies": {
     "lit": "^3.3.3",

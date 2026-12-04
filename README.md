@@ -6,7 +6,8 @@ un visi uzreiz redz rezultātu. Gatavu nodarbību eksportē kā **vienu HTML fai
 
 Nosaukums dots par godu Hēronam no Aleksandrijas.
 
-> Statuss: 0. posms (prototips). Skat. [specifikāciju](docs/SPEC-0-prototips.md).
+> Statuss: prototips ar sākumlapu un vienkāršu redaktoru. Specifikācijas: [0. posms](docs/SPEC-0-prototips.md),
+> [0.1 eksporta mērķi](docs/SPEC-0.1-eksporta-merki.md).
 
 ## Kā palaist
 
@@ -14,26 +15,73 @@ Vajadzīgs [Node.js](https://nodejs.org) 24 vai jaunāks un [pnpm](https://pnpm.
 
 ```bash
 pnpm install
-pnpm test
-pnpm build
+pnpm dev
 ```
 
-Nodarbības eksports vienā HTML failā (vispirms vajadzīgs `pnpm build`):
+Pārlūkā atver adresi, ko parāda `pnpm dev`. Sākumlapā ir gatavās nodarbības un poga jaunas nodarbības veidošanai.
+Redaktorā maina tekstu, formulas, jautājumus un modeļa vērtības, blakus uzreiz redzams rezultāts.
+
+Melnraksti glabājas tikai tajā pārlūkā, kurā tie veidoti. Tos pārnes ar avota failu (JSON): redaktorā lejupielādē,
+citā datorā atver sākumlapā. Attēlus redaktors vēl neprot pievienot; nodarbību ar attēliem eksportē ar komandrindu.
+
+## Divi faili no vienas nodarbības
+
+| Fails | Kam | Kas tajā ir |
+|---|---|---|
+| `<nodarbība>.html` | skolēnam patstāvīgam darbam | lapas, pašpārbaudes, progress; skolotāja piezīmju failā nav |
+| `<nodarbība>-prezentacija.html` | skolotājam stundā | slaidi, jautājumi klasei, prezentētāja logs ar piezīmēm |
+
+Abus failus atver ar dubultklikšķi, internets nav vajadzīgs. Prezentācijas failā ir piezīmes un pareizās atbildes,
+tāpēc skolēniem dod tikai mācību failu.
+
+Taustiņi prezentācijā:
+
+| Taustiņš | Darbība |
+|---|---|
+| bultiņas, atstarpe, PageUp/PageDown (pults) | pāršķirt slaidu |
+| **S** | prezentētāja logs: piezīmes, nākamais slaids, taimeris, slēgto parametru atslēgšana |
+| **F** | pilnekrāns |
+| **B** | melns ekrāns |
+| **Esc** | slaidu pārskats; tur var arī izdrukāt 1 vai 4 slaidus lapā |
+
+Pilnekrānā pirmais **Esc** nospiediens beidz pilnekrānu, otrais atver pārskatu.
+
+### Eksports ar komandrindu
+
+Vispirms vajadzīgs `pnpm build`.
 
 ```bash
-pnpm heron export examples/pid-ievads.json -o dist/pid-ievads.html
+pnpm heron export examples/pid-ievads.json -o dist
+pnpm heron export examples/pid-ievads.json --target training -o dist/pid-ievads.html
+pnpm heron export examples/pid-ievads.json --target presentation -o dist/pid-ievads-prezentacija.html
 ```
 
-Failu atver ar dubultklikšķi. Taustiņš **P** ieslēdz prezentācijas režīmu, bultiņas vai pults pāršķir 16:9 slaidus,
-**Esc** beidz prezentāciju. Lai slaids aizpildītu visu ekrānu, nospied F11.
-Skolotāja piezīmes redzamas, ja adreses beigās pieraksta `#presenter`. Piezīmes un pareizās atbildes paliek
-faila pirmkodā, tāpēc neliec tur neko slepenu.
+Viena lapa ir viens slaids. Ja saturs neietilpst 1280×720, eksports par to brīdina. Lapai vai blokam ar lauku
+`"visibleIn": ["training"]` vai `["presentation"]` norāda, kurā failā tas redzams; bez lauka tas ir abos.
+
+## Savs serveris
+
+Vietne ir statiski faili, datus tā serverī neglabā.
+
+```bash
+docker build -t heron:latest .
+```
+
+```bash
+docker run --rm -p 8080:80 heron:latest
+```
+
+Pieteikšanās Heron pagaidām nav. Gatavo prezentāciju failos ir skolotāja piezīmes, tāpēc publiski pieejamu vietni
+vajag aizsargāt, piemēram, ar Cloudflare Access.
+
+## Komandas
 
 | Komanda | Ko dara |
 |---|---|
-| `pnpm dev` | paraugnodarbība pārlūkā, izmaiņas redzamas uzreiz |
+| `pnpm dev` | sākumlapa un redaktors pārlūkā, izmaiņas redzamas uzreiz |
+| `pnpm build` | tipu pārbaude, atskaņotāji un vietne (`packages/site/dist`) |
 | `pnpm test` | vienību, fizikas un komponentu testi |
-| `pnpm test:e2e` | eksportētā faila pārbaude Chromium un Firefox bez tīkla (pirms tam `pnpm exec playwright install --with-deps chromium firefox`) |
+| `pnpm test:e2e` | eksportēto failu un vietnes pārbaude Chromium un Firefox bez tīkla (pirms tam `pnpm exec playwright install --with-deps chromium firefox`) |
 | `pnpm test:e2e:docker` | tas pats Playwright Docker attēlā, ja datorā nav pārlūku bibliotēku |
 | `pnpm lint` | koda stila pārbaude |
 | `pnpm check:licences` | atkarību licenču pārbaude |
@@ -44,8 +92,10 @@ faila pirmkodā, tāpēc neliec tur neko slepenu.
 |---|---|
 | `packages/schema` | nodarbības formāts (Zod shēma, JSON Schema) |
 | `packages/models` | interaktīvie modeļi un to fizikas kodols |
-| `packages/player` | atskaņotājs: apmācības un prezentācijas režīms |
-| `packages/export` | komandrinda: nodarbības JSON → viens HTML fails |
+| `packages/player` | divi atskaņotāji: mācību un prezentācijas |
+| `packages/export` | komandrinda: nodarbības JSON → HTML faili |
+| `packages/site` | sākumlapa un redaktors |
+| `deploy` | nginx iestatījumi vietnei |
 | `examples` | paraugnodarbības |
 
 ## Licence

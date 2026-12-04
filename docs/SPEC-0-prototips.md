@@ -1,5 +1,7 @@
 # 0. posms — Prototips
 
+> Prezentācijas režīmu, `#presenter` un automātisko slaidu dalīšanu aizstāj [SPEC 0.1](SPEC-0.1-eksporta-merki.md).
+
 **Mērķis:** pierādīt, ka Heron pamatideja tehniski strādā: nodarbība JSON formātā ar dzīvu PID
 modeli tiek eksportēta kā viens HTML fails, kas darbojas bezsaistē.
 
