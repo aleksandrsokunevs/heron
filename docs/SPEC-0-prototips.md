@@ -49,7 +49,7 @@ Validācija eksportējot; kļūdas paziņojumi latviski ar ceļu (piem., `pages[
 Objekts: pirmās kārtas ar aizkavi (FOPDT): `G(s) = K / (τs + 1) · e^(−θs)`.
 Regulators: paralēlais PID ar atvasinājuma filtru (N = 10), izejas ierobežojumu un anti-windup (integratora apturēšana piesātinājumā).
 Uzdevuma lēciens no 0 uz `setpoint` laikā t = 0. Diskrētas simulācijas soļa **augšējā robeža** ir `dt = min(τ, θ>0 ? θ : τ) / 100`; pie liela ķēdes pastiprinājuma
-vai D daļas solis ir smalkāks, soļu skaitam ir griesti (200 000). Bez aizkaves cilpa tiek risināta netieši (implicit),
+vai D daļas solis ir smalkāks, soļu skaitam ir griesti (50 000). Bez aizkaves cilpa tiek risināta netieši (implicit),
 lai liels Kp·K neradītu skaitliskas svārstības, kuru reālajā sistēmā nav.
 
 Režīms `mode`: `"closed"` (noklusējums) — slēgta ķēde ar PID; `"open"` — tikai objekts, ieeja u = `setpoint`
