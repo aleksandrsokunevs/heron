@@ -1,0 +1,75 @@
+# Heron — projekta konteksts Claude Code
+
+Heron ir open-source rīks interaktīvu mācību materiālu veidošanai tehniskajām profesijām
+(mehatronika, pneimatika, elektronika, vadība). Skolotājs ar AI palīdzību izveido nodarbību,
+ko var rādīt klasē kā prezentāciju un dot skolēniem patstāvīgam darbam. Kodols ir
+**interaktīvi modeļi**: skolotājs maina parametru (piem., PID Kp) un visi uzreiz redz rezultātu.
+
+Pilna koncepcija: https://claude.ai/artifact/PYRNeV5vP2RHgXAzrKCwT7
+Iedvesma: LBTU kursa materiāls START.html (viens bezsaistes HTML fails ar uzdevumiem,
+teoriju, pašpārbaudēm un veidlapām).
+
+## Pieņemtie lēmumi (nemainīt bez autora ziņas)
+
+| Jautājums | Lēmums |
+|---|---|
+| Nosaukums | Heron (par godu Hēronam no Aleksandrijas) |
+| Koda licence | EUPL-1.2 |
+| Satura licence | CC BY-SA 4.0 pēc noklusējuma, maināma katram materiālam |
+| Pieeja | Izmantot gatavo atvērtā koda komponentu, kur vien iespējams; savs kods tikai tur, kur risinājuma nav |
+| AI API | Gemini (caur adapteri, lai vēlāk var pievienot citus) |
+| Izvietošana | Docker Compose uz autora mājas servera (Ubuntu, Portainer, Cloudflare Tunnel, Pocket ID OIDC) |
+
+## Pamatprincipi
+
+1. **Vispirms fails.** Katru nodarbību var eksportēt kā VIENU patstāvīgu HTML failu, kas strādā
+   no `file://` bez servera un interneta (visi JS, CSS, attēli iekļauti).
+2. **Viens kods visur.** Modeļi un atskaņotājs ir tas pats kods redaktorā un eksportētajā failā.
+3. **Modeļi ir pārbaudīti komponenti.** AI aizpilda modeļu konfigurāciju, bet NEKAD neģenerē
+   simulāciju kodu. Fizikai/matemātikai ir testi ar zināmām vērtībām.
+4. **Saturs atvērtā formātā.** Nodarbība = JSON dokuments ar versionētu shēmu.
+5. **Latviešu valoda pirmajā vietā.** Viss UI teksts latviski, caur i18n atslēgām (angļu vēlāk).
+6. **Licenču saderība.** Pirms jebkuras atkarības pievienošanas pārbaudīt licenci.
+   Pieņemamas: MIT, BSD, Apache-2.0, ISC, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0, EUPL.
+   Apšaubāmas: "GPL-2.0-only" — jautāt autoram. Nepieņemamas: bez licences, nekomerciālas (CC NC).
+7. **Tiesību metadati.** Katram materiālam: autors, tiesību īpašnieks, licence, izcelsme
+   (piem., "ESF 4.2.2.9, atbildīgā skola: RTK"). Eksportā tie tiek iekļauti.
+
+## Tehnoloģijas
+
+- TypeScript (strict), pnpm workspaces monorepo, Vite
+- Modeļi: Web Components ar Lit; grafiki uPlot vai tīrs SVG
+- Shēma: Zod → TS tipi + JSON Schema
+- Testi: Vitest (unit + modeļu fizika), Playwright (eksportētā faila pārbaude)
+- Vēlāk: Tiptap redaktors, Reveal.js prezentācijām, Hono + SQLite serveris, Gemini adapteris
+
+## Repozitorija struktūra (mērķis)
+
+```
+heron/
+  packages/
+    schema/      # Zod shēma nodarbībai, blokiem, metadatiem
+    models/      # Lit Web Components: <heron-pid-step> u.c. + fizikas kodols (tīras funkcijas)
+    player/      # atskaņotājs: apmācības un prezentācijas režīms, progress localStorage
+    export/      # CLI: lesson.json -> viens .html fails
+  examples/      # paraugnodarbības JSON (pid-ievads.json)
+  docs/          # specifikācijas pa posmiem
+```
+
+## Konvencijas
+
+- Kods, identifikatori, komentāri un commit ziņas angliski; UI teksts un dokumentācija latviski.
+- Modeļa fizika ir tīrās funkcijās (`simulate(config) => series`), atdalīta no UI, lai to var testēt.
+- Katram modelim: `config` ar noklusējumiem un min/max robežām (Zod), `describe()` teksts AI vajadzībām,
+  testi ar zināmām vērtībām.
+- Nekādu ārēju CDN eksportētajā failā. Nekādu `fetch` uz internetu atskaņotājā.
+- Pieejamība: tastatūras vadība slīdņiem, kontrasts, nolasāms projektorā (lieli fonti prezentācijas režīmā).
+- Mazi, pārbaudāmi soļi; pēc katra soļa `pnpm test` un `pnpm build`.
+
+## Ceļa karte
+
+0. **Prototips** — PID modelis, atskaņotājs, viena faila eksports, shēmas v0. Vārti: PID nodarbība atveras kā viens fails bezsaistē. → `docs/SPEC-0-prototips.md`
+1. **Kodols** — redaktors (Tiptap, 7 bloku tipi), prezentācijas + apmācības režīms, 4 modeļi.
+2. **AI un serveris** — OIDC, bibliotēka, avotu glabātuve, Gemini melnraksts, statuss melnraksts/pārbaudīts.
+3. **Pilots RTK** — 8 MVP modeļi, 3 demo materiāli, H5P eksports (skolo.lv).
+4. **Atvēršana** — publisks repo, dokumentācija, citas skolas.
