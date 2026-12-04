@@ -69,7 +69,7 @@ Konfigurācija (Zod, ar noklusējumiem un robežām):
 | Parametrs | Noklusējums | Robežas | Mērvienība |
 |---|---|---|---|
 | kp | 1 | 0–50 | – |
-| ki | 0 | 0–20 | 1/s |
+| ki | 0 | 0–20 | s⁻¹ |
 | kd | 0 | 0–20 | s |
 | plantGain K | 1 | 0.1–10 | – |
 | tau τ | 5 | 0.1–100 | s |
@@ -134,14 +134,15 @@ Fizikālās vērtības tekstā jāsaskaņo ar modeļa testiem.
 
 ## Pieņemšanas kritēriji
 
-- [ ] `pnpm install && pnpm test && pnpm build` iziet bez kļūdām tīrā klonā.
-- [ ] Visi 7 PID fizikas testi iziet.
-- [ ] `pnpm heron export examples/pid-ievads.json -o dist/pid-ievads.html` izveido vienu failu < 1 MB.
+- [x] `pnpm install && pnpm test && pnpm build` iziet bez kļūdām tīrā klonā.
+- [x] Visi 7 PID fizikas testi iziet.
+- [x] `pnpm heron export examples/pid-ievads.json -o dist/pid-ievads.html` izveido vienu failu < 1 MB.
 - [ ] Fails atveras Chrome, Edge un Firefox no `file://` bez interneta; Playwright tests ar bloķētu tīklu iziet.
-- [ ] Kp slīdņa maiņa pārzīmē grafiku uzreiz; rādītāji atbilst testiem.
-- [ ] Slēgtos parametrus skolēns nevar mainīt.
-- [ ] Quiz atbilde un lapu progress saglabājas pēc lapas pārlādes.
-- [ ] Prezentācijas režīms strādā ar bultiņām; teacherNote redzams tikai ar `#presenter`.
-- [ ] Kājenē redzami tiesību metadati.
-- [ ] Nepareizs JSON dod saprotamu latvisku kļūdu ar ceļu.
-- [ ] Visām atkarībām licences ir saderīgas ar EUPL-1.2 (`pnpm licenses list` pārbaudīts, saraksts `docs/LICENCES.md`).
+      (Chromium un Firefox pārbaudīti ar Playwright; Edge un Chrome uz Windows jāpārbauda autoram.)
+- [x] Kp slīdņa maiņa pārzīmē grafiku uzreiz; rādītāji atbilst testiem.
+- [x] Slēgtos parametrus skolēns nevar mainīt.
+- [x] Quiz atbilde un lapu progress saglabājas pēc lapas pārlādes.
+- [x] Prezentācijas režīms strādā ar bultiņām; teacherNote redzams tikai ar `#presenter`.
+- [x] Kājenē redzami tiesību metadati.
+- [x] Nepareizs JSON dod saprotamu latvisku kļūdu ar ceļu.
+- [x] Visām atkarībām licences ir saderīgas ar EUPL-1.2 (`pnpm check:licences` pārbaudīts, saraksts `docs/LICENCES.md`).
