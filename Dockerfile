@@ -1,4 +1,4 @@
-# The Heron site as static files behind nginx: docker build -t heron:latest .
+# The Heron site and its source library in one small server: docker build -t heron:latest .
 FROM node:26-alpine AS build
 WORKDIR /heron
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -6,13 +6,21 @@ COPY packages/export/package.json packages/export/
 COPY packages/models/package.json packages/models/
 COPY packages/player/package.json packages/player/
 COPY packages/schema/package.json packages/schema/
+COPY packages/server/package.json packages/server/
 COPY packages/site/package.json packages/site/
 RUN npm install --global --silent "$(node -p "require('./package.json').packageManager")" \
  && pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+RUN pnpm build && pnpm --filter @heron/server deploy --prod --legacy /server
 
-FROM nginx:1.29-alpine
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /heron/packages/site/dist /usr/share/nginx/html
+FROM node:26-alpine
+ENV NODE_ENV=production HERON_SITE=/app/site HERON_DATA=/data HOST=0.0.0.0 PORT=80
+WORKDIR /app
+COPY --from=build /server ./server
+COPY --from=build /heron/packages/site/dist ./site
+# The folder of the library is mounted here and belongs to this user.
+RUN mkdir /data && chown node:node /data
+USER node
+VOLUME /data
 HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO /dev/null http://127.0.0.1/
+CMD ["node", "server/src/main.ts"]

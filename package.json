@@ -11,6 +11,7 @@
   },
   "scripts": {
     "heron": "node packages/export/src/cli.ts",
+    "start": "node packages/server/src/main.ts",
     "dev": "pnpm --filter @heron/player build && pnpm --filter @heron/site dev",
     "test": "vitest run",
     "example": "node packages/export/src/cli.ts export examples/pid-ievads.json -o dist",

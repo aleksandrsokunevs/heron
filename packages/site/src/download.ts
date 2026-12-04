@@ -1,7 +1,8 @@
 import { buildHtml, fileName } from '@heron/export/build';
 import { embedBrand } from '@heron/player/embed';
-import type { Brand, Lesson, Target } from '@heron/schema';
+import { lessonFor, type Brand, type Lesson, type Target } from '@heron/schema';
 import { loadBrand } from './brand-store.ts';
+import { embeddedAssets, withImages } from './library/images.ts';
 
 function save(name: string, content: string, type: string): void {
   const link = document.createElement('a');
@@ -14,8 +15,9 @@ function save(name: string, content: string, type: string): void {
 const saveJson = (name: string, value: unknown) =>
   save(name, `${JSON.stringify(value, null, 2)}\n`, 'application/json');
 
-export const downloadJson = (lesson: Lesson) =>
-  saveJson(`${lesson.id || 'nodarbiba'}.json`, lesson);
+/** The source file has the images inside. Rejects if one of them cannot be loaded. */
+export const downloadJson = async (lesson: Lesson): Promise<void> =>
+  saveJson(`${lesson.id || 'nodarbiba'}.json`, await withImages(lesson));
 
 export const downloadBrand = (brand: Brand) => saveJson('skolas-zimols.json', brand);
 
@@ -25,10 +27,13 @@ async function load(path: string): Promise<string> {
   return response.text();
 }
 
-/** Makes the same file as `heron export`. Rejects if the empty player cannot be loaded. */
+/** Makes the same file as `heron export`. Rejects if the player or an image cannot be loaded. */
 export async function downloadHtml(lesson: Lesson, target: Target): Promise<void> {
-  const template = await load(`templates/${target}.html`);
-  const html = buildHtml(template, lesson, target, { brand: loadBrand() });
+  const [template, assets] = await Promise.all([
+    load(`templates/${target}.html`),
+    embeddedAssets(lessonFor(lesson, target)),
+  ]);
+  const html = buildHtml(template, lesson, target, { assets, brand: loadBrand() });
   save(fileName(lesson.id, target), html, 'text/html');
 }
 

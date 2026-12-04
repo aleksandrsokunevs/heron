@@ -31,7 +31,7 @@ legend {
   margin-top: 0.25rem;
   overflow-wrap: anywhere;
 }
-:is(input:is([type='text'], [type='number'], [type='date']), textarea, select) {
+:is(input:is([type='text'], [type='search'], [type='number'], [type='date']), textarea, select) {
   box-sizing: border-box;
   width: 100%;
   padding: 0.45em 0.6em;

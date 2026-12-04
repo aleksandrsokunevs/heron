@@ -2,9 +2,11 @@ import 'katex/dist/katex.min.css';
 import '@heron/player/fonts';
 import '@heron/player/base.css';
 import { applyBrand } from '@heron/player/brand';
+import type { Assets } from '@heron/player/embed';
 import { lessonFor, type Brand, type Lesson, type Target } from '@heron/schema';
 import { BRAND_KEY, loadBrand } from '../brand-store.ts';
 import { draftKey, loadDraft } from '../drafts.ts';
+import { previewAssets } from '../library/images.ts';
 import { LESSONS } from '../lessons.ts';
 import { t } from '../messages.ts';
 import { previewLesson } from './lesson.ts';
@@ -15,7 +17,7 @@ import { previewLesson } from './lesson.ts';
  * open preview. The same happens with the brand.
  */
 export function startPreview(
-  Player: new () => HTMLElement & { lesson: Lesson | null; brand: Brand | null },
+  Player: new () => HTMLElement & { lesson: Lesson | null; assets: Assets; brand: Brand | null },
   target: Target,
 ): void {
   const parameters = new URLSearchParams(location.search);
@@ -40,6 +42,7 @@ export function startPreview(
     const lesson = currentLesson();
     const visible = lesson !== null && lesson.pages.length > 0;
     if (visible) {
+      if (!sample) player.assets = previewAssets(lesson);
       player.lesson = lesson;
       document.title = sample ? lesson.title : t('preview.title', { title: lesson.title });
     }

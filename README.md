@@ -25,7 +25,26 @@ Tekstu un formulas redaktorā veido vizuāli: ar rīkjoslu, tabulām un formulu 
 pierakstu, ko var arī ielīmēt no citurienes. Formulu teksta vidū Markdown pierakstā liek starp dolāra zīmēm: `$K_p$`.
 
 Melnraksti glabājas tikai tajā pārlūkā, kurā tie veidoti. Tos pārnes ar avota failu (JSON): redaktorā lejupielādē,
-citā datorā atver sākumlapā. Attēlus redaktors vēl neprot pievienot; nodarbību ar attēliem eksportē ar komandrindu.
+citā datorā atver sākumlapā. Attēli avota failā ir iekšā.
+
+### Titulslaids un izkārtojums
+
+Sadaļā **Par nodarbību** raksta mērķi un nodarbības datumu un izvēlas titulslaidu: tumšu, gaišu, ar attēlu vai bez tā.
+Katrai lapai bez modeļa var izvēlēties slaida izkārtojumu: viena sleja, divas slejas, attēls pa kreisi vai pa labi.
+Mācību failā mērķis ir pirmās lapas sākumā, izkārtojums to neietekmē.
+
+## Avotu glabātuve
+
+Glabātuvē krāj materiālus, no kuriem top nodarbības: PDF, attēlus (PNG, JPEG, WebP, GIF, AVIF, SVG), EPUB, Word (.docx),
+Excel (.xlsx), PowerPoint (.pptx), CSV, Markdown, tekstu un tīmekļa saites. Failu pievieno ar pogu, ievelk lapā vai ielīmē
+ar Ctrl+V; viens fails drīkst būt līdz 95 MB. To pašu failu glabātuve otrreiz neglabā.
+
+Katram avotam ir priekšskatījums, piezīmes, birkas un tiesību dati (autors, īpašnieks, licence, izcelsme, saite). Meklēšana
+atrod vārdus visos šajos laukos, arī bez garumzīmēm. Faila iekšējā tekstā tā pagaidām nemeklē. PowerPoint failam redzams
+tikai teksts un attēli, bez izkārtojuma.
+
+Redaktora bloks **Attēls** ņem attēlu no glabātuves vai uzreiz pievieno jaunu. Autors un licence nodarbībā ierakstās no
+glabātuves. Eksportējot lielus attēlus samazina līdz slaida izmēram un iekļauj failā.
 
 ## Divi faili no vienas nodarbības
 
@@ -51,7 +70,7 @@ Pilnekrānā pirmais **Esc** nospiediens beidz pilnekrānu, otrais atver pārska
 
 ## Skolas zīmols
 
-Sākumlapas poga **Skolas zīmols** atver logo, krāsu un fontu izvēli. Zīmolu saņem visi priekšskatījumi un lejupielādētie
+Bez skolas zīmola faili ir Heron izskatā. Sākumlapas poga **Skolas zīmols** atver logo, krāsu un fontu izvēli. Zīmolu saņem visi priekšskatījumi un lejupielādētie
 faili, bet nodarbības avota failā tā nav, tāpēc to pašu nodarbību var izmantot cita skola. Ja skolas krāsa ir pārāk gaiša,
 tekstam automātiski ņem tumšāku toni. Grafiku krāsas zīmols nemaina.
 
@@ -78,24 +97,33 @@ Viena lapa ir viens slaids. Ja saturs neietilpst 1280×720, eksports par to brī
 
 ## Savs serveris
 
-Vietne ir statiski faili, datus tā serverī neglabā.
+Viens konteiners rāda vietni un glabā avotus. Dati ir mapē `/data`: datubāze `heron.db` un faili `files/`.
 
 ```bash
 docker build -t heron:latest .
 ```
 
 ```bash
-docker run --rm -p 8080:80 heron:latest
+docker run --rm -p 127.0.0.1:8080:80 -v heron-data:/data heron:latest
 ```
 
-Pieteikšanās Heron pagaidām nav. Gatavo prezentāciju failos ir skolotāja piezīmes, tāpēc publiski pieejamu vietni
-vajag aizsargāt, piemēram, ar Cloudflare Access.
+Pieteikšanās Heron pagaidām nav: kurš var atvērt vietni, tas var arī lasīt un dzēst avotus. Tāpēc publiski pieejamu
+vietni vajag aizsargāt, piemēram, ar Cloudflare Access.
+
+Datubāzes kopija, kamēr serveris strādā (izveido `/data/heron-backup.db` un to pārbauda):
+
+```bash
+docker exec heron node server/src/backup.ts
+```
+
+Bez Docker: `pnpm build`, tad `pnpm start`. Dati tad ir mapē `data`.
 
 ## Komandas
 
 | Komanda | Ko dara |
 |---|---|
-| `pnpm dev` | sākumlapa un redaktors pārlūkā, izmaiņas redzamas uzreiz |
+| `pnpm dev` | sākumlapa un redaktors pārlūkā, izmaiņas redzamas uzreiz; glabātuvei otrā logā palaid `pnpm start` |
+| `pnpm start` | serveris ar uzbūvēto vietni un glabātuvi, http://127.0.0.1:8080 |
 | `pnpm build` | tipu pārbaude, atskaņotāji un vietne (`packages/site/dist`) |
 | `pnpm test` | vienību, fizikas un komponentu testi |
 | `pnpm test:e2e` | eksportēto failu un vietnes pārbaude Chromium un Firefox bez tīkla (pirms tam `pnpm exec playwright install --with-deps chromium firefox`) |
@@ -111,8 +139,8 @@ vajag aizsargāt, piemēram, ar Cloudflare Access.
 | `packages/models` | interaktīvie modeļi un to fizikas kodols |
 | `packages/player` | divi atskaņotāji: mācību un prezentācijas |
 | `packages/export` | komandrinda: nodarbības JSON → HTML faili |
-| `packages/site` | sākumlapa un redaktors |
-| `deploy` | nginx iestatījumi vietnei |
+| `packages/server` | vietnes serveris un avotu glabātuve (Hono, SQLite) |
+| `packages/site` | sākumlapa, redaktors, glabātuve, skolas zīmols |
 | `examples` | paraugnodarbības |
 
 ## Licence

@@ -66,7 +66,7 @@ test('the look of the school is in every downloaded file', async ({ page, site }
 test('slides still fit with a logo and other fonts', async ({ page, site }) => {
   await makeBrand(page, site);
   await page.goto(`${site}preview-presentation.html?lesson=pid-ievads`);
-  await expect(page.locator('heron-slide')).toHaveCount(13);
+  await expect(page.locator('heron-slide')).toHaveCount(14);
   await page.evaluate(() => document.fonts.ready);
   const overflow = await page
     .locator('heron-slide')

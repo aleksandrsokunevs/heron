@@ -1,5 +1,6 @@
 import { fullSlides } from '@heron/export/slide-size';
 import { arrange } from '@heron/player/arrange';
+import { imagesOf } from '@heron/player/images';
 import {
   lessonFor,
   slidesOf,
@@ -31,6 +32,9 @@ import {
   type Visibility,
 } from '../edit.ts';
 import { findProblems, targetProblem, type Problem } from '../issues.ts';
+import '../library/image-field.ts';
+import type { ImageEvent } from '../library/image-field.ts';
+import { ImageError } from '../library/images.ts';
 import { t } from '../messages.ts';
 import { renderBlockForm, textArea, textField } from './block-forms.ts';
 import { pageLayoutPicker, titleLayoutPicker } from './layout-picker.ts';
@@ -204,18 +208,32 @@ export class HeronEditor extends LitElement {
     const block = [...this.querySelectorAll('.block')].at(-1);
     block?.scrollIntoView({ block: 'nearest' });
     block
-      ?.querySelector<HTMLElement>('.body :is(heron-rich-text, heron-formula, textarea, select)')
+      ?.querySelector<HTMLElement>(
+        '.body :is(heron-rich-text, heron-formula, heron-image-field, textarea, select)',
+      )
       ?.focus();
   }
 
-  private async download(target: Target): Promise<void> {
-    if (!this.lesson) return;
+  private async download(target: Target | 'source'): Promise<void> {
+    const { lesson } = this;
+    if (!lesson) return;
     this.message = '';
     try {
-      await downloadHtml(this.lesson, target);
-    } catch {
-      this.message = t('edit.downloadFailed');
+      await (target === 'source' ? downloadJson(lesson) : downloadHtml(lesson, target));
+    } catch (error) {
+      this.message =
+        error instanceof ImageError ? this.explainImage(lesson, error) : t('edit.downloadFailed');
     }
+  }
+
+  private explainImage(lesson: Lesson, { src, problem }: ImageError): string {
+    const path = imagesOf(lesson).find((image) => image.src === src)?.path ?? '';
+    const page = /^pages\[(\d+)\]/.exec(path)?.[1];
+    return t('edit.imageFailed', {
+      where:
+        page === undefined ? t('where.titleSlide') : t('where.page', { number: Number(page) + 1 }),
+      problem: t(`problem.${problem}`),
+    });
   }
 
   protected override render() {
@@ -272,7 +290,7 @@ export class HeronEditor extends LitElement {
           type="button"
           data-download="source"
           title=${t('edit.sourceHint')}
-          @click=${() => downloadJson(lesson)}
+          @click=${() => this.download('source')}
         >
           ${t('edit.source')}
         </button>
@@ -531,7 +549,19 @@ export class HeronEditor extends LitElement {
         this.target = 'presentation';
         this.change(withField(lesson, 'titleSlide', layout && { ...titleSlide, layout }));
       })}
-      <p class="hint">${t('layout.titleHint')}</p>`;
+      <p class="hint">${t('layout.titleHint')}</p>
+      ${
+        titleSlide?.layout === 'picture'
+          ? html`<heron-image-field
+              .src=${titleSlide.image?.src ?? ''}
+              @heron-image=${({ detail: { src, credit } }: ImageEvent) =>
+                this.change({
+                  ...lesson,
+                  titleSlide: { ...titleSlide, image: { src, ...(credit && { credit }) } },
+                })}
+            ></heron-image-field>`
+          : nothing
+      }`;
   }
 
   private renderBlock(

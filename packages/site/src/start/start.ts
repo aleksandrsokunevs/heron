@@ -1,9 +1,17 @@
 import '@heron/models/pid/element';
-import { lessonFor, TARGETS, validateLesson, type Lesson, type Target } from '@heron/schema';
+import {
+  lessonFor,
+  slidesOf,
+  TARGETS,
+  validateLesson,
+  type Lesson,
+  type Target,
+} from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
 import { downloadSample } from '../download.ts';
 import { listDrafts, newDraftId, removeDraft, saveDraft, type Draft } from '../drafts.ts';
 import { isEditable, newLesson } from '../edit.ts';
+import { storeImages } from '../library/images.ts';
 import { t } from '../messages.ts';
 import wordmark from '@heron/player/logo/heron-wordmark.svg';
 import { LESSONS } from '../lessons.ts';
@@ -83,7 +91,7 @@ export class HeronStart extends LitElement {
       return;
     }
     if (isEditable(data)) {
-      this.edit(data);
+      this.edit(await storeImages(data));
       return;
     }
     const result = validateLesson(data);
@@ -126,6 +134,7 @@ export class HeronStart extends LitElement {
             ${t('start.import')}
             <input type="file" accept=".json,application/json" @change=${this.importFile} />
           </label>
+          <a class="button" href="library.html">${t('start.library')}</a>
           <a class="button" href="brand.html">${t('start.brand')}</a>
         </div>
         <div role="alert">
@@ -190,7 +199,7 @@ export class HeronStart extends LitElement {
         <p>
           ${t('start.facts', {
             pages: lessonFor(lesson, 'training').pages.length,
-            slides: lessonFor(lesson, 'presentation').pages.length,
+            slides: slidesOf(lessonFor(lesson, 'presentation')).length,
             questions,
           })}
         </p>

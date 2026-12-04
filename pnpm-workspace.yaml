@@ -1,2 +1,6 @@
 packages:
   - packages/*
+overrides:
+  # Its dependency pako is under the Zlib licence. The site unpacks files with fflate instead,
+  # see packages/site/src/library/jszip.ts.
+  docx-preview>jszip: '-'

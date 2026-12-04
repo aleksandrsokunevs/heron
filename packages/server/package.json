@@ -1,0 +1,19 @@
+{
+  "name": "@heron/server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts",
+    "./types": "./src/types.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "start": "node src/main.ts"
+  }
+}

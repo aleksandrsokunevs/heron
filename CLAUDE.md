@@ -53,10 +53,18 @@ heron/
     models/      # Lit Web Components: <heron-pid-step> u.c. + fizikas kodols (tīras funkcijas)
     player/      # atskaņotājs: apmācības un prezentācijas režīms, progress localStorage
     export/      # CLI: lesson.json -> mācību fails un prezentācija (SPEC 0.1)
-    site/        # sākumlapa, redaktors (Tiptap, MathLive) un skolas zīmols (heron.okunevs.pro), dati localStorage
+    server/      # Hono + node:sqlite: rāda vietni un glabā avotus (/data: heron.db, files/); pieteikšanās vēl nav
+    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, skolas zīmols (heron.okunevs.pro);
+                 # melnraksti un zīmols pagaidām localStorage
   examples/      # paraugnodarbības JSON (pid-ievads.json)
   docs/          # specifikācijas pa posmiem
 ```
+
+## Heron zīmols
+
+Papīrs, grafīts un bronza, IBM Plex, eolipila logo (`packages/player/src/logo`, nekrāsot un nestiept). Krāsas ir mainīgajos
+`packages/player/src/base.css`; laukumus atdala matlīnijas, ne ēnas. Bronza un `signal` tekstam ir par gaišas, tekstam `--accent`.
+Līknes: izeja `signal`, uzdevums pelēks raustīts, vadības signāls bronzā. Ar skolas zīmolu faili ir uz balta fona.
 
 ## Konvencijas
 

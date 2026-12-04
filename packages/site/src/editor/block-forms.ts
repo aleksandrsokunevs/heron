@@ -5,6 +5,8 @@ import type { Block, BlockOf } from '@heron/schema';
 import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { withField } from '../edit.ts';
+import '../library/image-field.ts';
+import type { ImageEvent } from '../library/image-field.ts';
 import { t } from '../messages.ts';
 import type { FormulaChangeEvent } from '../rich/formula-input.ts';
 import '../rich/rich-text.ts';
@@ -55,7 +57,34 @@ export function renderBlockForm(block: Block, change: Change<Block>) {
         @heron-formula=${(e: FormulaChangeEvent) => change({ ...block, latex: e.detail }, 'latex')}
       ></heron-formula>`;
     case 'image':
-      return nothing;
+      return html`<heron-image-field
+          .src=${block.src}
+          @heron-image=${({ detail }: ImageEvent) =>
+            change(
+              withField(
+                { ...block, src: detail.src, alt: block.alt || detail.title },
+                'credit',
+                detail.credit || undefined,
+              ),
+              // Every choice is a step of its own for "undo".
+              `src-${detail.src}`,
+            )}
+        ></heron-image-field>
+        ${textField(
+          t('field.alt'),
+          block.alt,
+          (alt) => change({ ...block, alt }, 'alt'),
+          t('field.altHint'),
+        )}
+        ${textField(t('field.caption'), block.caption ?? '', (caption) =>
+          change(withField(block, 'caption', caption || undefined), 'caption'),
+        )}
+        ${textField(
+          t('field.credit'),
+          block.credit ?? '',
+          (credit) => change(withField(block, 'credit', credit || undefined), 'credit'),
+          t('field.creditHint'),
+        )}`;
     case 'quiz':
       return renderQuizForm(block, change);
     case 'model':

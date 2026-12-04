@@ -34,6 +34,25 @@ pieņemtas 0BSD, BlueOak-1.0.0, Python-2.0 (jaunākās versijās PSF-2.0) un CC-
 | prosemirror-markdown | MIT | teksta redaktora dokuments ↔ Markdown |
 | mathlive | MIT | vizuālais formulu redaktors; izmanto KaTeX fontus |
 
+### Avotu glabātuves priekšskatījumi (`packages/site`, nenonāk eksportētajā failā)
+
+| Pakotne | Licence | Kam vajadzīga |
+|---|---|---|
+| docx-preview | Apache-2.0 | Word dokumenti. Tās atkarība jszip (MIT) netiek uzstādīta, jo vajag pako ar Zlib licenci; aizstāta ar fflate (`src/library/jszip.ts`) |
+| fflate | MIT | EPUB, PowerPoint un Word failu atpakošana |
+| read-excel-file | MIT | Excel tabulas |
+
+PDF rāda pats pārlūks.
+
+### Serveris (`packages/server`, nenonāk eksportētajā failā)
+
+| Pakotne | Licence | Kam vajadzīga |
+|---|---|---|
+| hono, @hono/node-server | MIT | HTTP serveris |
+| zod | MIT | pieprasījumu pārbaude |
+
+Datubāze ir Node iebūvētais SQLite (`node:sqlite`).
+
 ### Zīmola fonti
 
 Nonāk eksportētajā failā tikai tad, ja skola tos izvēlas lapā "Skolas zīmols". Autortiesību norāde ir zīmola datos,
@@ -63,12 +82,12 @@ OFL-1.1 teksts ir katrā failā.
 
 | Licence | Pakotnes |
 |---|---|
-| Apache-2.0 | @eslint/config-array, @eslint/config-helpers, @eslint/core, @eslint/object-schema, @eslint/plugin-kit, @humanfs/core, @humanfs/node, @humanfs/types, @humanwhocodes/module-importer, @humanwhocodes/retry, @playwright/test, detect-libc, eslint-visitor-keys, expect-type, playwright, playwright-core, typescript |
+| Apache-2.0 | @eslint/config-array, @eslint/config-helpers, @eslint/core, @eslint/object-schema, @eslint/plugin-kit, @humanfs/core, @humanfs/node, @humanfs/types, @humanwhocodes/module-importer, @humanwhocodes/retry, @playwright/test, detect-libc, docx-preview, eslint-visitor-keys, expect-type, playwright, playwright-core, typescript |
 | BSD-2-Clause | entities, eslint-scope, espree, esrecurse, estraverse, esutils, uri-js |
 | BSD-3-Clause | @lit-labs/ssr-dom-shim, @lit/reactive-element, esquery, lit, lit-element, lit-html, source-map-js |
-| BlueOak-1.0.0 (tikai izstrādes rīkos) | @isaacs/nonrecursive-glob-match, minimatch |
+| BlueOak-1.0.0 (tikai izstrādes rīkos) | @isaacs/nonrecursive-glob-match, graceful-fs, minimatch |
 | ISC | flatted, glob-parent, isexe, picocolors, semver, which |
-| MIT | @cacheable/memory, @cacheable/utils, @eslint-community/eslint-utils, @eslint-community/regexpp, @eslint/js, @jridgewell/resolve-uri, @jridgewell/sourcemap-codec, @jridgewell/trace-mapping, @keyv/bigmap, @keyv/serialize, @oxc-project/types, @rolldown/pluginutils, @tiptap/core, @tiptap/extension-blockquote, @tiptap/extension-bold, @tiptap/extension-bullet-list, @tiptap/extension-code, @tiptap/extension-code-block, @tiptap/extension-document, @tiptap/extension-dropcursor, @tiptap/extension-gapcursor, @tiptap/extension-hard-break, @tiptap/extension-heading, @tiptap/extension-horizontal-rule, @tiptap/extension-image, @tiptap/extension-italic, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-list-item, @tiptap/extension-list-keymap, @tiptap/extension-ordered-list, @tiptap/extension-paragraph, @tiptap/extension-strike, @tiptap/extension-table, @tiptap/extension-text, @tiptap/extension-underline, @tiptap/extensions, @tiptap/pm, @tiptap/starter-kit, @types/chai, @types/deep-eql, @types/esrecurse, @types/estree, @types/json-schema, @types/node, @types/trusted-types, @types/whatwg-mimetype, @types/ws, @typescript-eslint/eslint-plugin, @typescript-eslint/parser, @typescript-eslint/project-service, @typescript-eslint/scope-manager, @typescript-eslint/tsconfig-utils, @typescript-eslint/type-utils, @typescript-eslint/types, @typescript-eslint/typescript-estree, @typescript-eslint/utils, @typescript-eslint/visitor-keys, @vitest/mocker, @vitest/spy, acorn, acorn-jsx, ajv, assertion-error, balanced-match, brace-expansion, buffer-image-size, cacheable, chai, commander, cross-spawn, debug, deep-is, es-module-lexer, escape-string-regexp, eslint, eslint-config-prettier, estree-walker, fast-deep-equal, fast-json-stable-stringify, fast-levenshtein, fdir, file-entry-cache, find-up, flat-cache, globals, happy-dom, hashery, hookified, ignore, imurmurhash, is-extglob, is-glob, json-schema-traverse, json-stable-stringify-without-jsonify, katex, keyv, levn, linkify-it, linkifyjs, locate-path, magic-string, markdown-it, mathlive, mdurl, ms, nanoid, natural-compare, obug, optionator, orderedmap, p-limit, p-locate, path-exists, path-key, picomatch, postcss, prelude-ls, prettier, prosemirror-changeset, prosemirror-commands, prosemirror-dropcursor, prosemirror-gapcursor, prosemirror-history, prosemirror-inputrules, prosemirror-keymap, prosemirror-markdown, prosemirror-model, prosemirror-schema-list, prosemirror-state, prosemirror-tables, prosemirror-transform, prosemirror-view, punycode, punycode.js, qified, rolldown, rope-sequence, shebang-command, shebang-regex, std-env, tinybench, tinyexec, tinyglobby, ts-api-utils, type-check, typescript-eslint, uc.micro, undici-types, vite, vite-plugin-singlefile, vitest, w3c-keyname, whatwg-mimetype, why-is-node-running, word-wrap, ws, yocto-queue, zod |
+| MIT | @cacheable/memory, @cacheable/utils, @eslint-community/eslint-utils, @eslint-community/regexpp, @eslint/js, @hono/node-server, @jridgewell/resolve-uri, @jridgewell/sourcemap-codec, @jridgewell/trace-mapping, @keyv/bigmap, @keyv/serialize, @oxc-project/types, @rolldown/pluginutils, @tiptap/core, @tiptap/extension-blockquote, @tiptap/extension-bold, @tiptap/extension-bullet-list, @tiptap/extension-code, @tiptap/extension-code-block, @tiptap/extension-document, @tiptap/extension-dropcursor, @tiptap/extension-gapcursor, @tiptap/extension-hard-break, @tiptap/extension-heading, @tiptap/extension-horizontal-rule, @tiptap/extension-image, @tiptap/extension-italic, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-list-item, @tiptap/extension-list-keymap, @tiptap/extension-ordered-list, @tiptap/extension-paragraph, @tiptap/extension-strike, @tiptap/extension-table, @tiptap/extension-text, @tiptap/extension-underline, @tiptap/extensions, @tiptap/pm, @tiptap/starter-kit, @types/chai, @types/deep-eql, @types/esrecurse, @types/estree, @types/json-schema, @types/node, @types/trusted-types, @types/whatwg-mimetype, @types/ws, @typescript-eslint/eslint-plugin, @typescript-eslint/parser, @typescript-eslint/project-service, @typescript-eslint/scope-manager, @typescript-eslint/tsconfig-utils, @typescript-eslint/type-utils, @typescript-eslint/types, @typescript-eslint/typescript-estree, @typescript-eslint/utils, @typescript-eslint/visitor-keys, @vitest/mocker, @vitest/spy, acorn, acorn-jsx, ajv, assertion-error, balanced-match, brace-expansion, buffer-image-size, cacheable, chai, commander, cross-spawn, debug, deep-is, es-module-lexer, escape-string-regexp, eslint, eslint-config-prettier, estree-walker, fast-deep-equal, fast-json-stable-stringify, fast-levenshtein, fdir, fflate, file-entry-cache, find-up, flat-cache, globals, happy-dom, hashery, hono, hookified, ignore, imurmurhash, is-extglob, is-glob, json-schema-traverse, json-stable-stringify-without-jsonify, katex, keyv, levn, linkify-it, linkifyjs, locate-path, magic-string, markdown-it, mathlive, mdurl, ms, nanoid, natural-compare, node-int64, obug, optionator, orderedmap, p-limit, p-locate, path-exists, path-key, picomatch, postcss, prelude-ls, prettier, prosemirror-changeset, prosemirror-commands, prosemirror-dropcursor, prosemirror-gapcursor, prosemirror-history, prosemirror-inputrules, prosemirror-keymap, prosemirror-markdown, prosemirror-model, prosemirror-schema-list, prosemirror-state, prosemirror-tables, prosemirror-transform, prosemirror-view, punycode, punycode.js, qified, read-excel-file, rolldown, rope-sequence, saxen, shebang-command, shebang-regex, std-env, tinybench, tinyexec, tinyglobby, ts-api-utils, type-check, typescript-eslint, uc.micro, undici-types, unzipper-esm, vite, vite-plugin-singlefile, vitest, w3c-keyname, whatwg-mimetype, why-is-node-running, word-wrap, worker-f, ws, yocto-queue, zod |
 | MPL-2.0 | lightningcss |
 | OFL-1.1 (tikai fonti) | @fontsource/barlow, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, @fontsource/inter, @fontsource/montserrat, @fontsource/nunito, @fontsource/open-sans, @fontsource/roboto, @fontsource/source-serif-4 |
 | PSF-2.0 (tikai izstrādes rīkos) | argparse |

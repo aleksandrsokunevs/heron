@@ -152,7 +152,7 @@ test('a draft opens in a full window with a presenter window', async ({ page, si
     page.waitForEvent('popup'),
     page.getByRole('link', { name: 'Atvērt pilnā logā' }).click(),
   ]);
-  await expect(show.locator('.count')).toHaveText('1 / 13');
+  await expect(show.locator('.count')).toHaveText('2 / 14');
   const [presenter] = await Promise.all([show.waitForEvent('popup'), show.keyboard.press('s')]);
   await expect(presenter.locator('.notes')).toContainText('Laiks');
   await show.keyboard.press('ArrowRight');
