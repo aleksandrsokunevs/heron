@@ -21,6 +21,9 @@ pnpm dev
 Pārlūkā atver adresi, ko parāda `pnpm dev`. Sākumlapā ir gatavās nodarbības un poga jaunas nodarbības veidošanai.
 Redaktorā maina tekstu, formulas, jautājumus un modeļa vērtības, blakus uzreiz redzams rezultāts.
 
+Tekstu un formulas redaktorā veido vizuāli: ar rīkjoslu, tabulām un formulu pogām. Poga **Markdown** vai **LaTeX** parāda
+pierakstu, ko var arī ielīmēt no citurienes. Formulu teksta vidū Markdown pierakstā liek starp dolāra zīmēm: `$K_p$`.
+
 Melnraksti glabājas tikai tajā pārlūkā, kurā tie veidoti. Tos pārnes ar avota failu (JSON): redaktorā lejupielādē,
 citā datorā atver sākumlapā. Attēlus redaktors vēl neprot pievienot; nodarbību ar attēliem eksportē ar komandrindu.
 
@@ -45,6 +48,20 @@ Taustiņi prezentācijā:
 | **Esc** | slaidu pārskats; tur var arī izdrukāt 1 vai 4 slaidus lapā |
 
 Pilnekrānā pirmais **Esc** nospiediens beidz pilnekrānu, otrais atver pārskatu.
+
+## Skolas zīmols
+
+Sākumlapas poga **Skolas zīmols** atver logo, krāsu un fontu izvēli. Zīmolu saņem visi priekšskatījumi un lejupielādētie
+faili, bet nodarbības avota failā tā nav, tāpēc to pašu nodarbību var izmantot cita skola. Ja skolas krāsa ir pārāk gaiša,
+tekstam automātiski ņem tumšāku toni. Grafiku krāsas zīmols nemaina.
+
+Zīmols glabājas pārlūkā. Uz citu datoru to pārnes ar zīmola failu, un to pašu failu saprot arī komandrinda:
+
+```bash
+pnpm heron export examples/pid-ievads.json --brand skolas-zimols.json -o dist
+```
+
+Fonts failu palielina par 100–200 KB. Savu fontu pievieno tikai tad, ja tā licence ļauj to izplatīt dokumentā.
 
 ### Eksports ar komandrindu
 

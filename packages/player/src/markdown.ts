@@ -1,3 +1,4 @@
+import katex from 'katex';
 import MarkdownIt from 'markdown-it';
 import type { Assets } from './embed.ts';
 
@@ -6,6 +7,20 @@ const markdown = new MarkdownIt({ html: false, linkify: false, typographer: fals
 
 const defaultValidate = markdown.validateLink.bind(markdown);
 markdown.validateLink = (url) => defaultValidate(url) || /^data:image\/svg\+xml[;,]/i.test(url);
+
+/**
+ * A formula within the text: `$K_p$`. As in Pandoc, there is no space inside next to the dollar
+ * signs and no digit after the second one, so "5 $ un 10 $" and "$5 un $10" stay text.
+ */
+markdown.inline.ruler.after('escape', 'math_inline', (state, silent) => {
+  const match = /^\$(?![\s$])((?:\\.|[^\\$\n])*?)(?<!\s)\$(?!\d)/.exec(state.src.slice(state.pos));
+  if (!match?.[1]) return false;
+  if (!silent) state.push('math_inline', 'math', 0).content = match[1];
+  state.pos += match[0].length;
+  return true;
+});
+markdown.renderer.rules['math_inline'] = (tokens, index) =>
+  katex.renderToString(tokens[index]?.content ?? '', { throwOnError: false });
 
 const renderToken = markdown.renderer.renderToken.bind(markdown.renderer);
 
@@ -38,10 +53,18 @@ export function renderMarkdown(source: string, assets: Assets = {}): string {
 
 export const parseMarkdown = (source: string) => markdown.parse(source, {});
 
+const inlineTokens = (source: string) =>
+  parseMarkdown(source).flatMap((token) => token.children ?? []);
+
+/** LaTeX of the formulas within the text. */
+export const inlineFormulas = (source: string): string[] =>
+  inlineTokens(source)
+    .filter((token) => token.type === 'math_inline')
+    .map((token) => token.content);
+
 /** Image sources used in the text, exactly as the renderer will look them up. */
 export function imageSources(source: string): string[] {
-  return parseMarkdown(source)
-    .flatMap((token) => token.children ?? [])
+  return inlineTokens(source)
     .filter((token) => token.type === 'image')
     .map((token) => String(token.attrGet('src') ?? ''));
 }

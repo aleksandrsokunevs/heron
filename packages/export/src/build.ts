@@ -1,5 +1,6 @@
 // Safe for the browser: the editor builds files with the same code as the command line.
 import { embedBrand, embedLesson, type Assets } from '@heron/player/embed';
+import { inlineFormulas } from '@heron/player/markdown';
 import { lessonFor, type Brand, type Lesson, type LessonIssue, type Target } from '@heron/schema';
 import katex from 'katex';
 import { t } from './messages.ts';
@@ -56,12 +57,18 @@ export function checkContent(lesson: Lesson, targets: readonly Target[]): Lesson
   }
   lesson.pages.forEach((page, p) => {
     page.blocks.forEach((block, b) => {
-      if (block.type !== 'formula') return;
-      try {
-        katex.renderToString(block.latex, { displayMode: true, throwOnError: true });
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error);
-        issues.push({ path: `pages[${p}].blocks[${b}].latex`, message: t('formula', { reason }) });
+      const path = `pages[${p}].blocks[${b}]`;
+      const check = (field: string, latex: string) => {
+        try {
+          katex.renderToString(latex, { displayMode: true, throwOnError: true });
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          issues.push({ path: `${path}.${field}`, message: t('formula', { reason }) });
+        }
+      };
+      if (block.type === 'formula') check('latex', block.latex);
+      if ('markdown' in block) {
+        for (const latex of inlineFormulas(block.markdown)) check('markdown', latex);
       }
     });
   });

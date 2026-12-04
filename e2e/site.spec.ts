@@ -32,7 +32,12 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
 
   await page.getByRole('button', { name: '1. Jauna lapa' }).click();
   await page.getByLabel('Nosaukums', { exact: true }).fill('Spiediens');
-  await page.locator('.block.text textarea').fill('Spiediens ir **spēks** uz laukumu.');
+  await page.locator('.block.text .ProseMirror').click();
+  await page.keyboard.type('Spiediens ir ');
+  await page.keyboard.press('Control+b');
+  await page.keyboard.type('spēks');
+  await page.keyboard.press('Control+b');
+  await page.keyboard.type(' uz laukumu.');
   await expect(preview(page).locator('strong')).toHaveText('spēks');
 
   await page.locator('[data-add=quiz]').click();

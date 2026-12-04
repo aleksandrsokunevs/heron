@@ -186,7 +186,9 @@ export class HeronEditor extends LitElement {
     await this.updateComplete;
     const block = [...this.querySelectorAll('.block')].at(-1);
     block?.scrollIntoView({ block: 'nearest' });
-    block?.querySelector<HTMLElement>('.body :is(textarea, select)')?.focus();
+    block
+      ?.querySelector<HTMLElement>('.body :is(heron-rich-text, heron-formula, textarea, select)')
+      ?.focus();
   }
 
   private async download(target: Target): Promise<void> {

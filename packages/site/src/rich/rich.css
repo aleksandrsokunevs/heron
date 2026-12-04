@@ -1,0 +1,105 @@
+heron-rich-text,
+heron-formula {
+  display: block;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem;
+  padding: 0.25rem;
+  border: 1px solid #7d8a97;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--panel);
+}
+.editor .toolbar button {
+  min-width: 1.9rem;
+  padding: 0.2rem 0.35rem;
+  border-color: transparent;
+  background: none;
+  font-size: 0.95rem;
+}
+.editor .toolbar button:hover {
+  background: #dde4eb;
+}
+.editor .toolbar button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #fff;
+  color: var(--accent);
+}
+.toolbar .source {
+  margin-left: auto;
+}
+.rich > .toolbar {
+  position: sticky;
+  z-index: 1;
+  top: -1px;
+}
+.editor :is(.rich, .formula-input) textarea,
+.editor-place .text,
+math-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #7d8a97;
+  border-radius: 0 0 4px 4px;
+  background: #fff;
+}
+math-field {
+  display: block;
+  font-size: 1.4rem;
+}
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+.editor-place .text:focus,
+math-field:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.editor-place .text :is(p, li) {
+  max-width: none;
+}
+.editor-place .text :is(p, ul, ol, table, h3, h4) {
+  margin-block: 0 0.7rem;
+}
+.editor-place .text :is(td, th, li) p {
+  margin: 0;
+}
+.editor-place .math {
+  padding: 0 0.15em;
+  border-radius: 3px;
+  background: #e9eef9;
+  cursor: pointer;
+}
+.editor-place .math.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+.rich .panel:focus {
+  outline: none;
+}
+.rich .panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.rich form.panel {
+  flex-direction: row;
+  margin: 0;
+  border-radius: 0;
+}
+.rich .panel heron-formula {
+  width: 100%;
+}
+.rich > small {
+  display: block;
+  margin-top: 0.25rem;
+}

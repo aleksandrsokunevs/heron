@@ -6,6 +6,9 @@ import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { withField } from '../edit.ts';
 import { t } from '../messages.ts';
+import type { FormulaChangeEvent } from '../rich/formula-input.ts';
+import '../rich/rich-text.ts';
+import type { RichTextEvent } from '../rich/rich-text.ts';
 
 /** `field` names what was changed, so that typing in one field is undone in one step. */
 export type Change<T> = (value: T, field: string) => void;
@@ -28,22 +31,10 @@ export function textField(
   </label>`;
 }
 
-export function textArea(
-  label: string,
-  value: string,
-  change: (value: string) => void,
-  hint = '',
-  className = '',
-) {
+function textArea(label: string, value: string, change: (value: string) => void) {
   return html`<label class="field">
     <span>${label}</span>
-    <textarea
-      rows="2"
-      class=${className}
-      .value=${live(value)}
-      @input=${(e: Event) => change(valueOf(e))}
-    ></textarea>
-    ${hint ? html`<small>${hint}</small>` : nothing}
+    <textarea rows="2" .value=${live(value)} @input=${(e: Event) => change(valueOf(e))}></textarea>
   </label>`;
 }
 
@@ -51,20 +42,17 @@ export function renderBlockForm(block: Block, change: Change<Block>) {
   switch (block.type) {
     case 'text':
     case 'teacherNote':
-      return textArea(
-        t('field.markdown'),
-        block.markdown,
-        (markdown) => change({ ...block, markdown }, 'markdown'),
-        t('block.textHint'),
-      );
+      return html`<heron-rich-text
+        .value=${block.markdown}
+        .label=${t('field.markdown')}
+        @heron-text=${(e: RichTextEvent) => change({ ...block, markdown: e.detail }, 'markdown')}
+      ></heron-rich-text>`;
     case 'formula':
-      return textArea(
-        t('field.latex'),
-        block.latex,
-        (latex) => change({ ...block, latex }, 'latex'),
-        t('block.latexHint'),
-        'code',
-      );
+      return html`<heron-formula
+        .latex=${block.latex}
+        .label=${t('field.latex')}
+        @heron-formula=${(e: FormulaChangeEvent) => change({ ...block, latex: e.detail }, 'latex')}
+      ></heron-formula>`;
     case 'quiz':
       return renderQuizForm(block, change);
     case 'model':

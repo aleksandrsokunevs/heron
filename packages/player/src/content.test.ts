@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { embedLesson } from './embed.ts';
-import { imageSources, renderMarkdown } from './markdown.ts';
+import { imageSources, inlineFormulas, renderMarkdown } from './markdown.ts';
 import { lesson } from './test-lesson.ts';
 
 describe('markdown', () => {
@@ -30,5 +30,18 @@ describe('embedLesson', () => {
     expect(html).not.toContain('</script><b>');
     const json = /id="heron-data">(.*?)<\/script>/s.exec(html)?.[1] as string;
     expect(JSON.parse(json).lesson.title).toBe(title);
+  });
+});
+
+describe('formulas within the text', () => {
+  it('are recognised, and prices are not', () => {
+    expect(inlineFormulas('Ja $K_p$ ir $\\frac{1}{2}$, tad…')).toEqual(['K_p', '\\frac{1}{2}']);
+    for (const text of ['5 $ un 10 $', '$5 un $10', '\\$x$', '`$x$`', '$ x $', '$$']) {
+      expect(inlineFormulas(text)).toEqual([]);
+    }
+  });
+
+  it('are shown with KaTeX', () => {
+    expect(renderMarkdown('Ja $K_p$')).toContain('class="katex"');
   });
 });
