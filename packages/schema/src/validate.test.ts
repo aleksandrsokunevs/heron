@@ -134,6 +134,22 @@ describe('validateLesson', () => {
     expect(issuesOf(change)).toEqual([expected]);
   });
 
+  it.each<[object, string[]]>([
+    [{ kp: { max: 10 } }, []],
+    [{ kp: { max: 60 } }, ['pages[1].blocks[0].ranges.kp.max: jābūt 0–50']],
+    [{ kp: { min: 5, max: 3 } }, ['pages[1].blocks[0].ranges.kp: min jābūt mazākam par max']],
+    [{ kx: { max: 3 } }, ['pages[1].blocks[0].ranges: nezināms lauks: kx']],
+    [
+      { kp: { max: 1 }, tau: { min: 6 } },
+      [
+        'pages[1].blocks[0].ranges.kp: sākuma vērtība 2 ir ārpus slīdņa robežām 0–1',
+        'pages[1].blocks[0].ranges.tau: sākuma vērtība 5 ir ārpus slīdņa robežām 6–100',
+      ],
+    ],
+  ])('checks slider ranges: %j', (ranges, expected) => {
+    expect(issuesOf((l) => (l.pages[1].blocks[0].ranges = ranges))).toEqual(expected);
+  });
+
   it('reports an unknown locked parameter', () => {
     const [issue] = issuesOf((l) => (l.pages[1].blocks[0].locked = ['kx']));
     expect(issue).toMatch(/^pages\[1\]\.blocks\[0\]\.locked\[0\]: jābūt vienam no: "kp"/);

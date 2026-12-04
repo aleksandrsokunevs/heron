@@ -223,6 +223,172 @@
                           "duration"
                         ]
                       }
+                    },
+                    "ranges": {
+                      "type": "object",
+                      "properties": {
+                        "kp": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "ki": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "kd": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "plantGain": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 10
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 10
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "tau": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 100
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 100
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "deadTime": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 50
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "setpoint": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 100
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 100
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "uMin": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": -1000,
+                              "maximum": 0
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": -1000,
+                              "maximum": 0
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "uMax": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "duration": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000
+                            },
+                            "max": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [

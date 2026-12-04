@@ -34,7 +34,8 @@ Page { id: string; title: string; blocks: Block[] }   // id "presenter" ir rezer
 Block = { id: string } & (                         // id obligāts, unikāls visā nodarbībā
   | { type: "text"; markdown: string }
   | { type: "formula"; latex: string }            // KaTeX, iekļauts failā
-  | { type: "model"; model: "pid-step"; version: 1; config: object; locked?: string[] }
+  | { type: "model"; model: "pid-step"; version: 1; config: object; locked?: string[];
+      ranges?: { [parametrs]: { min?: number; max?: number } } }   // šaurākas slīdņu robežas šai nodarbībai
   | { type: "quiz"; question: string; options: string[]; correct: number; explanation: string }
   | { type: "teacherNote"; markdown: string }      // redzams tikai prezentētāja skatā
 )
@@ -91,6 +92,7 @@ Konfigurācija (Zod, ar noklusējumiem un robežām):
 
 ### UI komponents
 
+- `ranges` sašaurina slīdņa un skaitļa lauka robežas (modeļa robežu ietvaros; sākuma vērtībai jābūt iekšā).
 - Slīdņi + skaitļa lauks katram neslēgtajam (`locked`) parametram; latviski nosaukumi un mērvienības.
 - Grafiks: y(t) un sp(t), pēc izvēles u(t) otrā asī; uzreiz pārzīmējas, mainot parametru (< 50 ms).
 - Rādītāji zem grafika: pārregulēšana %, kāpuma laiks, nostabilizēšanās laiks, nostabilizētā kļūda.

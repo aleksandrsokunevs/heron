@@ -16,6 +16,15 @@ export const PID_PARAMS = {
 export type PidParam = keyof typeof PID_PARAMS;
 export const PID_PARAM_NAMES = Object.keys(PID_PARAMS) as PidParam[];
 
+export type ParamRange = { min?: number | undefined; max?: number | undefined };
+/** Narrower limits chosen by the lesson, so that the useful values fill the whole slider. */
+export type PidRanges = { [K in PidParam]?: ParamRange | undefined };
+
+export function paramLimits(name: PidParam, ranges: PidRanges = {}): { min: number; max: number } {
+  const { min, max } = PID_PARAMS[name];
+  return { min: ranges[name]?.min ?? min, max: ranges[name]?.max ?? max };
+}
+
 /** "closed": PID loop. "open": plant only, its input is `setpoint`. */
 export type PidMode = 'closed' | 'open';
 

@@ -44,7 +44,7 @@ const dictionary = {
   'describe.params': 'Parametri (noklusējums; robežas):',
   'describe.defaultDuration': '10·tau + deadTime, ne vairāk par {max}',
   'describe.locked':
-    'Laukā "locked" uzskaita parametrus, kurus skolēns nedrīkst mainīt. uMin jābūt mazākam par uMax.',
+    'Laukā "locked" uzskaita parametrus, kurus skolēns nedrīkst mainīt. Laukā "ranges" var sašaurināt slīdņu robežas, piemēram, {"kp": {"max": 10}}; sākuma vērtībai jābūt šajās robežās. uMin jābūt mazākam par uMax.',
 };
 
 export const t = createTranslator(dictionary);

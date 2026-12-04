@@ -1,4 +1,9 @@
-import { pidConfigSchema, pidParamSchema } from '@heron/models/pid/schema';
+import {
+  pidConfigSchema,
+  pidParamSchema,
+  pidRangesSchema,
+  valuesOutsideRanges,
+} from '@heron/models/pid/schema';
 import { z } from 'zod';
 import { t } from './messages.ts';
 
@@ -12,14 +17,22 @@ const textBlock = z.strictObject({ id, type: z.literal('text'), markdown: text }
 const formulaBlock = z.strictObject({ id, type: z.literal('formula'), latex: text });
 const teacherNoteBlock = z.strictObject({ id, type: z.literal('teacherNote'), markdown: text });
 
-const modelBlock = z.strictObject({
-  id,
-  type: z.literal('model'),
-  model: z.literal('pid-step'),
-  version: z.literal(1),
-  config: pidConfigSchema,
-  locked: z.array(pidParamSchema).optional(),
-});
+const modelBlock = z
+  .strictObject({
+    id,
+    type: z.literal('model'),
+    model: z.literal('pid-step'),
+    version: z.literal(1),
+    config: pidConfigSchema,
+    locked: z.array(pidParamSchema).optional(),
+    /** Narrower slider limits for this lesson. */
+    ranges: pidRangesSchema.optional(),
+  })
+  .superRefine((block, ctx) => {
+    for (const { name, message } of valuesOutsideRanges(block.config, block.ranges ?? {})) {
+      ctx.addIssue({ code: 'custom', path: ['ranges', name], message });
+    }
+  });
 
 const quizBlock = z
   .strictObject({

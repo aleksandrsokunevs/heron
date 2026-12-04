@@ -19,6 +19,7 @@ import type { QuizAnswerEvent } from './quiz.ts';
 import { formatHash, parseHash, type Route } from './routing.ts';
 
 const NOTHING_LOCKED: never[] = [];
+const FULL_RANGES = {};
 
 /** Keys typed into a field, or used by a slider or radio button, belong to that control. */
 function isControl(event: KeyboardEvent): boolean {
@@ -289,6 +290,7 @@ export class HeronPlayer extends LitElement {
         return html`<heron-pid-step
           .config=${block.config}
           .locked=${block.locked ?? NOTHING_LOCKED}
+          .ranges=${block.ranges ?? FULL_RANGES}
         ></heron-pid-step>`;
       case 'quiz':
         return html`<heron-quiz

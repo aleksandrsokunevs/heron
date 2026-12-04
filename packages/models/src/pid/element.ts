@@ -3,11 +3,13 @@ import { extent, linearScale, linePath, niceTicks } from '../chart.ts';
 import { formatNumber } from '../i18n.ts';
 import {
   PID_PARAM_NAMES,
+  paramLimits,
   PID_PARAMS,
   resolvePidConfig,
   type PidConfig,
   type PidConfigInput,
   type PidParam,
+  type PidRanges,
 } from './config.ts';
 import { describePidStep } from './describe.ts';
 import { PARAM_TEXT, t } from './messages.ts';
@@ -60,6 +62,7 @@ export class HeronPidStep extends LitElement {
   static override properties = {
     config: { type: Object },
     locked: { type: Array },
+    ranges: { type: Object },
     current: { state: true },
     frozen: { state: true },
     showOutput: { state: true },
@@ -70,6 +73,8 @@ export class HeronPidStep extends LitElement {
   declare config: PidConfigInput;
   /** Parameters the learner cannot change. */
   declare locked: readonly PidParam[];
+  /** Narrower slider limits from the lesson. */
+  declare ranges: PidRanges;
   declare private current: PidConfig;
   declare private frozen: PidSeries | null;
   declare private showOutput: boolean;
@@ -83,6 +88,7 @@ export class HeronPidStep extends LitElement {
     super();
     this.config = {};
     this.locked = [];
+    this.ranges = {};
     this.current = resolvePidConfig();
     this.frozen = null;
     this.showOutput = false;
@@ -125,7 +131,7 @@ export class HeronPidStep extends LitElement {
 
   private setParam(name: PidParam, value: number): void {
     if (this.locked.includes(name) || !Number.isFinite(value)) return;
-    const { min, max } = PID_PARAMS[name];
+    const { min, max } = paramLimits(name, this.ranges);
     const next = { ...this.current, [name]: Math.min(max, Math.max(min, value)) };
     if (next.uMin < next.uMax) this.current = next;
   }
@@ -139,7 +145,7 @@ export class HeronPidStep extends LitElement {
   /** While typing, only complete in-range values are applied, so the text is never rewritten. */
   private onNumberInput(name: PidParam, event: Event): void {
     const value = (event.target as HTMLInputElement).valueAsNumber;
-    const { min, max } = PID_PARAMS[name];
+    const { min, max } = paramLimits(name, this.ranges);
     if (value >= min && value <= max) this.setParam(name, value);
   }
 
@@ -236,7 +242,8 @@ export class HeronPidStep extends LitElement {
   }
 
   private renderControl(name: PidParam) {
-    const { min, max, step } = PID_PARAMS[name];
+    const { step } = PID_PARAMS[name];
+    const { min, max } = paramLimits(name, this.ranges);
     const { unit } = PARAM_TEXT[name];
     const label = this.labelFor(name);
     const value = String(this.current[name]);

@@ -1,4 +1,10 @@
-import { resolvePidConfig, simulatePidStep, type PidConfigInput } from '@heron/models/pid';
+import {
+  paramLimits,
+  resolvePidConfig,
+  simulatePidStep,
+  type PidConfigInput,
+  type PidParam,
+} from '@heron/models/pid';
 import { validateLesson, type Lesson } from '@heron/schema';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
@@ -13,6 +19,12 @@ function run(modelId: string, change: PidConfigInput) {
   if (block?.type !== 'model') throw new Error(`No model ${modelId}`);
   const changed = Object.keys(change);
   expect(block.locked?.filter((name) => changed.includes(name))).toEqual([]);
+  // The learner must be able to set every value that the text mentions.
+  for (const name of changed as PidParam[]) {
+    const { min, max } = paramLimits(name, block.ranges);
+    expect(change[name]).toBeGreaterThanOrEqual(min);
+    expect(change[name]).toBeLessThanOrEqual(max);
+  }
   return simulatePidStep(resolvePidConfig({ ...block.config, ...change }));
 }
 

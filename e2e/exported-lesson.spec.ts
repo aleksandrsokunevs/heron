@@ -65,6 +65,7 @@ test('moving the Kp slider by keyboard redraws the curve and the metrics', async
   const before = await curve.getAttribute('d');
 
   const slider = model(page).getByRole('slider', { name: 'Proporcionālais koeficients' });
+  await expect(slider).toHaveAttribute('max', '10');
   await slider.focus();
   for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveValue('4');

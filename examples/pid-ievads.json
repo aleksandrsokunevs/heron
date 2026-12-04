@@ -58,7 +58,16 @@
             "setpoint": 1,
             "duration": 40
           },
-          "locked": ["deadTime", "setpoint", "duration"]
+          "locked": ["deadTime", "setpoint", "duration"],
+          "ranges": {
+            "plantGain": {
+              "max": 3
+            },
+            "tau": {
+              "min": 1,
+              "max": 20
+            }
+          }
         },
         {
           "id": "jautajums-tau",
@@ -119,7 +128,12 @@
             "uMin",
             "uMax",
             "duration"
-          ]
+          ],
+          "ranges": {
+            "kp": {
+              "max": 10
+            }
+          }
         },
         {
           "id": "jautajums-p",
@@ -170,7 +184,15 @@
             "setpoint": 1,
             "duration": 40
           },
-          "locked": ["kd", "plantGain", "tau", "deadTime", "setpoint", "uMin", "uMax", "duration"]
+          "locked": ["kd", "plantGain", "tau", "deadTime", "setpoint", "uMin", "uMax", "duration"],
+          "ranges": {
+            "kp": {
+              "max": 5
+            },
+            "ki": {
+              "max": 2
+            }
+          }
         },
         {
           "id": "jautajums-i",
@@ -225,7 +247,12 @@
             "uMin",
             "uMax",
             "duration"
-          ]
+          ],
+          "ranges": {
+            "kp": {
+              "max": 6
+            }
+          }
         },
         {
           "id": "jautajums-aizkave",

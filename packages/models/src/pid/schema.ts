@@ -1,10 +1,20 @@
 import { z } from 'zod';
 import { createTranslator, formatNumber } from '../i18n.ts';
-import { PID_PARAM_NAMES, PID_PARAMS, resolvePidConfig, type PidParam } from './config.ts';
+import {
+  paramLimits,
+  PID_PARAM_NAMES,
+  PID_PARAMS,
+  resolvePidConfig,
+  type PidConfigInput,
+  type PidParam,
+  type PidRanges,
+} from './config.ts';
 
 const t = createTranslator({
   range: 'jābūt {min}–{max}',
   limits: 'uMin jābūt mazākam par uMax',
+  rangeOrder: 'min jābūt mazākam par max',
+  outside: 'sākuma vērtība {value} ir ārpus slīdņa robežām {min}–{max}',
 });
 
 function param(name: PidParam) {
@@ -33,3 +43,41 @@ export const pidConfigSchema = z
   });
 
 export const pidParamSchema = z.enum(PID_PARAM_NAMES);
+
+function range(name: PidParam) {
+  return z
+    .strictObject({ min: param(name), max: param(name) })
+    .superRefine((value, ctx) => {
+      const { min, max } = paramLimits(name, { [name]: value });
+      if (min >= max) ctx.addIssue({ code: 'custom', message: t('rangeOrder') });
+    })
+    .optional();
+}
+
+export const pidRangesSchema = z.strictObject({
+  kp: range('kp'),
+  ki: range('ki'),
+  kd: range('kd'),
+  plantGain: range('plantGain'),
+  tau: range('tau'),
+  deadTime: range('deadTime'),
+  setpoint: range('setpoint'),
+  uMin: range('uMin'),
+  uMax: range('uMax'),
+  duration: range('duration'),
+});
+
+/** The initial values, including defaults, must be reachable with the narrowed sliders. */
+export function valuesOutsideRanges(
+  input: PidConfigInput,
+  ranges: PidRanges,
+): { name: PidParam; message: string }[] {
+  const config = resolvePidConfig(input);
+  return PID_PARAM_NAMES.flatMap((name) => {
+    const { min, max } = paramLimits(name, ranges);
+    const value = config[name];
+    if (!ranges[name] || min >= max || (value >= min && value <= max)) return [];
+    const text = { value: formatNumber(value), min: formatNumber(min), max: formatNumber(max) };
+    return [{ name, message: t('outside', text) }];
+  });
+}

@@ -71,6 +71,17 @@ describe('<heron-pid-step>', () => {
     expect(m.slider('kp').value).toBe('50');
   });
 
+  it('uses the narrower limits of the lesson', async () => {
+    const m = await mount({ kp: 1 });
+    m.element.ranges = { kp: { max: 10 } };
+    await m.element.updateComplete;
+    expect([m.slider('kp').min, m.slider('kp').max]).toEqual(['0', '10']);
+    expect(m.number('kp').max).toBe('10');
+    await m.set(m.number('kp'), '20', 'change');
+    expect(m.number('kp').value).toBe('10');
+    expect(m.slider('ki').max).toBe('20');
+  });
+
   it('reset returns to the lesson values', async () => {
     const m = await mount({ kp: 2 });
     const before = m.curve();
