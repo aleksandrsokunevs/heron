@@ -566,6 +566,9 @@ export const t = createTranslator({
   'models.save': 'Saglabāt',
   'models.saved': 'Saglabāts.',
   'models.cancel': 'Aizvērt',
+  'models.back': '‹ Modeļi',
+  'models.search': 'Meklēt modeļos',
+  'models.noneFound': 'Nekas neatbilst meklētajam.',
   'models.assistant': 'AI palīgs',
   'models.assistantNote':
     'Apraksti, kas modelim jārāda. Heron sagatavos uzdevumu jebkuram AI (ChatGPT, Gemini, Claude u.c.) ar faila formātu, paraugu un prasību pēc testiem. Iekopē to AI sarunā un atbildi ielīmē zemāk.',

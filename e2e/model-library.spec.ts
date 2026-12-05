@@ -36,6 +36,15 @@ test('a model is made with an AI chat, checked, saved and used in a lesson', asy
   await expect(editor.locator('heron-custom [data-metric=tau] dd')).toHaveText('1 s');
   await editor.getByRole('button', { name: 'Saglabāt' }).click();
   await expect(editor.getByText('Saglabāts.')).toBeVisible();
+  // The editor has its own address, so a reload opens the same model.
+  await expect(page).toHaveURL(/models\.html#(?!jauns)[\w-]+$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mana RC ķēde');
+  await page.getByRole('link', { name: '‹ Modeļi' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modeļu bāze');
+  await expect(page).toHaveURL(/models\.html$/);
+  // Own models come before the built-in ones.
+  await expect(page.locator('main h2')).toHaveText(['Mani modeļi', 'Iebūvētie modeļi']);
   const mine = page.locator('section[aria-labelledby=mine]');
   await expect(mine.getByText('Mana RC ķēde')).toBeVisible();
   await expect(mine.getByLabel('Rādīt redaktorā: Mana RC ķēde')).toBeChecked();
@@ -89,11 +98,14 @@ test('the editor offers only the models that the teacher has chosen', async ({ p
 test('a model that needs a change of the engine can be requested', async ({ page, site }) => {
   await page.goto(`${site}models.html`);
   await page.getByRole('button', { name: 'Pieprasīt modeli' }).click();
-  const form = page.locator('.model-request');
+  const form = page.getByRole('dialog', { name: 'Pieprasīt modeli' });
   await form.getByLabel('Kas modelim jārāda').fill('Tranzistors kā slēdzis ar LED.');
   await form.getByLabel('Ko skolēnam jāvar mainīt?').fill('Bāzes rezistoru.');
   await form.getByRole('button', { name: 'Sūtīt pieprasījumu' }).click();
   await expect(form.getByText('Paldies! Pieprasījums ir nosūtīts.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pieprasīt modeli' })).toBeFocused();
   const [request] = (await (await page.request.get(`${site}api/feedback`)).json()) as {
     kind: string;
     page: string;
@@ -120,4 +132,28 @@ test('the library of models fits a phone', async ({ page, site }) => {
   await makeModel(page, site);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(wide).toBeLessThanOrEqual(375);
+});
+
+test('many models can be searched', async ({ page, site }) => {
+  const titles = ['Ūdens tvertne', 'Spiediena krišana', 'Sūknis', 'Vārsts', 'Motors'];
+  for (const [i, title] of [
+    ...titles,
+    'Ventilators',
+    'Krāsns',
+    'Siltummainis',
+    'Lifts',
+  ].entries()) {
+    const response = await page.request.post(`${site}api/models`, {
+      data: { file: { ...tank, id: `m-${i}`, title } },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  await page.goto(`${site}models.html`);
+  const names = page.locator('section[aria-labelledby=mine] strong');
+  await expect(names).toHaveCount(9);
+  const search = page.getByRole('searchbox', { name: 'Meklēt modeļos' });
+  await search.fill('udens');
+  await expect(names).toHaveText(['Ūdens tvertne']);
+  await search.fill('nekas');
+  await expect(page.getByText('Nekas neatbilst meklētajam.')).toBeVisible();
 });

@@ -48,17 +48,47 @@
   gap: 0.35rem;
   margin-right: 0.5rem;
 }
-.model-editor,
-.model-request {
-  margin: 1.5rem 0 2.5rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--raised);
+.model-editor {
+  padding: var(--space-6) 0 var(--space-12);
 }
-.model-editor h2,
-.model-request h2 {
-  margin-top: 0;
+.model-editor .back {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+}
+.model-editor h1 {
+  margin: 0 0 var(--space-4);
+  font-size: 2rem;
+}
+.models-page .search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.models-page .search input {
+  flex: 0 1 22rem;
+}
+dialog.model-request {
+  box-sizing: border-box;
+  width: min(40rem, 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: var(--space-6);
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: inherit;
+}
+dialog.model-request::backdrop {
+  background: rgb(31 42 55 / 45%);
+}
+dialog.model-request h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.4rem;
+}
+dialog.model-request .buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
 }
 .model-columns {
   display: grid;

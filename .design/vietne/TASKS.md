@@ -82,7 +82,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Tas pats paraugs Maniem modeļiem, Avotiem un Atsauksmēm.
   - Gatavs, kad jauns konts pirmajā skatā redz nākamo soli bez ritināšanas 1280×800.
   - _Jauns paraugs. Atkarīgs no: parauga kartīte._
-- [ ] **Modeļu lapas pārkārtošana un modeļa skats**:
+- [x] **Modeļu lapas pārkārtošana un modeļa skats**:
   - Secība: galva (Jauns modelis, Importēt failu, Pieprasīt modeli) → Mani modeļi → Kopīgotie → Iebūvētie.
   - Meklēšana, ja maniem un kopīgotajiem kopā > 8.
   - Modeļa redaktors kā skats `#jauns` / `#{id}` ar "‹ Modeļi" un `hashchange`; AI palīgs salokāms, jaunam modelim atvērts.

@@ -21,6 +21,12 @@ import {
 import { saveJson } from '../download.ts';
 import '../bar/bar.ts';
 import { t } from '../messages.ts';
+import { plain } from '../plain.ts';
+
+/** The address of the editor for a model that is not saved yet. */
+const NEW = 'jauns';
+/** Above this many own and shared models the lists get a search field. */
+const SEARCH_FROM = 9;
 
 const BUILT_IN = MODEL_IDS.filter((id) => id !== 'custom');
 const AREAS = ['control', 'pneumatics', 'electronics', 'mechanics', 'common'] as const;
@@ -43,6 +49,7 @@ export class HeronModels extends LitElement {
     request: { state: true },
     message: { state: true },
     notice: { state: true },
+    query: { state: true },
   };
 
   declare private library: ModelLibrary | null;
@@ -54,6 +61,7 @@ export class HeronModels extends LitElement {
   declare private request: { what: string; params: string; why: string; sent: boolean };
   declare private message: string;
   declare private notice: string;
+  declare private query: string;
   private parsed: { text: string; result: Parsed } | null = null;
 
   constructor() {
@@ -67,6 +75,7 @@ export class HeronModels extends LitElement {
     this.request = { what: '', params: '', why: '', sent: false };
     this.message = '';
     this.notice = '';
+    this.query = '';
   }
 
   protected override createRenderRoot() {
@@ -75,9 +84,48 @@ export class HeronModels extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener('hashchange', this.follow);
     void this.attempt(async () => {
       this.library = await loadModels();
+      this.follow();
     });
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener('hashchange', this.follow);
+  }
+
+  /** The address says which model is open: `#jauns`, `#{id}` or none for the lists. */
+  private readonly follow = (): void => {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (!hash) {
+      this.editing = null;
+      return;
+    }
+    if (hash === NEW) {
+      if (this.editing?.id !== null) this.startNew();
+      return;
+    }
+    if (this.editing?.id === hash) return;
+    const model = this.library?.models.find((m) => m.mine && m.id === hash);
+    if (model) this.open(model.id, fileOf(model));
+    else this.close();
+  };
+
+  /** Back to the lists, without a new entry in the history. */
+  private close(): void {
+    this.editing = null;
+    this.notice = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    void this.updateComplete.then(() => this.querySelector<HTMLElement>('h1')?.focus());
+  }
+
+  private address(id: string | null, replace = false): void {
+    const hash = `#${encodeURIComponent(id ?? NEW)}`;
+    if (location.hash === hash) return;
+    if (replace) history.replaceState(null, '', hash);
+    else history.pushState(null, '', hash);
   }
 
   private async attempt(action: () => Promise<unknown>): Promise<boolean> {
@@ -131,6 +179,7 @@ export class HeronModels extends LitElement {
   }
 
   private open(id: string | null, file: unknown): void {
+    this.address(id);
     this.editing = { id, text: pretty(file) };
     this.prompt = '';
     this.answer = '';
@@ -138,7 +187,7 @@ export class HeronModels extends LitElement {
     this.notice = '';
     this.requesting = false;
     void this.updateComplete.then(() =>
-      this.querySelector<HTMLElement>('.model-editor h2')?.focus(),
+      this.querySelector<HTMLElement>('.model-editor h1')?.focus(),
     );
   }
 
@@ -155,6 +204,7 @@ export class HeronModels extends LitElement {
     try {
       this.open(null, JSON.parse(text));
     } catch (error) {
+      this.address(null);
       this.editing = { id: null, text };
       this.message = t('models.notJson', { problem: (error as Error).message });
     }
@@ -169,6 +219,7 @@ export class HeronModels extends LitElement {
       const saved = editing.id ? await replaceModel(editing.id, value) : await addModel(value);
       this.library = await loadModels();
       this.editing = { id: saved.id, text: editing.text };
+      this.address(saved.id, true);
       this.notice = t('models.saved');
     });
   }
@@ -233,73 +284,77 @@ export class HeronModels extends LitElement {
     if (sent) this.request = { what: '', params: '', why: '', sent: true };
   }
 
+  private get requestDialog(): HTMLDialogElement | null {
+    return this.querySelector('dialog.model-request');
+  }
+
+  private async openRequest(): Promise<void> {
+    this.requesting = true;
+    this.request = { ...this.request, sent: false };
+    await this.updateComplete;
+    this.requestDialog?.showModal();
+  }
+
   protected override render() {
-    const { library } = this;
+    const { library, editing } = this;
     return html`<heron-bar current="models" page="models"></heron-bar>
       <main class="people models-page">
-        <header class="page-head">
-          <h1>${t('models.heading')}</h1>
-          <p>${t('models.intro')}</p>
-          <div class="actions">
-            <button type="button" class="primary" @click=${() => this.startNew()}>
-              ${t('models.new')}
-            </button>
-            <label class="button">
-              ${t('models.import')}
-              <input type="file" accept=".json,application/json" @change=${this.importFile} />
-            </label>
-            <button
-              type="button"
-              @click=${() => {
-                this.requesting = true;
-                this.editing = null;
-                this.request = { ...this.request, sent: false };
-              }}
-            >
-              ${t('models.request')}
-            </button>
-          </div>
-        </header>
-        <p class="wrong" role="alert">${this.message}</p>
-        ${this.editing ? this.renderEditor(this.editing) : nothing}
+        ${
+          editing
+            ? this.renderEditor(editing)
+            : html`<header class="page-head">
+                  <h1 tabindex="-1">${t('models.heading')}</h1>
+                  <p>${t('models.intro')}</p>
+                  <div class="actions">
+                    <button type="button" class="primary" @click=${() => this.startNew()}>
+                      ${t('models.new')}
+                    </button>
+                    <label class="button">
+                      ${t('models.import')}
+                      <input
+                        type="file"
+                        accept=".json,application/json"
+                        @change=${this.importFile}
+                      />
+                    </label>
+                    <button type="button" aria-haspopup="dialog" @click=${() => this.openRequest()}>
+                      ${t('models.request')}
+                    </button>
+                  </div>
+                </header>
+                <p class="wrong" role="alert">${this.message}</p>
+                ${library ? this.renderLists(library) : nothing}`
+        }
         ${this.requesting ? this.renderRequest() : nothing}
-        ${library ? this.renderLists(library) : nothing}
       </main>`;
   }
 
   private renderLists(library: ModelLibrary) {
-    const mine = library.models.filter((m) => m.mine);
-    const others = library.models.filter((m) => !m.mine);
-    const { hidden, picked } = library.choice;
-    return html`<section aria-labelledby="builtin">
-        <h2 id="builtin">${t('models.builtin')}</h2>
-        <p><small>${t('models.builtinNote')}</small></p>
-        ${AREAS.map((area) => {
-          const ids = BUILT_IN.filter((id) => MODELS[id].area === area);
-          if (ids.length === 0) return nothing;
-          return html`<h3>${t(`models.area.${area}`)}</h3>
-            <ul class="model-list">
-              ${ids.map(
-                (id) =>
-                  html`<li>
-                    <label class="pick">
-                      <input
-                        type="checkbox"
-                        .checked=${live(!hidden.includes(id))}
-                        aria-label=${t('models.inMenu', { title: MODELS[id].title })}
-                        @change=${(e: Event) =>
-                          this.toggleBuiltIn(id, (e.target as HTMLInputElement).checked)}
-                      />
-                      <span>
-                        <strong>${MODELS[id].title}</strong>
-                        <small>${t(`models.about.${id}`)}</small>
-                      </span>
-                    </label>
-                  </li>`,
-              )}
-            </ul>`;
-        })}
-      </section>
+    const wanted = plain(this.query.trim());
+    const found = (model: StoredModel) =>
+      !wanted || plain(`${fileOf(model).title} ${fileOf(model).summary}`).includes(wanted);
+    const all = library.models;
+    const mine = all.filter((m) => m.mine);
+    const others = all.filter((m) => !m.mine);
+    const { picked } = library.choice;
+    const list = (models: StoredModel[]) =>
+      models.length === 0
+        ? html`<p>${t('models.noneFound')}</p>`
+        : html`<ul class="model-list">
+            ${models.map((model) => this.renderStored(model, picked.includes(model.id)))}
+          </ul>`;
+    return html`${
+        all.length >= SEARCH_FROM
+          ? html`<label class="search">
+              <span>${t('models.search')}</span>
+              <input
+                type="search"
+                .value=${this.query}
+                @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)}
+              />
+            </label>`
+          : nothing
+      }
       <section aria-labelledby="mine">
         <h2 id="mine">${t('models.mine')}</h2>
         <p><small>${t('models.mineNote')}</small></p>
@@ -311,9 +366,7 @@ export class HeronModels extends LitElement {
                   ${t('models.new')}
                 </button>
               </div>`
-            : html`<ul class="model-list">
-                ${mine.map((model) => this.renderStored(model, picked.includes(model.id)))}
-              </ul>`
+            : list(mine.filter(found))
         }
       </section>
       ${
@@ -321,12 +374,43 @@ export class HeronModels extends LitElement {
           ? html`<section aria-labelledby="shared">
               <h2 id="shared">${t('models.shared')}</h2>
               <p><small>${t('models.sharedNote')}</small></p>
-              <ul class="model-list">
-                ${others.map((model) => this.renderStored(model, picked.includes(model.id)))}
-              </ul>
+              ${list(others.filter(found))}
             </section>`
           : nothing
-      }`;
+      }
+      ${this.renderBuiltIn(library.choice.hidden)}`;
+  }
+
+  private renderBuiltIn(hidden: readonly string[]) {
+    return html`<section aria-labelledby="builtin">
+      <h2 id="builtin">${t('models.builtin')}</h2>
+      <p><small>${t('models.builtinNote')}</small></p>
+      ${AREAS.map((area) => {
+        const ids = BUILT_IN.filter((id) => MODELS[id].area === area);
+        if (ids.length === 0) return nothing;
+        return html`<h3>${t(`models.area.${area}`)}</h3>
+          <ul class="model-list">
+            ${ids.map(
+              (id) =>
+                html`<li>
+                  <label class="pick">
+                    <input
+                      type="checkbox"
+                      .checked=${live(!hidden.includes(id))}
+                      aria-label=${t('models.inMenu', { title: MODELS[id].title })}
+                      @change=${(e: Event) =>
+                        this.toggleBuiltIn(id, (e.target as HTMLInputElement).checked)}
+                    />
+                    <span>
+                      <strong>${MODELS[id].title}</strong>
+                      <small>${t(`models.about.${id}`)}</small>
+                    </span>
+                  </label>
+                </li>`,
+            )}
+          </ul>`;
+      })}
+    </section>`;
   }
 
   private renderStored(model: StoredModel, inMenu: boolean) {
@@ -387,7 +471,17 @@ export class HeronModels extends LitElement {
     const problems = check && !check.ok ? check.problems : [];
     const title = check?.file?.title ?? t('models.editingNew');
     return html`<section class="model-editor" aria-labelledby="editing">
-      <h2 id="editing" tabindex="-1">${title}</h2>
+      <a
+        class="back"
+        href=${location.pathname}
+        @click=${(e: Event) => {
+          e.preventDefault();
+          this.close();
+        }}
+        >${t('models.back')}</a
+      >
+      <h1 id="editing" tabindex="-1">${title}</h1>
+      <p class="wrong" role="alert">${this.message}</p>
       <div class="model-columns">
         <div>
           <label class="field">
@@ -419,9 +513,7 @@ export class HeronModels extends LitElement {
             }
           </div>
           <div class="buttons">
-            <button type="button" @click=${() => (this.editing = null)}>
-              ${t('models.cancel')}
-            </button>
+            <button type="button" @click=${() => this.close()}>${t('models.cancel')}</button>
             <button
               type="button"
               ?disabled=${!check?.ok}
@@ -454,7 +546,7 @@ export class HeronModels extends LitElement {
   }
 
   private renderAssistant(editing: Editing) {
-    return html`<details class="assistant" open>
+    return html`<details class="assistant" ?open=${editing.id === null}>
       <summary>${t('models.assistant')}</summary>
       <p><small>${t('models.assistantNote')}</small></p>
       <label class="field">
@@ -506,7 +598,11 @@ export class HeronModels extends LitElement {
     const set = (field: 'what' | 'params' | 'why') => (e: Event) => {
       this.request = { ...request, [field]: (e.target as HTMLTextAreaElement).value };
     };
-    return html`<section class="model-request" aria-labelledby="request">
+    return html`<dialog
+      class="model-request"
+      aria-labelledby="request"
+      @close=${() => (this.requesting = false)}
+    >
       <h2 id="request">${t('models.requestHeading')}</h2>
       ${
         request.sent
@@ -533,7 +629,7 @@ export class HeronModels extends LitElement {
               </label>`
       }
       <div class="buttons">
-        <button type="button" @click=${() => (this.requesting = false)}>
+        <button type="button" @click=${() => this.requestDialog?.close()}>
           ${t('models.cancel')}
         </button>
         ${
@@ -549,7 +645,7 @@ export class HeronModels extends LitElement {
               </button>`
         }
       </div>
-    </section>`;
+    </dialog>`;
   }
 }
 
