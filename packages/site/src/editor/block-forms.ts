@@ -128,6 +128,7 @@ function renderQuizForm(block: BlockOf<'quiz'>, change: Change<Block>) {
               class="icon"
               aria-label=${t('quiz.removeOption', { letter: letter(index) })}
               ?disabled=${options.length <= 2}
+              title=${options.length <= 2 ? t('quiz.minOptions') : nothing}
               @click=${() => removeOption(index)}
             >
               ✕

@@ -386,8 +386,9 @@ export class HeronEditor extends LitElement {
   private renderReady(lesson: Lesson, problems: Problem[]) {
     const close = () => this.ready?.close();
     const file = (target: Target | 'source') => {
-      const reason = target === 'source' ? undefined : targetProblem(lesson, target);
-      const blocked = target !== 'source' && (problems.length > 0 || reason !== undefined);
+      const own = target === 'source' ? undefined : targetProblem(lesson, target);
+      const blocked = target !== 'source' && (problems.length > 0 || own !== undefined);
+      const reason = own ?? (blocked ? t('ready.fixFirst') : undefined);
       return html`<li>
         <div>
           <h3>${t(`edit.${target}`)}</h3>

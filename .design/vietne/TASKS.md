@@ -97,7 +97,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Kopīgi vienādam visiem: atkāpes, virsraksts ar `aria-labelledby`, pogu rinda labajā pusē, Esc, fokuss atpakaļ.
   - Abās izvēlnēs (konta un bloku) tā pati uzvedība.
   - Ietver stāvokļus: hover, focus-visible, disabled ar iemeslu tekstā, ielāde, kļūda.
-- [ ] **Teksti silti un vienādi**:
+- [x] **Teksti silti un vienādi**:
   - Visi jaunie un mainītie `messages.ts` teksti iet cauri nosaukumu tabulai (IA): paraugs, melnraksts, avota fails, mācību fails, prezentācija, Gatavs.
   - Uzruna "tu", tukšajos stāvokļos nākamais solis, neaktīvām pogām iemesls.
   - Noņemt nelietotās atslēgas (`start.lessons`, `start.edit`, `edit.download` u.c.).

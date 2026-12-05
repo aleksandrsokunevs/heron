@@ -319,6 +319,7 @@ function renderCalculatorForm(block: ModelOf<'calculator'>, change: Change<Block
                   class="icon"
                   aria-label=${t('calculator.remove', { name })}
                   ?disabled=${variables.length < 2}
+                  title=${variables.length < 2 ? t('calculator.minVariables') : nothing}
                   @click=${() => remove(index)}
                 >
                   ✕
@@ -336,7 +337,8 @@ function renderCalculatorForm(block: ModelOf<'calculator'>, change: Change<Block
       @click=${add}
     >
       ${t('calculator.add')}
-    </button>`;
+    </button>
+    ${variables.length >= 8 ? html`<small>${t('calculator.maxVariables')}</small>` : nothing}`;
 }
 
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -437,5 +439,6 @@ function renderFindErrorForm(block: ModelOf<'find-error'>, change: Change<Block>
       @click=${() => add(50, 50)}
     >
       ${t('findError.add')}
-    </button>`;
+    </button>
+    ${spots.length >= 10 ? html`<small>${t('findError.maxSpots')}</small>` : nothing}`;
 }

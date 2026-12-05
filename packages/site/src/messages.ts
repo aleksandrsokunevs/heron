@@ -4,7 +4,6 @@ export const t = createTranslator({
   'site.title': 'Heron',
   untitled: '(bez nosaukuma)',
 
-  'start.heading': 'Nodarbības, kurās klase redz, kas notiek, ja pagriež regulatoru',
   'start.intro':
     'Veido nodarbību ar tekstu, formulām, jautājumiem un interaktīviem modeļiem. Heron no tās izveido divus failus: vienu skolēnam patstāvīgam darbam un vienu tev slaidu rādīšanai. Abi strādā bez interneta.',
   'start.title': 'Nodarbības',
@@ -267,7 +266,7 @@ export const t = createTranslator({
   'bar.lessons': 'Nodarbības',
   'bar.models': 'Modeļi',
   'bar.library': 'Avoti',
-  'page.start': 'Sākumlapa',
+  'page.start': 'Nodarbības',
   'page.edit': 'Redaktors',
   'page.library': 'Avotu glabātuve',
   'page.models': 'Modeļu bāze',
@@ -314,6 +313,7 @@ export const t = createTranslator({
   'edit.copyTitle': '{title} (kopija)',
   'ready.open': 'Gatavs',
   'ready.title': 'Nodarbība gatava?',
+  'ready.fixFirst': 'Vispirms izlabo to, kas norādīts augšā, tad varēsi lejupielādēt.',
   'ready.good': 'Viss kārtībā: failus var lejupielādēt.',
   'ready.training': 'Skolēnam patstāvīgam darbam. Viens fails, kas atveras pārlūkā bez interneta.',
   'ready.presentation': 'Tev klasē pie projektora, ar skolotāja skatu un pilnekrānu.',
@@ -446,6 +446,7 @@ export const t = createTranslator({
   'quiz.correctHint': 'Atzīmē pareizo atbildi.',
   'quiz.addOption': 'Pievienot variantu',
   'quiz.removeOption': 'Dzēst {letter} variantu',
+  'quiz.minOptions': 'Jautājumam vajag vismaz divas atbildes.',
 
   'model.parameter': 'Parametrs',
   'model.value': 'Sākuma vērtība',
@@ -476,6 +477,9 @@ export const t = createTranslator({
   'calculator.label': 'Mainīgā nosaukums',
   'calculator.add': 'Pievienot mainīgo',
   'calculator.remove': 'Dzēst mainīgo {name}',
+  'calculator.minVariables': 'Formulai vajag vismaz vienu lielumu.',
+  'calculator.maxVariables':
+    'Vairāk par 8 lielumiem vienā formulā nevar: sadali to divos kalkulatoros.',
 
   'findError.altHint': 'Apraksti shēmu, bet neatklāj kļūdu.',
   'findError.question': 'Uzdevums',
@@ -488,6 +492,7 @@ export const t = createTranslator({
   'findError.y': 'No augšas, %',
   'findError.radius': 'Rādiuss, %',
   'findError.add': 'Pievienot kļūdu',
+  'findError.maxSpots': 'Vienā attēlā var būt līdz 10 kļūdām.',
   'findError.remove': 'Dzēst {number}. kļūdu',
 
   'field.title': 'Nosaukums',
@@ -554,7 +559,6 @@ export const t = createTranslator({
   'models.about.calculator': 'Formula ar mainīgajiem un vienībām, kuru uzraksta skolotājs.',
   'models.about.find-error': 'Skolēns meklē kļūdu shēmas attēlā.',
   'models.about.custom': '',
-  'models.editing': 'Modeļa fails',
   'models.editingNew': 'Jauns modelis',
   'models.json': 'Fails (JSON)',
   'models.jsonHint':
@@ -597,7 +601,6 @@ export const t = createTranslator({
   'models.requestSent': 'Paldies! Pieprasījums ir nosūtīts.',
   'models.requestText':
     'Kas jārāda: {what}\n\nKo maina skolēns: {params}\n\nKāpēc ne ar failu: {why}',
-  'models.loadFailed': 'Modeļus neizdevās ielādēt.',
 
   'where.titleSlide': 'Titulslaids',
   'where.variable': '{number}. mainīgais',
