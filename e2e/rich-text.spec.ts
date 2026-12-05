@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, storedLessons, test } from './site.ts';
+import { addBlockOf, expect, storedLessons, test } from './site.ts';
 
 /** Text of the first page as the server keeps it. */
 const saved = async (page: Page) => {
@@ -64,7 +64,7 @@ test('a formula that stays empty leaves nothing behind', async ({ page }) => {
 
 test('a formula block is built with buttons or as LaTeX', async ({ page }) => {
   await page.keyboard.type('x');
-  await page.locator('[data-add=formula]').click();
+  await addBlockOf(page, 'formula');
   await expect(page.locator('math-field')).toBeFocused();
   await page.keyboard.type('K=');
   await button(page, 'Daļa').click();

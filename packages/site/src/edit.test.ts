@@ -44,6 +44,18 @@ describe('editing a lesson', () => {
     expect(move(['a', 'b', 'c'], 2, 3)).toEqual(['a', 'b', 'c']);
   });
 
+  it('adds a block where it is asked for, or at the end', () => {
+    const page = (lesson: ReturnType<typeof sample>) =>
+      lesson.pages[0]?.blocks.map((block) => block.type);
+    const before = page(sample()) ?? [];
+    expect(page(addBlock(sample(), 0, 'quiz'))).toEqual([...before, 'quiz']);
+    expect(page(addBlock(sample(), 0, 'quiz', undefined, undefined, 0))).toEqual([
+      'quiz',
+      ...before,
+    ]);
+    expect(page(addBlock(sample(), 0, 'quiz', undefined, undefined, 1))?.[1]).toBe('quiz');
+  });
+
   it('keeps every id unique when pages and blocks are added or copied', () => {
     let lesson = sample();
     for (let i = 0; i < 3; i++) lesson = duplicatePage(addPage(lesson, i), 4);

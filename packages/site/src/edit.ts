@@ -126,17 +126,21 @@ export const updatePage = (
   pages: lesson.pages.map((page, i) => (i === index ? change(page) : page)),
 });
 
+/** Adds a block at `at` in the page, or at its end. */
 export const addBlock = (
   lesson: Lesson,
   page: number,
   type: BlockType,
   model?: ModelId,
   file?: unknown,
+  at?: number,
 ): Lesson =>
-  updatePage(lesson, page, (p) => ({
-    ...p,
-    blocks: [...p.blocks, newBlock(type, freeId('bloks', blockIds(lesson)), model, file)],
-  }));
+  updatePage(lesson, page, (p) => {
+    const block = newBlock(type, freeId('bloks', blockIds(lesson)), model, file);
+    const blocks = [...p.blocks];
+    blocks.splice(at ?? blocks.length, 0, block);
+    return { ...p, blocks };
+  });
 
 /** The file name follows the title until the author chooses another one. */
 export function rename(lesson: Lesson, title: string): Lesson {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
-import { addModel, downloadFile, expect, test } from './site.ts';
+import { addBlockOf, addModel, downloadFile, expect, test } from './site.ts';
 
 const preview = (page: Page) => page.frameLocator('iframe');
 
@@ -45,14 +45,14 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
   await page.keyboard.type(' uz laukumu.');
   await expect(preview(page).locator('strong')).toHaveText('spēks');
 
-  await page.locator('[data-add=quiz]').click();
+  await addBlockOf(page, 'quiz');
   await page.keyboard.type('Kurā vienībā mēra spiedienu?');
   await page.getByLabel('A variants').fill('N');
   await page.getByLabel('B variants').fill('Pa');
   await page.getByLabel('B ir pareizā atbilde').check();
   await page.getByLabel('Skaidrojums pēc atbildes').fill('1 Pa = 1 N/m².');
   await addModel(page);
-  await page.locator('[data-add=teacherNote]').click();
+  await addBlockOf(page, 'teacherNote');
   await page.keyboard.type('SLEPENS');
   await expect(preview(page).locator('heron-pid-step')).toBeVisible();
 
@@ -175,6 +175,30 @@ test('drafts can be deleted and wrong files are explained', async ({ page, site 
   await expect(page.locator('.errors')).toContainText('nav Heron avota fails');
   await open('y.json', '{"title": 5}');
   await expect(page.locator('.errors')).toContainText('title: jābūt tekstam');
+});
+
+test('a block is added between others with the menu and the keyboard', async ({ page, site }) => {
+  await newLesson(page, site);
+  await addBlockOf(page, 'quiz');
+  const titles = page.locator('.block > header h3');
+  await expect(titles).toHaveText(['Teksts', 'Jautājums']);
+  await page.getByRole('button', { name: 'Pievienot bloku pēc: Teksts' }).focus();
+  await page.keyboard.press('Enter');
+  const search = page.getByRole('searchbox', { name: 'Meklēt bloku vai modeli' });
+  await expect(search).toBeFocused();
+  await page.keyboard.type('formul');
+  await expect(page.locator('heron-block-menu .choices button')).toHaveCount(3);
+  await page.keyboard.press('Enter');
+  await expect(titles).toHaveText(['Teksts', 'Formula', 'Jautājums']);
+  await expect(page.locator('heron-block-menu')).toHaveCount(0);
+
+  const add = page.getByRole('button', { name: '+ Pievienot bloku' });
+  await add.click();
+  await page.keyboard.type('nekas tāds');
+  await expect(page.getByText('Nekas neatbilst meklētajam.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('heron-block-menu')).toHaveCount(0);
+  await expect(add).toBeFocused();
 });
 
 test('the preview can be hidden or made wider, and stays so', async ({ page, site }) => {

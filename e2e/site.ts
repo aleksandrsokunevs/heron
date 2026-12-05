@@ -65,8 +65,18 @@ export async function downloadFile(page: Page, target: 'training' | 'presentatio
   return download;
 }
 
-/** Chooses a model in the menu under the blocks of the open page. */
+/** Opens the menu of blocks at the end of the open page. */
+export async function openBlockMenu(page: Page) {
+  await page.locator('.insert.at-end .add-block').click();
+  return page.locator('heron-block-menu');
+}
+
+/** Adds a block at the end of the open page. */
+export async function addBlockOf(page: Page, type: string): Promise<void> {
+  await (await openBlockMenu(page)).locator(`[data-add=${type}]`).click();
+}
+
+/** Chooses a model in the menu of blocks at the end of the open page. */
 export async function addModel(page: Page, title = 'PID regulators'): Promise<void> {
-  await page.locator('[data-add=model]').click();
-  await page.getByRole('button', { name: title, exact: true }).click();
+  await (await openBlockMenu(page)).locator('.name').getByText(title, { exact: true }).click();
 }

@@ -199,15 +199,15 @@ dialog.ready .wrong:empty {
   margin: 0;
   accent-color: var(--accent);
 }
-.page-head {
+.page-fields {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1rem;
 }
-.page-head > :first-child {
+.page-fields > :first-child {
   flex: 1 1 14rem;
 }
-.page-head > :last-child {
+.page-fields > :last-child {
   flex: 0 0 12rem;
 }
 .layouts {
@@ -421,48 +421,117 @@ heron-image-field li img {
 .block td input[type='number'] {
   min-width: 5rem;
 }
-.add {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+/* A quiet line between blocks; its "+" shows where the pointer or the focus is. */
+.insert {
+  position: relative;
+  margin: -0.5rem 0 0.5rem;
 }
-
-.models {
-  width: fit-content;
-}
-.models[open] {
-  width: 100%;
-}
-.models summary {
-  list-style: none;
-  cursor: pointer;
-}
-.models summary::-webkit-details-marker {
-  display: none;
-}
-.models summary::after {
-  content: ' ▾';
-}
-.models > div {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 0.8rem 1.2rem;
-  margin-top: 0.5rem;
-  padding: 0.8rem;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-.models h4 {
-  margin: 0 0 0.4rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-.models button {
+.insert .plus {
   display: block;
   width: 100%;
-  margin-bottom: 0.35rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  opacity: 0;
+}
+.insert .plus::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  border-top: 1px dashed var(--control-line);
+}
+.insert:hover .plus,
+.insert .plus:focus-visible,
+.insert.open .plus {
+  opacity: 1;
+}
+.insert .plus span {
+  display: inline-block;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  background: var(--paper);
+  line-height: 1.3rem;
+}
+.insert .plus:hover span {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.insert.at-end {
+  margin: 0.5rem 0 0;
+}
+.insert .add-block {
+  width: 100%;
+  border-style: dashed;
+  background: none;
+}
+.insert .add-block:hover {
+  border-style: solid;
+  background: var(--hover);
+}
+
+.block-menu {
+  margin: 0.25rem 0 1rem;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--raised);
+}
+.block-menu .menu-top {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.block-menu .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-4) var(--space-6);
+  max-height: 24rem;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  overflow: auto;
+}
+.block-menu section {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+}
+.block-menu h4 {
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.block-menu .choices button {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  background: none;
   text-align: left;
+}
+.block-menu .choices button:hover {
+  background: var(--hover);
+}
+.block-menu .name {
+  font-weight: 600;
+}
+.block-menu small {
+  font-size: 0.85rem;
+}
+.block-menu :is(.none, .manage) {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 var(--space-2);
 }
 .block .choice {
   display: flex;

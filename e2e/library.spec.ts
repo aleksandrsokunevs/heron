@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
 import { docx, epub, pdf, png, pptx, SVG, xlsx } from './files.ts';
 import { fileUrl } from './offline.ts';
-import { downloadFile, expect, storedLessons, test } from './site.ts';
+import { addBlockOf, downloadFile, expect, storedLessons, test } from './site.ts';
 
 type File = { name: string; content: Buffer | string };
 
@@ -131,7 +131,7 @@ test('an image goes from the library into both files and the source file', async
   await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
   await page.locator('.block.text .ProseMirror').click();
   await page.keyboard.type('Teksts.');
-  await page.locator('[data-add=image]').click();
+  await addBlockOf(page, 'image');
   await page.getByRole('button', { name: 'Izvēlēties attēlu' }).click();
   // A photo of a phone has far more pixels than a slide.
   const photo = png(2600, 1300);

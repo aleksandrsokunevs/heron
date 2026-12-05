@@ -1,7 +1,7 @@
 import { EXAMPLE_MODEL } from '../packages/models/src/custom/prompt.ts';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
-import { addModel, downloadFile, expect, test } from './site.ts';
+import { addModel, downloadFile, expect, openBlockMenu, test } from './site.ts';
 
 const tank = {
   ...EXAMPLE_MODEL,
@@ -80,9 +80,9 @@ test('the editor offers only the models that the teacher has chosen', async ({ p
     .toEqual({ hidden: ['sequence'], picked: [] });
   await page.goto(site);
   await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
-  await page.locator('[data-add=model]').click();
-  await expect(page.getByRole('button', { name: 'Cilindra spēks un ātrums' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pneimatikas shēmas soļi' })).toHaveCount(0);
+  const menu = await openBlockMenu(page);
+  await expect(menu.getByText('Cilindra spēks un ātrums', { exact: true })).toBeVisible();
+  await expect(menu.getByText('Pneimatikas shēmas soļi', { exact: true })).toHaveCount(0);
 });
 
 test('a model that needs a change of the engine can be requested', async ({ page, site }) => {

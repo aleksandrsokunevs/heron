@@ -51,7 +51,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Gatavs, kad 1280 px forma un priekšskats nav saspiesti, un 1024 px forma aizņem visu vietu.
   - E2e: `site.spec.ts` (`data-preview`), `model-forms.spec.ts`.
   - _Maina `renderPreview`, `editor.css` režģi._
-- [ ] **Bloku ievietotājs "+" un bloku izvēlne**:
+- [x] **Bloku ievietotājs "+" un bloku izvēlne**:
   - "+" starp blokiem (redzams pie hover/fokusa, nosaukums "Pievienot bloku pēc: {bloks}") un vienmēr redzams lapas beigās.
   - Izvēlne (popover):
     - meklēšana;

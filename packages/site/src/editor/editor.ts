@@ -1,4 +1,4 @@
-import { MODEL_IDS, MODELS, type ModelId } from '@heron/models';
+import { MODEL_IDS, type ModelId } from '@heron/models';
 import icon from '@heron/player/logo/heron-icon.svg';
 import { fullSlides } from '@heron/export/slide-size';
 import { arrange } from '@heron/player/arrange';
@@ -29,7 +29,6 @@ import { OpenDraft, type SaveState } from '../drafts.ts';
 import {
   addBlock,
   addPage,
-  BLOCK_TYPES,
   duplicatePage,
   move,
   removePage,
@@ -47,6 +46,8 @@ import type { ImageEvent } from '../library/image-field.ts';
 import { ImageError } from '../library/images.ts';
 import '../me/me.ts';
 import { t } from '../messages.ts';
+import type { BlockChoice } from './block-menu.ts';
+import './block-menu.ts';
 import { renderBlockForm, textArea, textField } from './block-forms.ts';
 import { pageLayoutPicker, titleLayoutPicker } from './layout-picker.ts';
 
@@ -80,6 +81,7 @@ export class HeronEditor extends LitElement {
     message: { state: true },
     readyOpen: { state: true },
     view: { state: true },
+    inserting: { state: true },
   };
 
   declare draftId: string;
@@ -97,6 +99,8 @@ export class HeronEditor extends LitElement {
   declare private readyOpen: boolean;
   /** How much room the preview has; the choice is kept in this browser. */
   declare private view: PreviewView;
+  /** Where the menu of blocks is open: the place of the new block in the page. */
+  declare private inserting: number | null;
 
   private draft: OpenDraft | null = null;
   private lastField = '';
@@ -114,6 +118,7 @@ export class HeronEditor extends LitElement {
     this.library = null;
     this.readyOpen = false;
     this.view = storedView();
+    this.inserting = null;
   }
 
   protected override createRenderRoot() {
@@ -124,6 +129,7 @@ export class HeronEditor extends LitElement {
     super.connectedCallback();
     window.addEventListener('pagehide', this.onLeave);
     window.addEventListener('online', this.onOnline);
+    document.addEventListener('pointerdown', this.outside);
     void this.open();
     // Without the library the menu still has every built-in model.
     loadModels().then(
@@ -136,6 +142,7 @@ export class HeronEditor extends LitElement {
     super.disconnectedCallback();
     window.removeEventListener('pagehide', this.onLeave);
     window.removeEventListener('online', this.onOnline);
+    document.removeEventListener('pointerdown', this.outside);
     this.draft?.close();
   }
 
@@ -252,18 +259,32 @@ export class HeronEditor extends LitElement {
     preview.location.replace(address.href);
   }
 
+  /** A click outside the open menu of blocks closes it. */
+  private readonly outside = (event: Event) => {
+    if (this.inserting === null) return;
+    if (!(event.target as Element).closest?.('.insert.open')) this.inserting = null;
+  };
+
   private async select(index: number): Promise<void> {
     this.selected = index;
+    this.inserting = null;
     this.lastField = '';
     await this.updateComplete;
     this.querySelector('.form')?.scrollTo(0, 0);
   }
 
-  private async addBlock(type: BlockType, model?: ModelId, file?: unknown): Promise<void> {
+  private async addBlock(
+    type: BlockType,
+    model?: ModelId,
+    file?: unknown,
+    at?: number,
+  ): Promise<void> {
     if (!this.lesson) return;
-    this.change(addBlock(this.lesson, this.selected, type, model, file));
+    this.inserting = null;
+    this.change(addBlock(this.lesson, this.selected, type, model, file, at));
     await this.updateComplete;
-    const block = [...this.querySelectorAll('.block')].at(-1);
+    const blocks = [...this.querySelectorAll('.block')];
+    const block = at === undefined ? blocks.at(-1) : blocks[at];
     block?.scrollIntoView({ block: 'nearest' });
     block
       ?.querySelector<HTMLElement>(
@@ -653,7 +674,7 @@ export class HeronEditor extends LitElement {
         updatePage(lesson, index, (p) => ({ ...p, blocks })),
         field,
       );
-    return html`<div class="page-head">
+    return html`<div class="page-fields">
         ${textField(t('field.title'), page.title, (title) =>
           this.change(
             updatePage(lesson, index, (p) => ({ ...p, title })),
@@ -672,79 +693,48 @@ export class HeronEditor extends LitElement {
       ${repeat(
         page.blocks,
         (block) => block.id,
-        (block, b) => this.renderBlock(block, b, page.blocks, setBlocks),
+        (block, b) =>
+          html`${this.renderBlock(block, b, page.blocks, setBlocks)}
+          ${b < page.blocks.length - 1 ? this.renderInsert(b + 1, blockTitle(block)) : nothing}`,
       )}
-      <div class="add">
-        <span>${t('block.add')}</span>
-        ${BLOCK_TYPES.map((type) =>
-          type === 'model'
-            ? this.renderModelMenu()
-            : html`<button type="button" data-add=${type} @click=${() => this.addBlock(type)}>
-                ${t(`block.${type}`)}
-              </button>`,
-        )}
-      </div>`;
+      ${this.renderInsert(page.blocks.length, null)}`;
   }
 
-  private renderModelMenu() {
+  /** A "+" between blocks, or the button at the end of the page, and the menu where it is open. */
+  private renderInsert(at: number, after: string | null) {
+    const open = this.inserting === at;
     const hidden = this.library?.choice.hidden ?? [];
-    const builtIn = MODEL_IDS.filter((id) => id !== 'custom' && !hidden.includes(id));
-    const areas = [...new Set(builtIn.map((id) => MODELS[id].area))];
     const picked = this.library?.choice.picked ?? [];
-    const own = (this.library?.models ?? []).filter((m) => picked.includes(m.id));
-    const close = (event: Event) =>
-      (event.target as HTMLElement).closest('details')?.removeAttribute('open');
-    return html`<details
-      class="models"
-      @keydown=${(event: KeyboardEvent) => {
-        const menu = event.currentTarget as HTMLDetailsElement;
-        if (event.key !== 'Escape' || !menu.open) return;
-        menu.open = false;
-        menu.querySelector('summary')?.focus();
-      }}
-    >
-      <summary class="button" data-add="model">${t('block.model')}</summary>
-      <div>
-        ${areas.map(
-          (area) =>
-            html`<section>
-              <h4>${t(`area.${area}`)}</h4>
-              ${builtIn
-                .filter((id) => MODELS[id].area === area)
-                .map(
-                  (id) =>
-                    html`<button
-                      type="button"
-                      data-model=${id}
-                      @click=${(e: Event) => {
-                        close(e);
-                        void this.addBlock('model', id);
-                      }}
-                    >
-                      ${MODELS[id].title}
-                    </button>`,
-                )}
-            </section>`,
-        )}
-        <section>
-          <h4>${t('models.heading')}</h4>
-          ${own.map(
-            (stored) =>
-              html`<button
-                type="button"
-                data-model=${stored.id}
-                @click=${(e: Event) => {
-                  close(e);
-                  void this.addBlock('model', 'custom', stored.file);
-                }}
-              >
-                ${(stored.file as { title?: string }).title}
-              </button>`,
-          )}
-          <a class="button" href="models.html" target="_blank">${t('models.more')}</a>
-        </section>
-      </div>
-    </details>`;
+    return html`<div class="insert ${after === null ? 'at-end' : ''} ${open ? 'open' : ''}">
+      <button
+        type="button"
+        class=${after === null ? 'add-block' : 'plus'}
+        aria-expanded=${open ? 'true' : 'false'}
+        aria-label=${after === null ? nothing : t('menu.after', { block: after })}
+        @click=${() => (this.inserting = open ? null : at)}
+      >
+        ${after === null ? t('menu.add') : html`<span aria-hidden="true">+</span>`}
+      </button>
+      ${
+        open
+          ? html`<heron-block-menu
+              .models=${MODEL_IDS.filter((id) => id !== 'custom' && !hidden.includes(id))}
+              .own=${(this.library?.models ?? []).filter((m) => picked.includes(m.id))}
+              @heron-pick=${({ detail }: CustomEvent<BlockChoice>) =>
+                void this.addBlock(detail.type, detail.model, detail.file, at)}
+              @heron-close=${() => this.closeMenu(true)}
+            ></heron-block-menu>`
+          : nothing
+      }
+    </div>`;
+  }
+
+  private async closeMenu(focus: boolean): Promise<void> {
+    const at = this.inserting;
+    this.inserting = null;
+    await this.updateComplete;
+    if (focus && at !== null)
+      this.querySelectorAll<HTMLElement>('.insert > button')[at === 0 ? 0 : at - 1]?.focus();
   }
 
   /** A slide with a model is always divided in the same way, so there is nothing to choose. */
