@@ -462,6 +462,8 @@ export const t = createTranslator({
   'area.it': 'IT',
   'area.common': 'Kopīgie',
 
+  'osi.message': 'Sūtāmais teksts',
+  'osi.messageHint': 'Īss teksts, piemēram, Sveiki! Pēc tā garuma aprēķina baitus.',
   'sequence.steps': 'Soļu secība',
   'sequence.stepsHint':
     'Piemēram, A+ B+ B- A-. Plus izbīda, mīnuss ievelk cilindru A, B vai C. Vienlaicīgas kustības raksti kopā: A+B+.',
@@ -556,6 +558,7 @@ export const t = createTranslator({
   'models.about.on-off': 'Divpozīciju regulators ar histerēzi: svārstības un pārslēgšanās.',
   'models.about.cylinder': 'Cilindra spēks un kustības laiks no spiediena, diametra un droseles.',
   'models.about.sequence': 'Pneimatiskās shēmas soļi ar gala slēdžiem, arī ar bojātu slēdzi.',
+  'models.about.osi': 'Ziņojums iet caur slāņiem: katrs pievieno vai noņem savu galveni.',
   'models.about.cidr': 'IPv4 adrese un prefikss: tīkla un apraides adrese, mezglu skaits, biti.',
   'models.about.resistors': 'Oma likums, virknes un paralēlais slēgums, sprieguma dalītājs.',
   'models.about.rc-rl': 'Kondensatora vai spoles uzlāde un izlāde, laika konstante.',

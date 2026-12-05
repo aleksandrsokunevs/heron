@@ -19,6 +19,7 @@ test('every model can be added from the menu and is shown at once', async ({ pag
     ['RC un RL uzlāde', 'heron-rc-rl'],
     ['Formulu kalkulators', 'heron-calculator'],
     ['Apakštīklu (CIDR) kalkulators', 'heron-cidr'],
+    ['OSI iekapsulēšana', 'heron-osi'],
   ] as const) {
     await addModel(page, title);
     await expect(page.locator('.block h3').last()).toHaveText(title);
@@ -35,6 +36,17 @@ test('the subnet calculator follows the prefix in the form', async ({ page }) =>
     .getByLabel('Prefikss (tīkla bitu skaits): Sākuma vērtība')
     .fill('24');
   await expect(model.locator('dd').first()).toHaveText('192.168.10.0/24');
+});
+
+test('the encapsulation sends the text from the form', async ({ page }) => {
+  await addModel(page, 'OSI iekapsulēšana');
+  const model = preview(page).locator('heron-osi');
+  await expect(model.locator('.status')).toContainText('"Sveiki!". Dati, 7 B.');
+  await page.locator('.block.model').getByLabel('Sūtāmais teksts').fill('GET /index.html');
+  await expect(model.locator('.status')).toContainText('"GET /index.html". Dati, 15 B.');
+  // Firefox does not always deliver a click at the top of the frame.
+  await model.getByRole('button', { name: 'Solis' }).press('Enter');
+  await expect(model.locator('.status')).toContainText('Segments, 35 B.');
 });
 
 test('a choice that the learner may change can be locked', async ({ page }) => {

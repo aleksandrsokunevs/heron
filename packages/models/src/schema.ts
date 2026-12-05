@@ -16,6 +16,7 @@ import { RC_RL_CHOICES, RC_RL_PARAMS } from './rc-rl/definition.ts';
 import { limitsOf, MODELS, type ModelId, type ParamRanges, type ParamSpec } from './registry.ts';
 import { RESISTOR_CHOICES, RESISTOR_PARAMS } from './resistors/definition.ts';
 import { CIDR_PARAMS } from './cidr/definition.ts';
+import { MAX_MESSAGE, OSI_CHOICES, OSI_PARAMS } from './osi/definition.ts';
 import { checkSequence, MAX_STEPS, SEQUENCE_PARAMS } from './sequence/definition.ts';
 
 // Zod can compile schemas with eval, and tests for it. The security policy of the site forbids eval.
@@ -33,6 +34,7 @@ const t = createTranslator({
   spots: 'attēlā vēl nav atzīmēta kļūda',
   tooManySpots: 'nedrīkst būt vairāk par {max} kļūdām',
   noParam: 'modelim nav parametra "{name}"',
+  message: 'ne vairāk par {max} zīmēm',
 });
 
 const text = z.string().trim().min(1, t('empty'));
@@ -87,6 +89,7 @@ const resistors = paramFields(RESISTOR_PARAMS, RESISTOR_CHOICES);
 const rcRl = paramFields(RC_RL_PARAMS, RC_RL_CHOICES);
 const sequence = paramFields(SEQUENCE_PARAMS, {});
 const cidr = paramFields(CIDR_PARAMS, {});
+const osi = paramFields(OSI_PARAMS, OSI_CHOICES);
 
 const percent = z
   .number()
@@ -101,6 +104,14 @@ export const modelFields = {
   resistors: { ...resistors, config: z.strictObject(resistors.config) },
   'rc-rl': { ...rcRl, config: z.strictObject(rcRl.config) },
   cidr: { ...cidr, config: z.strictObject(cidr.config) },
+  osi: {
+    ...osi,
+    config: z.strictObject({
+      /** The text that is sent. */
+      message: text.max(MAX_MESSAGE, t('message', { max: MAX_MESSAGE })).optional(),
+      ...osi.config,
+    }),
+  },
   sequence: {
     ...sequence,
     config: z.strictObject({

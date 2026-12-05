@@ -45,6 +45,18 @@ export function renderModelForm(block: BlockOf<'model'>, change: Change<Block>) 
       return renderFindErrorForm(block, change);
     case 'sequence':
       return html`${renderSequenceFields(block, change)} ${renderParams(block, change)}`;
+    case 'osi':
+      return html`${textField(
+        t('osi.message'),
+        block.config.message ?? '',
+        (value) =>
+          change(
+            { ...block, config: withField(block.config, 'message', value || undefined) },
+            'message',
+          ),
+        t('osi.messageHint'),
+      )}
+      ${renderParams(block, change)}`;
     default:
       return renderParams(block, change);
   }

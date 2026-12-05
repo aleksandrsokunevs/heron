@@ -195,6 +195,49 @@ describe('<heron-sequence>', () => {
   });
 });
 
+describe('<heron-osi>', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const wait = async (m: Awaited<ReturnType<typeof mount>>, seconds: number) => {
+    vi.setSystemTime(Date.now() + seconds * 1000);
+    m.element.requestUpdate();
+    await m.element.updateComplete;
+  };
+  const status = (m: Awaited<ReturnType<typeof mount>>) => m.find('.status').textContent;
+
+  it('adds one header with each step down', async () => {
+    const m = await mount('osi', { message: 'Sveiki!', stepTime: 1 });
+    expect(status(m)).toBe(
+      'Sūtītājs, 7–5 lietotnes slānis. Lietotne nodod datus "Sveiki!". Dati, 7 B.',
+    );
+    await m.click('[data-action=step]');
+    await wait(m, 0.5);
+    // Halfway the status still tells where the data was.
+    expect(m.metric('pdu')).toBe('Dati');
+    await wait(m, 1);
+    expect(status(m)).toContain('Pievienota TCP galvene (20 B). Segments, 27 B.');
+    expect(m.find('[data-header=TCP] dd').textContent).toContain('mērķa ports 80');
+    expect(m.find('[data-header=TCP]').className).toBe('has');
+    expect(m.find('[data-header=IP]').className).toBe('absent');
+    expect(m.find<HTMLButtonElement>('[data-action=step]').disabled).toBe(false);
+  });
+
+  it('pads a short frame and takes the headers off at the receiver', async () => {
+    const m = await mount('osi', { message: 'Sveiki!', protocol: 'udp', stepTime: 1 });
+    await m.click('[data-action=run]');
+    await wait(m, 3);
+    expect(m.metric('pdu')).toBe('Kadrs');
+    expect(m.metric('size')).toBe('64 B');
+    expect(m.find('[data-header=Ethernet] dd').textContent).toContain('papildinājums 11 B');
+    await wait(m, 4);
+    expect(status(m)).toContain('Saņēmējs, 3 tīkla slānis. Ethernet galvene noņemta.');
+    await wait(m, 10);
+    expect(status(m)).toContain('UDP galvene noņemta, lietotne saņem "Sveiki!"');
+    expect(m.find<HTMLButtonElement>('[data-action=step]').disabled).toBe(true);
+    expect(m.find('[data-action=run]').textContent?.trim()).toBe('Palaist');
+  });
+});
+
 describe('<heron-calculator>', () => {
   const { config } = MODELS.calculator.preset;
 

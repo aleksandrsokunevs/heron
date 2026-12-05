@@ -91,6 +91,8 @@ function viewHeight(block: BlockOf<'model'>): number {
       return 260;
     case 'cidr':
       return 330;
+    case 'osi':
+      return 535;
     case 'find-error':
       return 490;
     case 'custom': {
@@ -117,6 +119,7 @@ function buttonsHeight(block: BlockOf<'model'>): number {
     case 'resistors':
     case 'calculator':
     case 'cidr':
+    case 'osi':
       return 50;
     case 'custom':
       return block.config.model['simulation'] ? 100 : 50;

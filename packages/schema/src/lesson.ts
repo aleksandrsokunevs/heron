@@ -62,6 +62,7 @@ const modelBlocks = z.discriminatedUnion('model', [
   modelBlock('calculator', modelFields.calculator),
   modelBlock('find-error', modelFields['find-error']),
   modelBlock('cidr', modelFields.cidr),
+  modelBlock('osi', modelFields.osi),
   modelBlock('custom', modelFields.custom),
 ]);
 

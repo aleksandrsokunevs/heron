@@ -1,5 +1,6 @@
 import { calculator } from './calculator/definition.ts';
 import { cidr } from './cidr/definition.ts';
+import { osi } from './osi/definition.ts';
 import { custom } from './custom/definition.ts';
 import { cylinder } from './cylinder/definition.ts';
 import { findError } from './find-error/definition.ts';
@@ -21,6 +22,7 @@ export const MODELS = {
   calculator,
   'find-error': findError,
   cidr,
+  osi,
   custom,
 } as const satisfies Record<string, ModelDefinition>;
 

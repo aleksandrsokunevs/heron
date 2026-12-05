@@ -1861,6 +1861,101 @@
                         },
                         "model": {
                           "type": "string",
+                          "const": "osi"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "message": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "protocol": {
+                              "type": "string",
+                              "enum": [
+                                "tcp",
+                                "udp"
+                              ]
+                            },
+                            "stepTime": {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 5
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "stepTime",
+                              "protocol"
+                            ]
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "stepTime": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0.5,
+                                  "maximum": 5
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0.5,
+                                  "maximum": 5
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
                           "const": "custom"
                         },
                         "version": {
