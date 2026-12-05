@@ -26,8 +26,13 @@ const LICENCES = 'id="heron-licences">\n';
 /** The engine of the SQL block: the script of sql.js, its WASM in base64 and the licence texts. */
 export type Sqlite = { script: string; wasm: string; licence: string };
 
-export const hasSql = (lesson: Lesson): boolean =>
-  lesson.pages.some((page) => page.blocks.some((block) => block.type === 'sql'));
+const hasBlock = (lesson: Lesson, type: string): boolean =>
+  lesson.pages.some((page) => page.blocks.some((block) => block.type === type));
+export const hasSql = (lesson: Lesson): boolean => hasBlock(lesson, 'sql');
+
+/** The program of a code block runs as a worker made from its own text, never with eval. */
+const allowWorkers = (html: string) =>
+  html.replace("form-action 'none'", () => "form-action 'none'; worker-src blob:");
 
 /** Only files with an SQL block carry SQLite, and only they may compile WebAssembly. */
 function embedSqlite(html: string, { script, wasm, licence }: Sqlite): string {
@@ -95,6 +100,7 @@ export function buildHtml(
     if (!sqlite) throw new Error('A lesson with an SQL block needs SQLite');
     page = embedSqlite(page, sqlite);
   }
+  if (hasBlock(seen, 'code')) page = allowWorkers(page);
   const html = embedLesson(page, { lesson: seen, assets });
   return brand ? embedBrand(html, brand) : html;
 }

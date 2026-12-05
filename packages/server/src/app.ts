@@ -43,11 +43,14 @@ const SITE_POLICY = [
   "form-action 'none'",
   "frame-ancestors 'self'",
 ].join('; ');
-/** The preview runs the SQL block, which compiles the WebAssembly of SQLite. */
+/**
+ * The preview runs the SQL block, which compiles the WebAssembly of SQLite, and the code block, whose
+ * program is a worker made from its own text.
+ */
 const PREVIEW_POLICY = SITE_POLICY.replace(
   "script-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-);
+).replace("form-action 'none'", "form-action 'none'; worker-src blob:");
 /** An exported file is one page with its own, stricter policy inside. */
 const LESSON_POLICY = "frame-ancestors 'self'";
 /** A file of a source can come from anyone, and it must not run as a page of this site. */

@@ -113,7 +113,7 @@ export class HeronSql extends LitElement {
 
   protected override render() {
     const id = `sql-${this.block.id}`;
-    return html`<form class="sql" @submit=${(e: Event) => this.run(e)}>
+    return html`<form class="exercise sql" @submit=${(e: Event) => this.run(e)}>
       <div class="task"><span class="label">${t('sql.label')}</span>${this.task}</div>
       ${this.renderTables()}
       <label class="query" for=${id}>${t('sql.query')}</label>

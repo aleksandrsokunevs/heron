@@ -87,6 +87,8 @@ export function renderBlockForm(block: Block, change: Change<Block>) {
       return renderQuizForm(block, change);
     case 'sql':
       return renderSqlForm(block, change);
+    case 'code':
+      return renderCodeForm(block, change);
     case 'model':
       return renderModelForm(block, change);
   }
@@ -125,6 +127,22 @@ function renderSqlForm(block: BlockOf<'sql'>, change: Change<Block>) {
     block.solution ?? '',
     (solution) => change(withField(block, 'solution', solution || undefined), 'solution'),
     t('field.solutionHint'),
+  )}`;
+}
+
+function renderCodeForm(block: BlockOf<'code'>, change: Change<Block>) {
+  return html`${textArea(t('field.task'), block.task, (task) => change({ ...block, task }, 'task'))}
+  ${codeArea(
+    t('field.code'),
+    block.code ?? '',
+    (code) => change(withField(block, 'code', code || undefined), 'code'),
+    t('field.codeHint'),
+  )}
+  ${codeArea(
+    t('field.expected'),
+    block.expected ?? '',
+    (expected) => change(withField(block, 'expected', expected || undefined), 'expected'),
+    t('field.expectedHint'),
   )}`;
 }
 

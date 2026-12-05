@@ -86,6 +86,10 @@ function sqlHeight({ task, setup }: BlockOf<'sql'>, area: Area): number {
   return 307 + lines(task, area.width, 22) * 32 + tables * 32 + 100;
 }
 
+/** The task, the program and its buttons, px, with room for a few lines of output. */
+const codeHeight = ({ task }: BlockOf<'code'>, area: Area) =>
+  360 + lines(task, area.width, 22) * 32 + 100;
+
 /** Height of the drawing with its metrics, px. */
 function viewHeight(block: BlockOf<'model'>): number {
   switch (block.model) {
@@ -180,6 +184,8 @@ function blockHeight(block: Block, area: Area, image: number): number {
       return quizHeight(block, area);
     case 'sql':
       return sqlHeight(block, area);
+    case 'code':
+      return codeHeight(block, area);
     case 'image':
       return imageHeight(block, image);
     default:

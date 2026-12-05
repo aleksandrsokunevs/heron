@@ -56,3 +56,21 @@ it('puts SQLite only into files with an SQL block, and only they may compile Web
   expect(html).toMatch(/id="heron-licences">\n## sql\.js \(MIT\)\n\nHeron: EUPL-1\.2/);
   expect(() => buildHtml(page, sql, 'training')).toThrow('needs SQLite');
 });
+
+it('lets only files with a code block start workers', () => {
+  const page = completeTemplate(template, '');
+  const lesson = (block: object) =>
+    ({
+      id: 'l',
+      title: 'L',
+      meta: { authors: ['A'] },
+      pages: [{ id: 'p', title: 'P', blocks: [block] }],
+    }) as unknown as Lesson;
+  const code = { id: 'c', type: 'code', language: 'javascript', task: 'T' };
+  expect(buildHtml(page, lesson(code), 'training')).toContain(
+    "form-action 'none'; worker-src blob:",
+  );
+  expect(
+    buildHtml(page, lesson({ id: 'b', type: 'text', markdown: 'x' }), 'training'),
+  ).not.toContain('worker-src');
+});

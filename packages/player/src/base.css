@@ -108,39 +108,40 @@ h3 {
   border: 1px solid var(--line);
   text-align: left;
 }
-/* SQL block: the task, the tables of the database, the query and its result. */
-heron-sql {
+/* SQL and code blocks: the task, what the learner writes and what comes of it. */
+heron-sql,
+heron-code {
   display: block;
 }
-.sql .task .label {
+.exercise .task .label {
   display: block;
   color: var(--muted);
   font-size: 0.85em;
 }
-.sql .task > :is(p, ul, ol):first-of-type {
+.exercise .task > :is(p, ul, ol):first-of-type {
   margin-top: 0.15em;
 }
-.sql .tables {
+.exercise .tables {
   margin: 0.5em 0;
   padding: 0;
   list-style: none;
   font-size: 0.9em;
 }
-.sql .tables code,
-.sql .error code {
+.exercise .tables code,
+.exercise .error code {
   font-family: var(--font-value);
   font-weight: 600;
 }
-.sql .rows {
+.exercise .rows {
   margin-left: 0.4em;
   color: var(--muted);
 }
-.sql label.query {
+.exercise label.query {
   display: block;
   margin-top: 0.75em;
   font-weight: 500;
 }
-.sql textarea {
+.exercise textarea {
   box-sizing: border-box;
   width: 100%;
   margin-top: 0.25em;
@@ -152,32 +153,47 @@ heron-sql {
   font: 0.95em/1.5 var(--font-value);
   resize: vertical;
 }
-.sql .buttons {
+.exercise .buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5em 0.75em;
   margin-top: 0.5em;
 }
-.sql .buttons small,
-.sql .note,
-.sql .loading {
+.exercise .buttons small,
+.exercise .note,
+.exercise .loading {
   color: var(--muted);
   font-size: 0.85em;
 }
-.sql .note {
+.exercise .note {
   margin: 0.35em 0 0;
 }
-.sql .error {
+.exercise .error {
   margin: 0.75em 0 0;
   padding: 0.5em 0.75em;
   border-left: 3px solid var(--bad);
   background: var(--bad-fill);
 }
-.sql .result {
+.exercise .result {
   margin-top: 0.75em;
 }
-.sql .result table {
+.exercise .output {
+  max-height: 14em;
+  margin: 0.75em 0 0;
+  padding: 0.5em 0.75em;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  font: 0.95em/1.5 var(--font-value);
+  white-space: pre-wrap;
+}
+.exercise .output:empty::before {
+  color: var(--muted);
+  content: attr(data-empty);
+}
+.exercise .result table {
   display: block;
   max-width: 100%;
   max-height: 18em;
@@ -185,33 +201,33 @@ heron-sql {
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
-.sql .result :is(th, td) {
+.exercise .result :is(th, td) {
   padding: 0.3em 0.8em;
   border: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
 }
-.sql .result th {
+.exercise .result th {
   background: var(--panel);
   font-weight: 600;
 }
-.sql .result .number {
+.exercise .result .number {
   text-align: right;
 }
-.sql .result .null {
+.exercise .result .null {
   color: var(--muted);
   font-style: italic;
 }
-.sql .verdict {
+.exercise .verdict {
   margin: 0.75em 0 0;
   padding: 0.5em 0.75em;
   border-left: 3px solid;
 }
-.sql .verdict.right {
+.exercise .verdict.right {
   border-color: var(--good);
   background: var(--good-fill);
 }
-.sql .verdict.wrong {
+.exercise .verdict.wrong {
   border-color: var(--control-line);
   background: var(--panel);
 }

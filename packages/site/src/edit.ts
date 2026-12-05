@@ -82,6 +82,15 @@ function newBlock(type: BlockType, id: string, model: ModelId = 'pid-step', file
         query: t('sql.sampleQuery'),
         solution: t('sql.sampleSolution'),
       };
+    case 'code':
+      return {
+        id,
+        type,
+        language: 'javascript',
+        task: t('code.sampleTask'),
+        code: t('code.sampleCode'),
+        expected: t('code.sampleExpected'),
+      };
   }
 }
 

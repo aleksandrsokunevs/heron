@@ -373,11 +373,13 @@ export const t = createTranslator({
   'block.model': 'Modelis',
   'block.quiz': 'Jautājums',
   'block.sql': 'SQL vaicājums',
+  'block.code': 'Programma',
   'block.teacherNote': 'Skolotāja piezīme',
   'block.about.text': 'Teksts ar virsrakstiem, sarakstiem, tabulām un formulām.',
   'block.about.image': 'Attēls ar aprakstu, no avotiem vai datora.',
   'block.about.formula': 'Formula atsevišķā rindā, rakstāma bez LaTeX.',
   'block.about.quiz': 'Jautājums ar atbilžu variantiem pašpārbaudei.',
+  'block.about.code': 'Skolēns raksta īsu JavaScript programmu un redz tās izvadi.',
   'block.about.sql': 'Skolēns raksta vaicājumu sagatavotā datubāzē un redz rezultātu.',
   'block.about.teacherNote': 'Piezīme tev: redzama tikai prezentācijas skolotāja skatā.',
   'menu.label': 'Pievienot bloku',
@@ -533,6 +535,14 @@ export const t = createTranslator({
   'field.solution': 'Pareizais vaicājums',
   'field.solutionHint':
     'Nav obligāts. Skolēna rezultātu salīdzina ar šī vaicājuma rezultātu. Skolēns to neredz.',
+  'field.code': 'Programma sākumā',
+  'field.codeHint': 'Nav obligāta. Ko skolēns redz laukā, piemēram, programmas sākumu.',
+  'field.expected': 'Gaidītā izvade',
+  'field.expectedHint':
+    'Nav obligāta. Ko programmai jāizvada ar console.log, katru vērtību savā rindā. Skolēns to neredz.',
+  'code.sampleTask': 'Aprēķini un izvadi skaitļu no 1 līdz 10 summu.',
+  'code.sampleCode': 'let summa = 0;\n// Pieskaiti skaitļus no 1 līdz 10\n\nconsole.log(summa);',
+  'code.sampleExpected': '55',
   'sql.sampleTask': 'Atrodi visus darbiniekus, kas strādā nodaļā IT.',
   'sql.sampleSetup':
     "CREATE TABLE darbinieki (id INTEGER PRIMARY KEY, vards TEXT, nodala TEXT, alga INTEGER);\nINSERT INTO darbinieki VALUES\n  (1, 'Anna', 'Mehatronika', 1500),\n  (2, 'Jānis', 'IT', 1800),\n  (3, 'Līga', 'IT', 1650),\n  (4, 'Pēteris', 'Elektronika', 1400);",

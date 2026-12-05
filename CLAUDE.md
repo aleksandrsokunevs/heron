@@ -76,7 +76,7 @@ heron/
   - **CIDR kalkulators** (modelis): IPv4 adrese un prefikss vai maska → tīkla un apraides adrese, mezglu skaits, maska binārā formā, adreses bitu dalījums. Savs kods: tīra funkcija ar testiem.
   - **OSI iekapsulēšana** (modelis): soli pa solim dati no lietotnes līdz fiziskajam slānim un atpakaļ, katrā slānī pievienojas vai noņemas galvene (TCP/UDP, IP, Ethernet). Savs kods: SVG, animācija kā laika funkcija.
   - **SQL bloks** (jauns bloka veids): vaicājums sagatavotā datubāzē → rezultāta tabula vai kļūda, pēc izvēles salīdzinājums ar gaidīto rezultātu. sql.js (MIT); WASM (~1 MB) jāiekļauj eksportā.
-  - **Koda bloks** (jauns bloka veids): īsa programma → izvade, kļūdas, testu rezultāti. JavaScript; Pyodide (MPL-2.0, desmitiem MB) neiekļaujas vienā bezsaistes failā, tāpēc Python tikai pēc autora lēmuma.
+  - **Koda bloks** (jauns bloka veids): īsa programma → izvade, kļūdas, salīdzinājums ar gaidīto izvadi. JavaScript; Pyodide (MPL-2.0, desmitiem MB) neiekļaujas vienā bezsaistes failā, tāpēc Python tikai pēc autora lēmuma.
 - Skats kopīgojams starp logiem: visu, ko cilvēks maina, sūta `change()`; animācija ir laika funkcija (`Date.now()`), bez ziņām kustības laikā.
 - Formulu kalkulators neizmanto `eval`: sava gramatika un vienību tabula (`calculator/`), vienību neatbilstība ir kļūda.
 - Izvēlei ar `free: true` skolēns var mainīt vērtību, ja tā nav `locked`.
@@ -105,6 +105,7 @@ Līknes: izeja `signal`, uzdevums pelēks raustīts, vadības signāls bronzā. 
   testi ar zināmām vērtībām.
 - Nekādu ārēju CDN eksportētajā failā. Nekādu `fetch` uz internetu atskaņotājā.
 - WebAssembly (`'wasm-unsafe-eval'` drošības politikā) atļauts tikai failos ar SQL bloku un vietnes priekšskatījuma lapās; sql.js un tā WASM eksports ieliek failā tikai tad, ja nodarbībā ir SQL bloks.
+- Koda bloka programma darbojas worker procesā, kas izveidots no tās teksta (blob), nekad ar eval (autora lēmums 2026-12-05). `worker-src blob:` atļauts tikai failos ar koda bloku un priekšskatījuma lapās. Worker iekšā tīkla funkcijas ir izslēgtas, bezgalīgu ciklu aptur pēc 2 s. Pārbaude: gaidītā izvade rindu pa rindai.
 - Pieejamība: tastatūras vadība slīdņiem, kontrasts, nolasāms projektorā (lieli fonti prezentācijas režīmā).
 - Mazi, pārbaudāmi soļi; pēc katra soļa `pnpm test` un `pnpm build`.
 

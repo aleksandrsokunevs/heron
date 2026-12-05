@@ -99,6 +99,21 @@ const sqlBlock = z.strictObject({
   solution: text.optional(),
 });
 
+/** A short program; its output is compared with the expected one. */
+const codeBlock = z.strictObject({
+  id,
+  visibleIn,
+  type: z.literal('code'),
+  /** Only JavaScript for now: Python would not fit into one offline file. */
+  language: z.literal('javascript'),
+  /** What the program has to do, in Markdown. */
+  task: text,
+  /** What the field of the program holds at the start. */
+  code: z.string().optional(),
+  /** What the program has to print with console.log; without it the output is not checked. */
+  expected: text.optional(),
+});
+
 export const BLOCK_TYPES = [
   'text',
   'image',
@@ -106,6 +121,7 @@ export const BLOCK_TYPES = [
   'model',
   'quiz',
   'sql',
+  'code',
   'teacherNote',
 ] as const satisfies readonly Block['type'][];
 
@@ -116,6 +132,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   modelBlocks,
   quizBlock,
   sqlBlock,
+  codeBlock,
   teacherNoteBlock,
 ]);
 

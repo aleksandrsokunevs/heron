@@ -72,7 +72,7 @@ heron-slide {
   --heron-print-chart-width: none;
 }
 /* The result of a query needs room; the query is still read from the back of the class. */
-.slide heron-sql {
+.slide :is(heron-sql, heron-code) {
   font-size: 22px;
 }
 .slide .aside {

@@ -35,6 +35,7 @@ const FIELDS = {
   task: t('field.task'),
   setup: t('field.setup'),
   solution: t('field.solution'),
+  expected: t('field.expected'),
   formula: t('calculator.formula'),
   symbol: t('calculator.symbol'),
   unit: t('calculator.unit'),
