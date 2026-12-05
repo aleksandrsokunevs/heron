@@ -9,7 +9,7 @@ import {
   type Account,
   type Me,
 } from '../api.ts';
-import '../me/me.ts';
+import '../bar/bar.ts';
 import { t } from '../messages.ts';
 
 const formatDate = (iso: string) =>
@@ -63,32 +63,29 @@ export class HeronAccount extends LitElement {
 
   protected override render() {
     const { me } = this;
-    return html`<main class="people">
-      <div class="top">
-        <a href="./">${t('edit.back')}</a>
-        <heron-me page="account"></heron-me>
-      </div>
-      <h1>${t('account.heading')}</h1>
-      <p class="wrong" role="alert">${this.message}</p>
-      ${
-        me
-          ? html`<p>
-                <strong>${me.name}</strong><br />
-                ${me.email ? html`${me.email}<br />` : nothing}
-                ${t(me.admin ? 'account.admin' : 'account.user')}
-              </p>
-              ${
-                me.signIn
-                  ? html`<p><small>${t('account.source')}</small></p>
-                      <button type="button" @click=${() => this.attempt(signOut)}>
-                        ${t('account.leave')}
-                      </button>`
-                  : nothing
-              }
-              ${me.admin && me.signIn ? this.renderAccounts(me) : nothing}`
-          : nothing
-      }
-    </main>`;
+    return html`<heron-bar page="account"></heron-bar>
+      <main class="people">
+        <header class="page-head"><h1>${t('account.heading')}</h1></header>
+        <p class="wrong" role="alert">${this.message}</p>
+        ${
+          me
+            ? html`<p>
+                  <strong>${me.name}</strong><br />
+                  ${me.email ? html`${me.email}<br />` : nothing}
+                  ${t(me.admin ? 'account.admin' : 'account.user')}
+                </p>
+                ${
+                  me.signIn
+                    ? html`<p><small>${t('account.source')}</small></p>
+                        <button type="button" @click=${() => this.attempt(signOut)}>
+                          ${t('account.leave')}
+                        </button>`
+                    : nothing
+                }
+                ${me.admin && me.signIn ? this.renderAccounts(me) : nothing}`
+            : nothing
+        }
+      </main>`;
   }
 
   private renderAccounts(me: Me) {

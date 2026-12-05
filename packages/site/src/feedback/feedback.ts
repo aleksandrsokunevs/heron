@@ -12,7 +12,7 @@ import {
   setFeedbackStatus,
   type Feedback,
 } from '../api.ts';
-import '../me/me.ts';
+import '../bar/bar.ts';
 import { t } from '../messages.ts';
 
 const formatDate = (iso: string) =>
@@ -111,41 +111,43 @@ export class HeronFeedback extends LitElement {
     const shown = (items ?? []).filter(
       (item) => all || isOpen(item) || item.unread || item.id === this.opened,
     );
-    return html`<main class="people">
-      <div class="top">
-        <a href="./">${t('edit.back')}</a>
-        <heron-me page="feedback" @heron-feedback=${() => this.attempt(async () => {})}></heron-me>
-      </div>
-      <h1>${t('feedback.heading')}</h1>
-      ${items ? html`<p>${t(admin ? 'feedback.introAdmin' : 'feedback.intro')}</p>` : nothing}
-      <p class="wrong" role="alert">${this.message}</p>
-      ${
-        admin
-          ? html`<label class="show">
-              ${t('feedback.show')}
-              <select
-                .value=${live(all ? 'all' : 'open')}
-                @change=${(e: Event) => (this.all = (e.target as HTMLSelectElement).value === 'all')}
-              >
-                <option value="open">${t('feedback.open')}</option>
-                <option value="all">${t('feedback.all')}</option>
-              </select>
-            </label>`
-          : nothing
-      }
-      ${
-        items && shown.length === 0
-          ? html`<p>${t(items.length === 0 ? 'feedback.none' : 'feedback.noneOpen')}</p>`
-          : nothing
-      }
-      <ul class="feedback">
-        ${repeat(
-          shown,
-          ({ id }) => id,
-          (item) => this.renderItem(item),
-        )}
-      </ul>
-    </main>`;
+    return html`<heron-bar
+        page="feedback"
+        @heron-feedback=${() => this.attempt(async () => {})}
+      ></heron-bar>
+      <main class="people">
+        <header class="page-head">
+          <h1>${t('feedback.heading')}</h1>
+          ${items ? html`<p>${t(admin ? 'feedback.introAdmin' : 'feedback.intro')}</p>` : nothing}
+        </header>
+        <p class="wrong" role="alert">${this.message}</p>
+        ${
+          admin
+            ? html`<label class="show">
+                ${t('feedback.show')}
+                <select
+                  .value=${live(all ? 'all' : 'open')}
+                  @change=${(e: Event) => (this.all = (e.target as HTMLSelectElement).value === 'all')}
+                >
+                  <option value="open">${t('feedback.open')}</option>
+                  <option value="all">${t('feedback.all')}</option>
+                </select>
+              </label>`
+            : nothing
+        }
+        ${
+          items && shown.length === 0
+            ? html`<p>${t(items.length === 0 ? 'feedback.none' : 'feedback.noneOpen')}</p>`
+            : nothing
+        }
+        <ul class="feedback">
+          ${repeat(
+            shown,
+            ({ id }) => id,
+            (item) => this.renderItem(item),
+          )}
+        </ul>
+      </main>`;
   }
 
   private renderItem(item: Feedback) {

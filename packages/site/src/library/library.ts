@@ -1,5 +1,4 @@
 import { imagesOf } from '@heron/player/images';
-import wordmark from '@heron/player/logo/heron-wordmark.svg';
 import { FILE_TYPES, SOURCE_KINDS, webAddress, type SourceKind } from '@heron/server/types';
 import { html, LitElement, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
@@ -10,7 +9,7 @@ import { listDrafts, type Draft } from '../drafts.ts';
 import { textField } from '../editor/block-forms.ts';
 import { renderMarkdown } from '@heron/player/markdown';
 import { loadMe } from '../api.ts';
-import '../me/me.ts';
+import '../bar/bar.ts';
 import { t } from '../messages.ts';
 import '../rich/rich-text.ts';
 import type { RichTextEvent } from '../rich/rich-text.ts';
@@ -302,41 +301,40 @@ export class HeronLibrary extends LitElement {
 
   protected override render() {
     const source = this.sources?.find(({ id }) => id === this.selected);
-    return html`<div class="library ${source ? 'open' : ''}">
-      <header>
-        <a href="./"><img src=${wordmark} alt=${t('edit.back')} width="100" height="40" /></a>
-        <h1>${t('library.title')}</h1>
-        <div class="status ${this.wrong ? 'bad' : ''}" role="status">
-          ${this.messages.map((text) => html`<p>${text}</p>`)}
-        </div>
-        <button type="button" @click=${() => this.createLink()}>${t('library.addLink')}</button>
-        <label class="button primary">
-          ${t('library.add')}
-          <input
-            type="file"
-            multiple
-            accept=${ACCEPT}
-            @change=${(event: Event) => {
-              const input = event.target as HTMLInputElement;
-              const files = [...(input.files ?? [])].map((file) => ({ file, name: file.name }));
-              input.value = '';
-              void this.upload(files);
-            }}
-          />
-        </label>
-        <heron-me page="library"></heron-me>
-      </header>
-      ${this.renderList()}
-      ${
-        source
-          ? keyed(source.id, this.renderSource(source))
-          : html`<main class="nothing">
-              ${this.sources && this.sources.length > 0 ? html`<p>${t('library.choose')}</p>` : nothing}
-              <p>${t('library.formats')}</p>
-            </main>`
-      }
-      ${this.dragging ? html`<div class="drop">${t('library.drop')}</div>` : nothing}
-    </div>`;
+    return html`<heron-bar current="library" page="library"></heron-bar>
+      <div class="library ${source ? 'open' : ''}">
+        <header>
+          <h1>${t('library.title')}</h1>
+          <div class="status ${this.wrong ? 'bad' : ''}" role="status">
+            ${this.messages.map((text) => html`<p>${text}</p>`)}
+          </div>
+          <button type="button" @click=${() => this.createLink()}>${t('library.addLink')}</button>
+          <label class="button primary">
+            ${t('library.add')}
+            <input
+              type="file"
+              multiple
+              accept=${ACCEPT}
+              @change=${(event: Event) => {
+                const input = event.target as HTMLInputElement;
+                const files = [...(input.files ?? [])].map((file) => ({ file, name: file.name }));
+                input.value = '';
+                void this.upload(files);
+              }}
+            />
+          </label>
+        </header>
+        ${this.renderList()}
+        ${
+          source
+            ? keyed(source.id, this.renderSource(source))
+            : html`<main class="nothing">
+                ${this.sources && this.sources.length > 0 ? html`<p>${t('library.choose')}</p>` : nothing}
+                <p>${t('library.formats')}</p>
+              </main>`
+        }
+        ${this.dragging ? html`<div class="drop">${t('library.drop')}</div>` : nothing}
+      </div>`;
   }
 
   private renderList() {
@@ -444,7 +442,7 @@ export class HeronLibrary extends LitElement {
   private renderSource(source: Source) {
     const facts = { kind: t(`kind.${source.kind}`), date: formatDate(source.createdAt) };
     return html`<main>
-        <a class="back" href="#">‹ ${t('library.back')}</a>
+        <a class="back" href="#">‹ ${t('bar.library')}</a>
         <heron-source-preview .source=${source}></heron-source-preview>
       </main>
       <aside>

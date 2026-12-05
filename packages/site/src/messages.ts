@@ -7,6 +7,7 @@ export const t = createTranslator({
   'start.heading': 'Nodarbības, kurās klase redz, kas notiek, ja pagriež regulatoru',
   'start.intro':
     'Veido nodarbību ar tekstu, formulām, jautājumiem un interaktīviem modeļiem. Heron no tās izveido divus failus: vienu skolēnam patstāvīgam darbam un vienu tev slaidu rādīšanai. Abi strādā bez interneta.',
+  'start.title': 'Nodarbības',
   'start.lessons': 'Gatavās nodarbības',
   'start.facts': '{pages} mācību lapas, {slides} slaidi, {questions} jautājumi',
   'start.training': 'Mācību fails',
@@ -36,8 +37,6 @@ export const t = createTranslator({
   'start.tryText':
     'Palielini Kp: izeja aug straujāk un pārskrien uzdevumam. Pēc tam pamēģini ar Kd pārregulēšanu samazināt.',
   'start.downloadFailed': 'Failu neizdevās lejupielādēt. Pārlādē lapu un mēģini vēlreiz.',
-  'start.library': 'Avotu glabātuve',
-  'start.models': 'Modeļu bāze',
 
   'brand.heading': 'Skolas zīmols',
   'brand.intro':
@@ -122,7 +121,6 @@ export const t = createTranslator({
   'library.pasted': 'ielimets-{date}.{extension}',
   'library.saved': 'Saglabāts',
   'library.saving': 'Saglabā…',
-  'library.back': 'Uz sarakstu',
 
   'source.title': 'Nosaukums',
   'source.tags': 'Birkas',

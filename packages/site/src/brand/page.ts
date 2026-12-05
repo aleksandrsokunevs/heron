@@ -15,7 +15,7 @@ import { downloadBrand } from '../download.ts';
 import { withField } from '../edit.ts';
 import { LESSONS } from '../lessons.ts';
 import { openLive } from '../live.ts';
-import '../me/me.ts';
+import '../bar/bar.ts';
 import { t } from '../messages.ts';
 import { readFontFile, readLogo, type FileProblem } from './files.ts';
 
@@ -211,31 +211,30 @@ export class HeronBrand extends LitElement {
 
   protected override render() {
     const { brand } = this;
-    return html`<div class="brand-page">
-      <main>
-        <div class="top">
-          <a href="./">${t('edit.back')}</a>
-          <heron-me page="brand"></heron-me>
-        </div>
-        <h1>${t('brand.heading')}</h1>
-        <p>${t('brand.intro')}</p>
-        <p class="message" role="alert">${this.message}</p>
-        ${this.allowed ? this.renderForm(brand) : nothing}
-        ${this.allowed === false ? html`<p>${t('brand.onlyAdmin')}</p>` : nothing}
-      </main>
-      <aside aria-label=${t('preview.label')}>
-        ${[...TARGETS]
-          .reverse()
-          .map(
-            (target) =>
-              html`<iframe
-                class=${target}
-                title=${t(`edit.${target}`)}
-                src=${`preview-${target}.html?lesson=${LESSONS[0]?.id}&embedded`}
-              ></iframe>`,
-          )}
-      </aside>
-    </div>`;
+    return html`<heron-bar page="brand"></heron-bar>
+      <div class="brand-page">
+        <main>
+          <header class="page-head">
+            <h1>${t('brand.heading')}</h1>
+            <p>${t('brand.intro')}</p>
+          </header>
+          <p class="message" role="alert">${this.message}</p>
+          ${this.allowed ? this.renderForm(brand) : nothing}
+          ${this.allowed === false ? html`<p>${t('brand.onlyAdmin')}</p>` : nothing}
+        </main>
+        <aside aria-label=${t('preview.label')}>
+          ${[...TARGETS]
+            .reverse()
+            .map(
+              (target) =>
+                html`<iframe
+                  class=${target}
+                  title=${t(`edit.${target}`)}
+                  src=${`preview-${target}.html?lesson=${LESSONS[0]?.id}&embedded`}
+                ></iframe>`,
+            )}
+        </aside>
+      </div>`;
   }
 
   private renderForm(brand: Brand) {

@@ -1,7 +1,14 @@
+/* The bar, and under it the library fills the window. */
+heron-library {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
 .library {
   display: grid;
+  flex: 1;
   grid-template: auto minmax(0, 1fr) / 19rem minmax(0, 1fr) 23rem;
-  height: 100vh;
+  min-height: 0;
 }
 .library > header {
   grid-column: 1 / -1;
@@ -9,11 +16,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding: 0.6rem 1.25rem;
+  padding: var(--space-3) var(--page-side);
   border-bottom: 1px solid var(--line);
-}
-.library > header img {
-  display: block;
 }
 .library .status {
   flex: 1 1 12rem;

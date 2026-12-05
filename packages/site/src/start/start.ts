@@ -22,9 +22,8 @@ import {
 } from '../drafts.ts';
 import { isEditable, newLesson } from '../edit.ts';
 import { storeImages } from '../library/images.ts';
-import '../me/me.ts';
+import '../bar/bar.ts';
 import { t } from '../messages.ts';
-import wordmark from '@heron/player/logo/heron-wordmark.svg';
 import { LESSONS } from '../lessons.ts';
 
 const SHOWN_ISSUES = 5;
@@ -163,63 +162,58 @@ export class HeronStart extends LitElement {
   }
 
   protected override render() {
-    return html`<div class="start">
-      <header>
-        <div class="top">
-          <img src=${wordmark} alt=${t('site.title')} width="124" height="50" />
-          <heron-me page="start"></heron-me>
-        </div>
-        <h1>${t('start.heading')}</h1>
-        <p class="intro">${t('start.intro')}</p>
-        <div class="actions">
-          <button type="button" class="primary" @click=${() => this.create()}>
-            ${t('start.new')}
-          </button>
-          <label class="button">
-            ${t('start.import')}
-            <input type="file" accept=".json,application/json" @change=${this.importFile} />
-          </label>
-          <a class="button" href="library.html">${t('start.library')}</a>
-          <a class="button" href="models.html">${t('start.models')}</a>
-        </div>
-        <div role="alert">
-          ${
-            this.errors.length > 0
-              ? html`<div class="errors">${this.errors.map((text) => html`<p>${text}</p>`)}</div>`
-              : nothing
-          }
-        </div>
-      </header>
-      <main>
-        <section aria-labelledby="lessons">
-          <h2 id="lessons">${t('start.lessons')}</h2>
-          ${LESSONS.map((lesson) => this.renderLesson(lesson))}
-        </section>
-        <section aria-labelledby="drafts">
-          <h2 id="drafts">${t('start.drafts')}</h2>
-          ${this.old.length > 0 ? this.renderOld() : nothing}
-          ${
-            this.drafts === null
-              ? nothing
-              : this.drafts.length === 0
-                ? html`<p>${t('start.noDrafts')}</p>`
-                : html`<ul class="drafts">
-                    ${this.drafts.map((draft) => this.renderDraft(draft))}
-                  </ul>`
-          }
-          <p class="note">${t('start.draftsNote')}</p>
-        </section>
-        <section class="try" aria-labelledby="try">
-          <h2 id="try">${t('start.try')}</h2>
-          <p>${t('start.tryText')}</p>
-          <heron-pid-step
-            .config=${DEMO.config}
-            .locked=${DEMO.locked}
-            .ranges=${DEMO.ranges}
-          ></heron-pid-step>
-        </section>
-      </main>
-    </div>`;
+    return html`<heron-bar current="lessons" page="start"></heron-bar>
+      <div class="start">
+        <header class="page-head">
+          <h1>${t('start.title')}</h1>
+          <p>${t('start.intro')}</p>
+          <div class="actions">
+            <button type="button" class="primary" @click=${() => this.create()}>
+              ${t('start.new')}
+            </button>
+            <label class="button">
+              ${t('start.import')}
+              <input type="file" accept=".json,application/json" @change=${this.importFile} />
+            </label>
+          </div>
+          <div role="alert">
+            ${
+              this.errors.length > 0
+                ? html`<div class="errors">${this.errors.map((text) => html`<p>${text}</p>`)}</div>`
+                : nothing
+            }
+          </div>
+        </header>
+        <main>
+          <section aria-labelledby="lessons">
+            <h2 id="lessons">${t('start.lessons')}</h2>
+            ${LESSONS.map((lesson) => this.renderLesson(lesson))}
+          </section>
+          <section aria-labelledby="drafts">
+            <h2 id="drafts">${t('start.drafts')}</h2>
+            ${this.old.length > 0 ? this.renderOld() : nothing}
+            ${
+              this.drafts === null
+                ? nothing
+                : this.drafts.length === 0
+                  ? html`<p>${t('start.noDrafts')}</p>`
+                  : html`<ul class="drafts">
+                      ${this.drafts.map((draft) => this.renderDraft(draft))}
+                    </ul>`
+            }
+            <p class="note">${t('start.draftsNote')}</p>
+          </section>
+          <section class="try" aria-labelledby="try">
+            <h2 id="try">${t('start.try')}</h2>
+            <p>${t('start.tryText')}</p>
+            <heron-pid-step
+              .config=${DEMO.config}
+              .locked=${DEMO.locked}
+              .ranges=${DEMO.ranges}
+            ></heron-pid-step>
+          </section>
+        </main>
+      </div>`;
   }
 
   private renderOld() {

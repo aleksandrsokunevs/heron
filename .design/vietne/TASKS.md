@@ -26,7 +26,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Tastatūra: Enter/Space atver, bultas pārvietojas, Esc aizver, fokuss atgriežas.
   - E2e: `accounts.spec.ts` (Iziet, atsauksmju saites).
   - _Maina `<heron-me>`. Atkarīgs no: vietnes josla._
-- [ ] **Josla visās lapās**:
+- [x] **Josla visās lapās**:
   - Josla un galva Nodarbībās, Avotos, Kontā, Atsauksmēs un Skolas zīmolā; konta lapās neviena sadaļa nav aktīva.
   - `login.html` saņem tikai logo.
   - Avotu "‹ Atpakaļ" kļūst par "‹ Avoti".
