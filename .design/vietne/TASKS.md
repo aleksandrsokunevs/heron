@@ -14,7 +14,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
 
 ## Pamats
 
-- [ ] **Vietnes josla un lapas galva Modeļos**:
+- [x] **Vietnes josla un lapas galva Modeļos**:
   - Jauns elements `<heron-bar>`: logo, Nodarbības · Modeļi · Avoti ar `aria-current` un bronzas apakšlīniju, labajā pusē "Ieteikt uzlabojumu" un konta poga.
   - Lapas galvas konvencija `site.css`: `h1` + ievads + darbības, kopīgi atstarpju mainīgie `--gap-*`.
   - Vispirms tikai `models.html`, lai apstiprinātu izskatu.
