@@ -8,13 +8,16 @@ import { newBlank } from './start.ts';
 type File = { name: string; content: Buffer | string };
 
 const upload = (page: Page, ...files: File[]) =>
-  page.getByLabel('Pievienot failus').setInputFiles(
-    files.map(({ name, content }) => ({
-      name,
-      mimeType: 'application/octet-stream',
-      buffer: Buffer.from(content),
-    })),
-  );
+  page
+    .getByLabel('Pievienot failus')
+    .first()
+    .setInputFiles(
+      files.map(({ name, content }) => ({
+        name,
+        mimeType: 'application/octet-stream',
+        buffer: Buffer.from(content),
+      })),
+    );
 const show = (page: Page) => page.locator('heron-source-preview');
 const list = (page: Page) => page.locator('nav li');
 const saved = (page: Page) => expect(page.locator('.facts')).toContainText('Saglabāts');

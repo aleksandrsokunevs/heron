@@ -22,6 +22,10 @@ export const t = createTranslator({
   'start.samplesText':
     'Gatava nodarbība kļūst par tavu melnrakstu: maini tekstu un modeļus, cik vajag. Paraugs pats paliek nemainīts.',
   'start.close': 'Aizvērt',
+  'start.firstTitle': 'Sāc ar pirmo nodarbību',
+  'start.firstText':
+    'Vieglāk ir sākt no parauga: paņem tuvāko tavai tēmai un pārveido savai klasei. Viss, ko maini, saglabājas pats, un paraugs paliek nemainīts.',
+  'start.blankInstead': 'Sākt ar tukšu lapu',
   'start.drafts': 'Mani melnraksti',
   'start.draftsNote':
     'Melnrakstus redzi tikai tu, un tie ir pieejami no jebkura datora. Lai nodarbību iedotu citam, redaktorā lejupielādē avota failu.',
@@ -119,7 +123,9 @@ export const t = createTranslator({
   'library.list': 'Avoti',
   'library.count': 'Avoti: {count}',
   'library.found': 'Atrasti: {count} no {total}',
-  'library.none': 'Glabātuve vēl ir tukša. Pievieno pirmo failu.',
+  'library.none': 'Glabātuve vēl ir tukša.',
+  'library.empty':
+    'Šeit glabājas attēli, dokumenti un saites, ko liec nodarbībās, kopā ar autoru un licenci. Ievelc failu šajā logā vai izvēlies to.',
   'library.noneFound': 'Nekas neatbilst meklētajam.',
   'library.choose': 'Izvēlies avotu sarakstā.',
   'library.loading': 'Ielādē…',
@@ -237,7 +243,9 @@ export const t = createTranslator({
   'feedback.heading': 'Atsauksmes',
   'feedback.introAdmin': 'Visu lietotāju atsauksmes par Heron. Atbildi un statusu redz tās autors.',
   'feedback.intro': 'Tavas atsauksmes par Heron un atbildes uz tām.',
-  'feedback.none': 'Atsauksmju vēl nav.',
+  'feedback.none':
+    'Atsauksmju vēl nav. Ja kaut kas traucē vai pietrūkst, uzraksti: katru atsauksmi izlasa un atbild.',
+  'feedback.noneAdmin': 'Atsauksmju vēl nav. Kad kāds ieteiks uzlabojumu, tas parādīsies šeit.',
   'feedback.noneOpen': 'Neizskatītu atsauksmju nav.',
   'feedback.show': 'Rādīt',
   'feedback.open': 'Neizskatītās un ieplānotās',
@@ -518,7 +526,8 @@ export const t = createTranslator({
   'models.mine': 'Mani modeļi',
   'models.mineNote':
     'Tos redzi tikai tu, līdz tos kopīgo. Kopīgotus citi var lietot, bet nevar mainīt.',
-  'models.noMine': 'Savu modeļu vēl nav. Izveido jaunu, importē failu vai lūdz AI palīdzību.',
+  'models.noMine':
+    'Savu modeļu vēl nav. Apraksti, ko gribi parādīt klasei, un AI palīgs uzrakstīs modeļa failu. Heron to pārbaudīs, pirms tu to liec nodarbībā.',
   'models.shared': 'Kopīgotie modeļi',
   'models.sharedNote': 'Citu Heron lietotāju kopīgotie modeļi. Atzīmē tos, kurus gribi redaktorā.',
   'models.inMenu': 'Rādīt redaktorā: {title}',

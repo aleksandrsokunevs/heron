@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
 import { expect, test } from './site.ts';
 import { openNewLesson } from './start.ts';
@@ -24,10 +24,10 @@ async function makeBrand(page: Page, site: string) {
   await expect(page.getByText('Saglabāts.')).toBeVisible();
 }
 
-async function download(page: Page, name: string, path: string) {
+async function download(page: Page, within: Locator, name: string, path: string) {
   const [file] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name }).click(),
+    within.getByRole('button', { name }).click(),
   ]);
   await file.saveAs(path);
   return path;
@@ -39,12 +39,12 @@ test('the look of the school is in every downloaded file', async ({ page, site }
   await expect(preview.locator('.frame.current .logo')).toBeVisible();
 
   await page.goto(site);
-  await openNewLesson(page);
+  const dialog = await openNewLesson(page);
   const open = { training: 'a.html', presentation: 'b.html' };
   const kinds = { training: 'Mācību fails', presentation: 'Prezentācija' };
   for (const target of ['training', 'presentation'] as const) {
     const name = `Lejupielādēt: Ievads PID regulēšanā, ${kinds[target]}`;
-    const path = await download(page, name, testInfo.outputPath(open[target]));
+    const path = await download(page, dialog, name, testInfo.outputPath(open[target]));
     const lesson = await page.context().newPage();
     await lesson.goto(fileUrl(path));
     const logo = lesson.locator(target === 'training' ? 'header .logo' : '.current .logo');
@@ -81,7 +81,12 @@ test('slides still fit with a logo and other fonts', async ({ page, site }) => {
 
 test('the brand file carries the look to another browser', async ({ page, site }, testInfo) => {
   await makeBrand(page, site);
-  const path = await download(page, 'Lejupielādēt zīmola failu', testInfo.outputPath('z.json'));
+  const path = await download(
+    page,
+    page.locator('body'),
+    'Lejupielādēt zīmola failu',
+    testInfo.outputPath('z.json'),
+  );
   page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Noņemt zīmolu' }).click();
   await expect(page.getByLabel('Skolas nosaukums')).toHaveValue('');

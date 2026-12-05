@@ -103,6 +103,7 @@ test('a shared source can be used by others, but not changed', async ({ browser,
   await admin.goto(`${site.url}library.html`);
   await admin
     .getByLabel('Pievienot failus')
+    .first()
     .setInputFiles({ name: 'Vārsti.txt', mimeType: 'text/plain', buffer: Buffer.from('5/2') });
   const anna = await enter(browser, site, ANNA);
   await anna.goto(`${site.url}library.html`);
@@ -183,7 +184,7 @@ test('nothing is lost without the network or the sign-in', async ({ browser, sit
   site.provider.person = ADMIN;
   await page.goto(site.url);
   await page.getByRole('link', { name: 'Pieteikties' }).click();
-  await expect(page.getByText('Melnrakstu vēl nav')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sāc ar pirmo nodarbību' })).toBeVisible();
   await page.context().clearCookies();
   await page.context().addCookies(cookies);
   await page.goto(site.url);

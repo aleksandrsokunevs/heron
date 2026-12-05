@@ -305,7 +305,12 @@ export class HeronModels extends LitElement {
         <p><small>${t('models.mineNote')}</small></p>
         ${
           mine.length === 0
-            ? html`<p>${t('models.noMine')}</p>`
+            ? html`<div class="empty">
+                <p>${t('models.noMine')}</p>
+                <button type="button" class="primary" @click=${() => this.startNew()}>
+                  ${t('models.new')}
+                </button>
+              </div>`
             : html`<ul class="model-list">
                 ${mine.map((model) => this.renderStored(model, picked.includes(model.id)))}
               </ul>`

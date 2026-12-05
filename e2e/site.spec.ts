@@ -193,6 +193,28 @@ test('drafts can be deleted and wrong files are explained', async ({ page, site 
   await expect(page.locator('.errors')).toContainText('title: jābūt tekstam');
 });
 
+test('a new person sees the samples and a model, and after a draft only drafts', async ({
+  page,
+  site,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site);
+  const first = page.getByRole('heading', { name: 'Sāc ar pirmo nodarbību' });
+  await expect(first).toBeVisible();
+  // The next step is seen without scrolling.
+  const start = page.getByRole('button', { name: 'Sākt no šī' }).first();
+  await expect(start).toBeInViewport();
+  await expect(page.locator('main heron-pid-step')).toBeVisible();
+  await page.getByRole('button', { name: 'Sākt ar tukšu lapu' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jauna nodarbība');
+
+  await page.goto(site);
+  await expect(page.locator('.drafts li')).toHaveCount(1);
+  await expect(first).toHaveCount(0);
+  await expect(page.locator('main heron-pid-step')).toHaveCount(0);
+  await expect(page.locator('main .sample')).toHaveCount(0);
+});
+
 test('the newest drafts are on top and many can be searched', async ({ page, site }) => {
   await newLesson(page, site);
   await page.goto(site);

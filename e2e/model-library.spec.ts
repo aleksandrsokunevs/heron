@@ -14,7 +14,7 @@ const tank = {
 /** Writes a model with the help of an "AI": the answer is pasted back as a chat would give it. */
 async function makeModel(page: Page, site: string, file: object = tank) {
   await page.goto(`${site}models.html`);
-  await page.getByRole('button', { name: 'Jauns modelis' }).click();
+  await page.getByRole('button', { name: 'Jauns modelis' }).first().click();
   const editor = page.locator('.model-editor');
   await editor.getByLabel('Kas modelim jārāda?').fill('RC ķēdes uzlāde ar laika konstanti.');
   await editor.getByRole('button', { name: 'Sagatavot uzdevumu AI' }).click();

@@ -376,3 +376,6 @@ heron-source-preview {
 .library .share small {
   display: block;
 }
+.library .nothing .empty {
+  color: var(--ink);
+}

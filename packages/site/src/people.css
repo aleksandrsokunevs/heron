@@ -103,3 +103,6 @@ heron-bar + .people {
 .login .button {
   margin-top: 0.75rem;
 }
+.feedback:empty {
+  display: none;
+}

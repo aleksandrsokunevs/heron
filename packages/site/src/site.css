@@ -100,3 +100,23 @@ button.danger {
 .page-head .actions input[type='file'] {
   display: none;
 }
+
+/* An empty list: a warm sentence and the one next step. */
+.empty {
+  box-sizing: border-box;
+  max-width: 44rem;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.empty p {
+  max-width: 38em;
+  margin: 0 0 var(--space-4);
+}
+.empty > :last-child {
+  margin-bottom: 0;
+}
+.empty input[type='file'] {
+  display: none;
+}

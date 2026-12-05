@@ -136,9 +136,22 @@ export class HeronFeedback extends LitElement {
             : nothing
         }
         ${
-          items && shown.length === 0
-            ? html`<p>${t(items.length === 0 ? 'feedback.none' : 'feedback.noneOpen')}</p>`
-            : nothing
+          items && items.length === 0
+            ? admin
+              ? html`<div class="empty"><p>${t('feedback.noneAdmin')}</p></div>`
+              : html`<div class="empty">
+                  <p>${t('feedback.none')}</p>
+                  <button
+                    type="button"
+                    class="primary"
+                    @click=${() => this.querySelector('heron-me')?.openFeedback()}
+                  >
+                    ${t('me.feedback')}
+                  </button>
+                </div>`
+            : items && shown.length === 0
+              ? html`<p>${t('feedback.noneOpen')}</p>`
+              : nothing
         }
         <ul class="feedback">
           ${repeat(

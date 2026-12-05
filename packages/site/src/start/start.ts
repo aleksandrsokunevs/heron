@@ -210,32 +210,54 @@ export class HeronStart extends LitElement {
           </div>
         </header>
         <main>
-          <section aria-labelledby="drafts">
-            <h2 id="drafts">${t('start.drafts')}</h2>
-            ${this.old.length > 0 ? this.renderOld() : nothing} ${this.renderDrafts()}
-            <p class="note">${t('start.draftsNote')}</p>
-          </section>
-          <section class="try" aria-labelledby="try">
-            <h2 id="try">${t('start.try')}</h2>
-            <p>${t('start.tryText')}</p>
-            <heron-pid-step
-              .config=${DEMO.config}
-              .locked=${DEMO.locked}
-              .ranges=${DEMO.ranges}
-            ></heron-pid-step>
-          </section>
+          ${
+            this.drafts?.length === 0 && this.old.length === 0
+              ? this.renderFirst()
+              : html`<section aria-labelledby="drafts">
+                  <h2 id="drafts">${t('start.drafts')}</h2>
+                  ${this.old.length > 0 ? this.renderOld() : nothing} ${this.renderDrafts()}
+                  <p class="note">${t('start.draftsNote')}</p>
+                </section>`
+          }
         </main>
       </div>
       ${this.renderChoice()}`;
   }
 
-  private renderChoice() {
-    if (!this.choosing) return nothing;
-    const close = () => this.dialog?.close();
-    const actions = {
+  private get sampleActions() {
+    return {
       start: (lesson: Lesson) => void this.edit(lesson),
       download: (lesson: Lesson, target: Target) => void this.download(lesson, target),
     };
+  }
+
+  /** No drafts yet: the samples are right on the page, and a model to try. */
+  private renderFirst() {
+    return html`<section class="first" aria-labelledby="first">
+        <h2 id="first">${t('start.firstTitle')}</h2>
+        <p>${t('start.firstText')}</p>
+        <div class="samples">
+          ${LESSONS.map((lesson) => renderSample(lesson, this.sampleActions))}
+        </div>
+        <p>
+          <button type="button" @click=${() => this.create()}>${t('start.blankInstead')}</button>
+        </p>
+      </section>
+      <section class="try" aria-labelledby="try">
+        <h2 id="try">${t('start.try')}</h2>
+        <p>${t('start.tryText')}</p>
+        <heron-pid-step
+          .config=${DEMO.config}
+          .locked=${DEMO.locked}
+          .ranges=${DEMO.ranges}
+        ></heron-pid-step>
+      </section>`;
+  }
+
+  private renderChoice() {
+    if (!this.choosing) return nothing;
+    const close = () => this.dialog?.close();
+    const actions = this.sampleActions;
     return html`<dialog
       class="new-lesson"
       aria-labelledby="new-title"

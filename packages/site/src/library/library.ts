@@ -299,6 +299,13 @@ export class HeronLibrary extends LitElement {
     }
   }
 
+  private readonly pick = (event: Event): void => {
+    const input = event.target as HTMLInputElement;
+    const files = [...(input.files ?? [])].map((file) => ({ file, name: file.name }));
+    input.value = '';
+    void this.upload(files);
+  };
+
   protected override render() {
     const source = this.sources?.find(({ id }) => id === this.selected);
     return html`<heron-bar current="library" page="library"></heron-bar>
@@ -311,17 +318,7 @@ export class HeronLibrary extends LitElement {
           <button type="button" @click=${() => this.createLink()}>${t('library.addLink')}</button>
           <label class="button primary">
             ${t('library.add')}
-            <input
-              type="file"
-              multiple
-              accept=${ACCEPT}
-              @change=${(event: Event) => {
-                const input = event.target as HTMLInputElement;
-                const files = [...(input.files ?? [])].map((file) => ({ file, name: file.name }));
-                input.value = '';
-                void this.upload(files);
-              }}
-            />
+            <input type="file" multiple accept=${ACCEPT} @change=${this.pick} />
           </label>
         </header>
         ${this.renderList()}
@@ -329,7 +326,19 @@ export class HeronLibrary extends LitElement {
           source
             ? keyed(source.id, this.renderSource(source))
             : html`<main class="nothing">
-                ${this.sources && this.sources.length > 0 ? html`<p>${t('library.choose')}</p>` : nothing}
+                ${
+                  this.sources?.length === 0
+                    ? html`<div class="empty">
+                        <p>${t('library.empty')}</p>
+                        <label class="button primary">
+                          ${t('library.add')}
+                          <input type="file" multiple accept=${ACCEPT} @change=${this.pick} />
+                        </label>
+                      </div>`
+                    : this.sources
+                      ? html`<p>${t('library.choose')}</p>`
+                      : nothing
+                }
                 <p>${t('library.formats')}</p>
               </main>`
         }

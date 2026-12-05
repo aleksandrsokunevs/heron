@@ -76,7 +76,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Parauga kartītē: nosaukums, fakti, "Sākt no šī" (primary) un sekundāri Atvērt mācību failu / prezentāciju / Lejupielādēt.
   - E2e: "Veidot savu variantu" (6 vietas) → "Sākt no šī" caur dialogu; "Jauna nodarbība" (13 vietas) → dialogs + "Tukša nodarbība". Pievienot palīgu `site.ts`.
   - _Jauna komponente; izmanto `LESSONS`, `lessonFor`, `slidesOf`. Atkarīgs no: Nodarbību lapa._
-- [ ] **Tukšā stāvokļa paraugs**:
+- [x] **Tukšā stāvokļa paraugs**:
   - Kopīgs paraugs (silts teikums + viena darbība, `site.css`).
   - Nodarbībās bez melnrakstiem: kas ir Heron, Jauna nodarbība, parauga kartītes tieši lapā, "Izmēģini modeli" ar PID.
   - Tas pats paraugs Maniem modeļiem, Avotiem un Atsauksmēm.

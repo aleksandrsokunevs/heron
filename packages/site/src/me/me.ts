@@ -59,7 +59,8 @@ export class HeronMe extends LitElement {
     return this.querySelector('dialog');
   }
 
-  private open(): void {
+  /** Opens the dialog "Ieteikt uzlabojumu". */
+  openFeedback(): void {
     if (this.state === 'sent') this.state = 'writing';
     this.message = '';
     this.dialog?.showModal();
@@ -129,7 +130,7 @@ export class HeronMe extends LitElement {
     const { me, page } = this;
     if (!me) return nothing;
     return html`<nav class="me" aria-label=${t('me.label')}>
-        <button type="button" @click=${() => this.open()}>${t('me.feedback')}</button>
+        <button type="button" @click=${() => this.openFeedback()}>${t('me.feedback')}</button>
         <div class="account" @keydown=${this.keys}>
           <button
             type="button"
@@ -233,3 +234,9 @@ export class HeronMe extends LitElement {
 }
 
 customElements.define('heron-me', HeronMe);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'heron-me': HeronMe;
+  }
+}
