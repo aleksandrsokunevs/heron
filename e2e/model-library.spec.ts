@@ -1,7 +1,7 @@
 import { EXAMPLE_MODEL } from '../packages/models/src/custom/prompt.ts';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
-import { addModel, expect, test } from './site.ts';
+import { addModel, downloadFile, expect, test } from './site.ts';
 
 const tank = {
   ...EXAMPLE_MODEL,
@@ -51,10 +51,7 @@ test('a model is made with an AI chat, checked, saved and used in a lesson', asy
   await expect(shown.locator('[data-metric=tau] dd')).toHaveText('2 s');
 
   // The lesson keeps its own copy, so the downloaded file works without the site.
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.locator('[data-download=training]').click(),
-  ]);
+  const download = await downloadFile(page, 'training');
   const path = testInfo.outputPath('nodarbiba.html');
   await download.saveAs(path);
   await page.goto(fileUrl(path));

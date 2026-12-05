@@ -49,7 +49,7 @@ test('a formula is written within the text without LaTeX', async ({ page }) => {
   await expect(page.locator('math-field')).toBeFocused();
   await page.keyboard.press('End');
   await page.keyboard.type('+1');
-  await button(page, 'Gatavs').click();
+  await button(page, 'Formula gatava').click();
   await expect.poll(() => saved(page)).toEqual(['Jauda $u=K_{p}\\cdot e+1$ pieaug.']);
 });
 

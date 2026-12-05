@@ -54,6 +54,17 @@ export const storedLessons = async (page: Page, site: string) => {
 
 export { expect };
 
+/** Downloads a file of the lesson in the editor from the dialog "Gatavs". */
+export async function downloadFile(page: Page, target: 'training' | 'presentation' | 'source') {
+  const dialog = page.locator('dialog.ready');
+  if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Gatavs' }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.locator(`[data-download=${target}]`).click(),
+  ]);
+  return download;
+}
+
 /** Chooses a model in the menu under the blocks of the open page. */
 export async function addModel(page: Page, title = 'PID regulators'): Promise<void> {
   await page.locator('[data-add=model]').click();

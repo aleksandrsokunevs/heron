@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
-import { addModel, expect, test } from './site.ts';
+import { addModel, downloadFile, expect, test } from './site.ts';
 
 const preview = (page: Page) => page.frameLocator('iframe');
 
@@ -22,9 +22,14 @@ test('the start page opens both files of the sample lesson', async ({ page, site
 
 test('a lesson can be written, previewed, reloaded and downloaded', async ({ page, site }) => {
   await newLesson(page, site);
-  await expect(page.locator('[data-download=training]')).toBeDisabled();
+  await page.getByRole('button', { name: 'Gatavs' }).click();
+  const ready = page.getByRole('dialog', { name: 'Nodarbība gatava?' });
+  await expect(ready.getByRole('button', { name: 'Lejupielādēt: Mācību fails' })).toBeDisabled();
+  await expect(ready.getByRole('button', { name: 'Lejupielādēt: Avota fails' })).toBeEnabled();
+  await ready.getByRole('button', { name: 'Par nodarbību, Autori: nedrīkst būt tukšs' }).click();
+  await expect(ready).toBeHidden();
+  await expect(page.getByLabel('Autori')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Par nodarbību, Autori: nedrīkst būt tukšs' }).click();
   await page.getByLabel('Nosaukums', { exact: true }).fill('Pneimatikas pamati');
   await page.getByLabel('Autori').pressSequentially('Anna Ozola, Jānis Bērziņš');
   await page.getByLabel('Tiesību īpašnieks').fill('Skola');
@@ -55,11 +60,8 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
   await expect(page.locator('.block')).toHaveCount(4);
 
   const files: Record<string, string> = {};
-  for (const target of ['training', 'presentation', 'source']) {
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.locator(`[data-download=${target}]`).click(),
-    ]);
+  for (const target of ['training', 'presentation', 'source'] as const) {
+    const download = await downloadFile(page, target);
     files[download.suggestedFilename()] = await download.path();
   }
   expect(Object.keys(files)).toEqual([
@@ -82,10 +84,7 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
 test('the downloaded file works without the site', async ({ page, site }, testInfo) => {
   await page.goto(site);
   await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.locator('[data-download=training]').click(),
-  ]);
+  const download = await downloadFile(page, 'training');
   const path = testInfo.outputPath('nodarbiba.html');
   await download.saveAs(path);
   await page.goto(fileUrl(path));

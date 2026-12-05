@@ -1,4 +1,5 @@
 import { MODEL_IDS, MODELS, type ModelId } from '@heron/models';
+import icon from '@heron/player/logo/heron-icon.svg';
 import { fullSlides } from '@heron/export/slide-size';
 import { arrange } from '@heron/player/arrange';
 import { imagesOf } from '@heron/player/images';
@@ -67,6 +68,7 @@ export class HeronEditor extends LitElement {
     history: { state: true },
     state: { state: true },
     message: { state: true },
+    readyOpen: { state: true },
   };
 
   declare draftId: string;
@@ -80,6 +82,8 @@ export class HeronEditor extends LitElement {
   declare private history: Step[];
   declare private state: SaveState | 'loading';
   declare private message: string;
+  /** The dialog "Gatavs" is filled only while it is open. */
+  declare private readyOpen: boolean;
 
   private draft: OpenDraft | null = null;
   private lastField = '';
@@ -95,6 +99,7 @@ export class HeronEditor extends LitElement {
     this.state = 'loading';
     this.message = '';
     this.library = null;
+    this.readyOpen = false;
   }
 
   protected override createRenderRoot() {
@@ -288,31 +293,24 @@ export class HeronEditor extends LitElement {
     }
     const problems = findProblems(lesson);
     return html`<div class="editor">
-      ${this.renderHeader(lesson, problems)} ${this.renderPages(lesson, problems)}
+      ${this.renderHeader(lesson)} ${this.renderPages(lesson, problems)}
       <main class="form">
         ${problems.length > 0 ? this.renderProblems(problems) : nothing}
         ${this.selected < 0 ? this.renderSettings(lesson) : this.renderPage(lesson)}
       </main>
-      ${this.renderPreview()}
+      ${this.renderPreview()} ${this.renderReady(lesson, problems)}
     </div>`;
   }
 
-  private renderHeader(lesson: Lesson, problems: Problem[]) {
-    const button = (target: Target) => {
-      const reason = targetProblem(lesson, target);
-      return html`<button
-        type="button"
-        class="primary"
-        data-download=${target}
-        title=${reason ?? nothing}
-        ?disabled=${problems.length > 0 || reason !== undefined}
-        @click=${() => this.download(target)}
-      >
-        ${t(`edit.${target}`)}
-      </button>`;
-    };
-    return html`<header>
-      <a href="./">${t('edit.back')}</a>
+  private get ready(): HTMLDialogElement | null {
+    return this.querySelector('dialog.ready');
+  }
+
+  private renderHeader(lesson: Lesson) {
+    return html`<header class="editor-bar">
+      <a class="home" href="./">
+        <img src=${icon} alt=${t('bar.home')} width="32" height="32" />
+      </a>
       <h1>${lesson.title || t('untitled')}</h1>
       ${this.renderStatus()}
       <button
@@ -323,20 +321,100 @@ export class HeronEditor extends LitElement {
       >
         ${t('edit.undo')}
       </button>
-      <span class="downloads">
-        <span>${t('edit.download')}</span>
-        ${TARGETS.map(button)}
-        <button
-          type="button"
-          data-download="source"
-          title=${t('edit.sourceHint')}
-          @click=${() => this.download('source')}
-        >
-          ${t('edit.source')}
-        </button>
-      </span>
+      <button
+        type="button"
+        class="primary"
+        aria-haspopup="dialog"
+        @click=${async () => {
+          this.message = '';
+          this.readyOpen = true;
+          await this.updateComplete;
+          this.ready?.showModal();
+        }}
+      >
+        ${t('ready.open')}
+      </button>
       <heron-me page="edit"></heron-me>
     </header>`;
+  }
+
+  /** The check of the whole lesson and its three files, with whom each one is for. */
+  private renderReady(lesson: Lesson, problems: Problem[]) {
+    const close = () => this.ready?.close();
+    const file = (target: Target | 'source') => {
+      const reason = target === 'source' ? undefined : targetProblem(lesson, target);
+      const blocked = target !== 'source' && (problems.length > 0 || reason !== undefined);
+      return html`<li>
+        <div>
+          <h3>${t(`edit.${target}`)}</h3>
+          <p>${t(`ready.${target}`)}</p>
+          ${reason ? html`<p class="reason">${reason}</p>` : nothing}
+        </div>
+        <div class="buttons">
+          ${
+            target === 'source'
+              ? nothing
+              : html`<a
+                  class="button"
+                  href=${`preview-${target}.html?draft=${this.draftId}`}
+                  target="_blank"
+                  aria-label=${t('ready.openNamed', { file: t(`edit.${target}`) })}
+                  >${t('ready.see')}</a
+                >`
+          }
+          <button
+            type="button"
+            class=${target === 'source' ? '' : 'primary'}
+            data-download=${target}
+            ?disabled=${blocked}
+            aria-label=${t('ready.downloadNamed', { file: t(`edit.${target}`) })}
+            @click=${() => this.download(target)}
+          >
+            ${t('ready.download')}
+          </button>
+        </div>
+      </li>`;
+    };
+    if (!this.readyOpen) {
+      return html`<dialog class="ready" aria-labelledby="ready-title"></dialog>`;
+    }
+    return html`<dialog
+      class="ready"
+      aria-labelledby="ready-title"
+      @close=${() => (this.readyOpen = false)}
+    >
+      <h2 id="ready-title">${t('ready.title')}</h2>
+      ${
+        problems.length > 0
+          ? html`<section class="problems ready-problems" aria-labelledby="ready-problems">
+              <h3 id="ready-problems">${t('edit.problems', { count: problems.length })}</h3>
+              <ul>
+                ${problems.map(
+                  ({ page, text }) =>
+                    html`<li>
+                      <button
+                        type="button"
+                        @click=${() => {
+                          close();
+                          void this.select(page ?? -1);
+                        }}
+                      >
+                        ${text}
+                      </button>
+                    </li>`,
+                )}
+              </ul>
+            </section>`
+          : html`<p class="all-good">${t('ready.good')}</p>`
+      }
+      <p class="wrong" role="alert">${this.message}</p>
+      <ul class="files">
+        ${TARGETS.map(file)} ${file('source')}
+      </ul>
+      <div class="buttons end">
+        <button type="button" @click=${close}>${t('ready.close')}</button>
+      </div>
+    </dialog>`;
   }
 
   private renderStatus() {

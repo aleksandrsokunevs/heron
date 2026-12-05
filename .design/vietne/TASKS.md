@@ -35,7 +35,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
 
 ## Galvenais UI
 
-- [ ] **Redaktora josla un dialogs "Gatavs"**:
+- [x] **Redaktora josla un dialogs "Gatavs"**:
   - Josla: logo (uz Nodarbībām) · nosaukums · statuss · Atsaukt · **Gatavs** (primary) · konta poga; lejupielādes no joslas pazūd.
   - Dialogs "Nodarbība gatava?":
     - pārbaude: "Viss kārtībā" vai problēmas ar "Parādīt", kas atver lapu un fokusē problēmu;

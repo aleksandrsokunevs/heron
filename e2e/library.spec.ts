@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
 import { docx, epub, pdf, png, pptx, SVG, xlsx } from './files.ts';
 import { fileUrl } from './offline.ts';
-import { expect, storedLessons, test } from './site.ts';
+import { downloadFile, expect, storedLessons, test } from './site.ts';
 
 type File = { name: string; content: Buffer | string };
 
@@ -157,11 +157,8 @@ test('an image goes from the library into both files and the source file', async
   await expect(preview.locator('.frame.current .halves img')).toBeVisible();
 
   const paths: Record<string, string> = {};
-  for (const target of ['training', 'presentation', 'source']) {
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.locator(`[data-download=${target}]`).click(),
-    ]);
+  for (const target of ['training', 'presentation', 'source'] as const) {
+    const download = await downloadFile(page, target);
     paths[target] = testInfo.outputPath(download.suggestedFilename());
     await download.saveAs(paths[target]);
     // Firefox has no smaller lossy format for a canvas than WebP either.
