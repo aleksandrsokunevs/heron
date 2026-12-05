@@ -469,6 +469,7 @@ export const t = createTranslator({
 
   'where.titleSlide': 'Titulslaids',
   'where.variable': '{number}. mainīgais',
+  'where.modelFile': 'modeļa fails',
   'where.page': '{number}. lapa',
   image: 'attēla fails "{src}" redaktoram nav pieejams; izvēlies attēlu no glabātuves',
 

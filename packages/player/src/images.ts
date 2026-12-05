@@ -7,7 +7,7 @@ export type ImageUse = { src: string; path: string };
 const blockImages = (block: Block): { src: string; field: string }[] => {
   if (block.type === 'image') return block.src ? [{ src: block.src, field: 'src' }] : [];
   if (block.type === 'model') {
-    return 'src' in block.config && block.config.src
+    return block.model === 'find-error' && block.config.src
       ? [{ src: block.config.src, field: 'config.src' }]
       : [];
   }

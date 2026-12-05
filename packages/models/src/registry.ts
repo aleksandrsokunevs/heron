@@ -1,4 +1,5 @@
 import { calculator } from './calculator/definition.ts';
+import { custom } from './custom/definition.ts';
 import { cylinder } from './cylinder/definition.ts';
 import { findError } from './find-error/definition.ts';
 import { onOff } from './on-off/definition.ts';
@@ -18,6 +19,7 @@ export const MODELS = {
   'rc-rl': rcRl,
   calculator,
   'find-error': findError,
+  custom,
 } as const satisfies Record<string, ModelDefinition>;
 
 export type ModelId = keyof typeof MODELS;

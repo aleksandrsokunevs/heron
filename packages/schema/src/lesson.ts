@@ -61,6 +61,7 @@ const modelBlocks = z.discriminatedUnion('model', [
   modelBlock('rc-rl', modelFields['rc-rl']),
   modelBlock('calculator', modelFields.calculator),
   modelBlock('find-error', modelFields['find-error']),
+  modelBlock('custom', modelFields.custom),
 ]);
 
 const quizBlock = z

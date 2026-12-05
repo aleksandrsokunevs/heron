@@ -38,7 +38,7 @@ const t = createTranslator({
   notShown: 'grafikā var rādīt stāvokļus, līknes, parametrus un vērtības',
   chartOnly: 'grafiks vajadzīgs tikai modelim ar simulāciju',
   series: 'grafikā var būt ne vairāk par 2 līknēm, kas mainās laikā',
-  axes: 'grafikā var būt ne vairāk par 2 dažādām vienībām',
+  axes: 'grafikā var būt ne vairāk par 2 dažādām vienībām (mA un A ir dažādas)',
   valuesOnly: 'rādīt var parametrus un vērtības; stāvokli laikā rāda grafikā',
   needsAt: '"{name}" mainās laikā, tāpēc testam vajag "at"',
   failed: 'gaidīja {name} = {expected}, bet iznāca {actual}',
@@ -275,7 +275,7 @@ function checkView(file: ModelFile, kinds: Map<string, Kind>, problems: Problem[
         return;
       }
       if (kind === 'state' || kind === 'curve') series++;
-      units.add(JSON.stringify(parseUnit(unitOf(file, name))?.dimension));
+      units.add(unitOf(file, name));
     });
     if (series > 2) problems.push({ path: [...path, 'lines'], message: t('series') });
     if (units.size > 2) problems.push({ path: [...path, 'lines'], message: t('axes') });

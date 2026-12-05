@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lessonJsonSchema } from './json-schema.ts';
 import { validateLesson } from './validate.ts';
+import { MODELS } from '@heron/models';
 
 // Loosely typed on purpose: every test breaks the document in a different way.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -163,6 +164,55 @@ describe('validateLesson', () => {
   it('reports an unknown locked parameter', () => {
     const [issue] = issuesOf((l) => (l.pages[1].blocks[0].locked = ['kx']));
     expect(issue).toMatch(/^pages\[1\]\.blocks\[0\]\.locked\[0\]: jābūt vienam no: "kp"/);
+  });
+
+  describe('a model from the library of models', () => {
+    const model = () =>
+      structuredClone(MODELS.custom.preset.config['model']) as ReturnType<typeof lesson>;
+    const withCustom = (block: object) =>
+      issuesOf((l) =>
+        l.pages[1].blocks.push({
+          id: 'savs',
+          type: 'model',
+          model: 'custom',
+          version: 1,
+          ...block,
+        }),
+      );
+
+    it('is accepted with values and narrower sliders for its parameters', () => {
+      expect(
+        withCustom({
+          config: { model: model(), R: 20 },
+          locked: ['U'],
+          ranges: { R: { max: 50 } },
+        }),
+      ).toEqual([]);
+    });
+
+    it('must pass the tests of its file', () => {
+      const file = model();
+      file.tests[0].expect.tau = 3;
+      expect(withCustom({ config: { model: file } })).toEqual([
+        'pages[1].blocks[4].config.model.tests[0].expect.tau: gaidīja tau = 3 s, bet iznāca 1 s',
+      ]);
+    });
+
+    it('knows only the parameters of its file', () => {
+      expect(
+        withCustom({
+          config: { model: model(), X: 1, R: 1000 },
+          locked: ['Y'],
+          ranges: { Z: { max: 1 }, R: { min: 50, max: 40 } },
+        }),
+      ).toEqual([
+        'pages[1].blocks[4].config.X: modelim nav parametra "X"',
+        'pages[1].blocks[4].config.R: jābūt 1–100',
+        'pages[1].blocks[4].locked[0]: modelim nav parametra "Y"',
+        'pages[1].blocks[4].ranges.Z: modelim nav parametra "Z"',
+        'pages[1].blocks[4].ranges.R: min jābūt mazākam par max',
+      ]);
+    });
   });
 
   it('handles input that is not an object', () => {

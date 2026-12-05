@@ -86,7 +86,7 @@ export class ContentRenderer {
       .config=${config}
       .locked=${unlocked ? NOTHING_LOCKED : locked}
       .ranges=${ranges}
-      .image=${'src' in block.config ? this.source(block.config.src) : ''}
+      .image=${block.model === 'find-error' ? this.source(block.config.src) : ''}
       .view=${view}
       @heron-model-change=${onChange}
       >${aside ? html`<div slot="aside" class="aside">${aside}</div>` : nothing}</${tag}>`;

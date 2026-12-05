@@ -230,7 +230,7 @@ describe('a mistake in a model file', () => {
 
   it('is a view that cannot be drawn', () => {
     expect(change((f) => (f.view[0].lines = ['u', 'i', 'tau']))).toEqual([
-      'view.0.lines: grafikā var būt ne vairāk par 2 dažādām vienībām',
+      'view.0.lines: grafikā var būt ne vairāk par 2 dažādām vienībām (mA un A ir dažādas)',
     ]);
     expect(change((f) => (f.view[1].show = ['u']))).toEqual([
       'view.1.show.0: rādīt var parametrus un vērtības; stāvokli laikā rāda grafikā',

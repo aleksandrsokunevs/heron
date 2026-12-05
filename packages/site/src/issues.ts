@@ -42,6 +42,7 @@ const FIELDS = {
 
 function fieldName(path: string, block: Block | null | undefined): string {
   if (block?.type === 'model') {
+    if (path.includes('.config.model')) return t('where.modelFile');
     const variable = /\.variables\[(\d+)\]/.exec(path)?.[1];
     if (variable) return t('where.variable', { number: Number(variable) + 1 });
     const spot = /\.spots\[(\d+)\]/.exec(path)?.[1];

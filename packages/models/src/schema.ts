@@ -5,6 +5,7 @@ import {
   NAME_PATTERN,
   type CalculatorConfig,
 } from './calculator/definition.ts';
+import { checkModelFile } from './custom/engine.ts';
 import { CYLINDER_CHOICES, CYLINDER_PARAMS } from './cylinder/definition.ts';
 import { MAX_SPOTS } from './find-error/definition.ts';
 import { createTranslator, formatNumber } from './i18n.ts';
@@ -30,6 +31,7 @@ const t = createTranslator({
   step: 'jābūt lielākam par 0',
   spots: 'attēlā vēl nav atzīmēta kļūda',
   tooManySpots: 'nedrīkst būt vairāk par {max} kļūdām',
+  noParam: 'modelim nav parametra "{name}"',
 });
 
 const text = z.string().trim().min(1, t('empty'));
@@ -159,6 +161,23 @@ export const modelFields = {
         .max(MAX_SPOTS, t('tooManySpots', { max: MAX_SPOTS })),
     }),
   },
+  custom: {
+    config: z
+      .object({
+        /** The whole model file, as in the library of models; checked by `checkModel`. */
+        model: z.record(z.string(), z.unknown()),
+      })
+      .catchall(z.number()),
+    /** Names of parameters. */
+    locked: z.array(z.string()).optional(),
+    /** Narrower slider limits; checked against the parameters of the file. */
+    ranges: z
+      .record(
+        z.string(),
+        z.strictObject({ min: z.number().optional(), max: z.number().optional() }).optional(),
+      )
+      .optional(),
+  },
 } as const satisfies Record<ModelId, object>;
 
 type Problem = { path: (string | number)[]; message: string };
@@ -182,7 +201,12 @@ export function checkModel(model: ModelId, block: CheckedBlock): Problem[] {
   });
   if (model === 'calculator')
     return checkCalculator(block.config as CalculatorConfig).map(inConfig);
-  const own = model === 'sequence' ? checkSequence(block.config).map(inConfig) : [];
+  const own =
+    model === 'sequence'
+      ? checkSequence(block.config).map(inConfig)
+      : model === 'custom'
+        ? checkCustom(block)
+        : [];
 
   const params = MODELS[model].paramsOf(block.config as Record<string, unknown>);
   if (!params) return own;
@@ -191,11 +215,47 @@ export function checkModel(model: ModelId, block: CheckedBlock): Problem[] {
   if (conflict) own.push(inConfig({ path: conflict.name, message: conflict.message }));
   // The initial values, including defaults, must be reachable with the narrowed sliders.
   for (const [name, limits] of Object.entries((block.ranges ?? {}) as ParamRanges)) {
-    const { min, max } = limitsOf(params.params[name] as ParamSpec, limits);
+    const spec = params.params[name];
+    // Fixed models know their names already; a model file may not have this one.
+    if (!spec) {
+      own.push({ path: ['ranges', name], message: t('noParam', { name }) });
+      continue;
+    }
+    const { min, max } = limitsOf(spec, limits);
     const value = values[name] as number;
+    if (model === 'custom' && limits && min >= max) {
+      own.push({ path: ['ranges', name], message: t('rangeOrder') });
+      continue;
+    }
     if (!limits || min >= max || (value >= min && value <= max)) continue;
     const shown = { value: formatNumber(value), min: formatNumber(min), max: formatNumber(max) };
     own.push({ path: ['ranges', name], message: t('outside', shown) });
   }
   return own;
+}
+
+/** The file has to pass its own tests, and the initial values have to be its parameters. */
+function checkCustom(block: CheckedBlock): Problem[] {
+  const config = block.config as Record<string, unknown>;
+  const check = checkModelFile(config['model']);
+  const problems = check.ok
+    ? []
+    : check.problems.map(({ path, message }) => ({ path: ['config', 'model', ...path], message }));
+  if (!check.file) return problems;
+  const { params } = check.file;
+  for (const [name, value] of Object.entries(config)) {
+    if (name === 'model') continue;
+    const param = params.find((p) => p.name === name);
+    if (!param) problems.push({ path: ['config', name], message: t('noParam', { name }) });
+    else if ((value as number) < param.min || (value as number) > param.max) {
+      const limits = { min: formatNumber(param.min, 4), max: formatNumber(param.max, 4) };
+      problems.push({ path: ['config', name], message: t('range', limits) });
+    }
+  }
+  (block.locked ?? []).forEach((name, i) => {
+    if (!params.some((p) => p.name === name)) {
+      problems.push({ path: ['locked', i], message: t('noParam', { name }) });
+    }
+  });
+  return problems;
 }

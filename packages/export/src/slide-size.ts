@@ -91,6 +91,14 @@ function viewHeight(block: BlockOf<'model'>): number {
       return 260;
     case 'find-error':
       return 490;
+    case 'custom': {
+      const view = (block.config.model['view'] ?? []) as { type: string; show?: string[] }[];
+      return view.reduce(
+        (sum, part) =>
+          sum + (part.type === 'chart' ? 470 : 20 + 62 * Math.ceil((part.show?.length ?? 1) / 2)),
+        0,
+      );
+    }
     default:
       return 540;
   }
@@ -107,6 +115,8 @@ function buttonsHeight(block: BlockOf<'model'>): number {
     case 'resistors':
     case 'calculator':
       return 50;
+    case 'custom':
+      return block.config.model['simulation'] ? 100 : 50;
     default:
       return 100;
   }

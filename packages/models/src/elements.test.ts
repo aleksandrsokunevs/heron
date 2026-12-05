@@ -248,3 +248,21 @@ describe('<heron-find-error>', () => {
     expect(m.root.querySelectorAll('.spot')).toHaveLength(0);
   });
 });
+
+describe('<heron-custom>', () => {
+  const config = MODELS.custom.preset.config;
+
+  it('shows the values and the chart of its file and follows a slider', async () => {
+    const m = await mount('custom', config);
+    expect(m.metric('tau')).toBe('1 s');
+    expect(m.find('svg[role=img]')?.getAttribute('aria-label')).toContain('Beigās u = 11,92 V');
+    await m.set('R', '20');
+    expect(m.metric('tau')).toBe('2 s');
+  });
+
+  it('says what is wrong with a file instead of drawing it', async () => {
+    const model = { ...(config['model'] as object), tests: [{ expect: { tau: 5 } }] };
+    const m = await mount('custom', { model });
+    expect(m.find('.remark')?.textContent).toContain('gaidīja tau = 5 s, bet iznāca 1 s');
+  });
+});

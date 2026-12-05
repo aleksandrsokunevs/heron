@@ -1666,6 +1666,88 @@
                         "config"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
+                          "const": "custom"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "model": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {}
+                            }
+                          },
+                          "required": [
+                            "model"
+                          ],
+                          "additionalProperties": {
+                            "type": "number"
+                          }
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "min": {
+                                "type": "number"
+                              },
+                              "max": {
+                                "type": "number"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 },
