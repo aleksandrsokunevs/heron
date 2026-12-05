@@ -84,12 +84,28 @@ const quizBlock = z
     }
   });
 
+/** A query in a prepared SQLite database; the result is compared with that of the solution. */
+const sqlBlock = z.strictObject({
+  id,
+  visibleIn,
+  type: z.literal('sql'),
+  /** What to find out, in Markdown. */
+  task: text,
+  /** Statements that create and fill the database; every query starts from them. */
+  setup: text,
+  /** What the field of the query holds at the start. */
+  query: z.string().optional(),
+  /** A query whose result is the right one; without it the result is not checked. */
+  solution: text.optional(),
+});
+
 export const BLOCK_TYPES = [
   'text',
   'image',
   'formula',
   'model',
   'quiz',
+  'sql',
   'teacherNote',
 ] as const satisfies readonly Block['type'][];
 
@@ -99,6 +115,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   imageBlock,
   modelBlocks,
   quizBlock,
+  sqlBlock,
   teacherNoteBlock,
 ]);
 

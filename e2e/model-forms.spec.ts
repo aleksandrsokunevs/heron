@@ -44,9 +44,13 @@ test('the encapsulation sends the text from the form', async ({ page }) => {
   await expect(model.locator('.status')).toContainText('"Sveiki!". Dati, 7 B.');
   await page.locator('.block.model').getByLabel('Sūtāmais teksts').fill('GET /index.html');
   await expect(model.locator('.status')).toContainText('"GET /index.html". Dati, 15 B.');
-  // Firefox does not always deliver a click at the top of the frame.
-  await model.getByRole('button', { name: 'Solis' }).press('Enter');
-  await expect(model.locator('.status')).toContainText('Segments, 35 B.');
+  // The editor may send the block once more after typing, which starts the model over.
+  await expect(async () => {
+    await model.getByRole('button', { name: 'Atiestatīt' }).press('Enter');
+    // Firefox does not always deliver a click at the top of the frame.
+    await model.getByRole('button', { name: 'Solis' }).press('Enter');
+    await expect(model.locator('.status')).toContainText('Segments, 35 B.', { timeout: 3000 });
+  }).toPass();
 });
 
 test('a choice that the learner may change can be locked', async ({ page }) => {

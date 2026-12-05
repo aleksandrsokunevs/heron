@@ -12,6 +12,7 @@
     "./images": "./src/images.ts",
     "./logo/*": "./src/logo/*",
     "./markdown": "./src/markdown.ts",
+    "./sql": "./src/sql/engine.ts",
     "./training": "./src/training/player.ts",
     "./presentation": "./src/presentation/player.ts",
     "./base.css": "./src/base.css",
@@ -26,9 +27,11 @@
     "@heron/schema": "workspace:*",
     "katex": "^0.19.1",
     "lit": "^3.3.3",
-    "markdown-it": "^15.0.3"
+    "markdown-it": "^15.0.3",
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
+    "@types/sql.js": "^1.16.1",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"
   },

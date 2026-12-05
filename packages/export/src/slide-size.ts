@@ -77,6 +77,15 @@ function quizHeight({ question, options, explanation }: BlockOf<'quiz'>, area: A
   );
 }
 
+/**
+ * The task, the list of tables, the query and its buttons, px, with room for a short result. A long
+ * result makes the slide shrink while it is shown, as the presenter asked for it.
+ */
+function sqlHeight({ task, setup }: BlockOf<'sql'>, area: Area): number {
+  const tables = setup.match(/\bcreate\s+table\b/gi)?.length ?? 1;
+  return 307 + lines(task, area.width, 22) * 32 + tables * 32 + 100;
+}
+
 /** Height of the drawing with its metrics, px. */
 function viewHeight(block: BlockOf<'model'>): number {
   switch (block.model) {
@@ -169,6 +178,8 @@ function blockHeight(block: Block, area: Area, image: number): number {
       return formulaHeight(block);
     case 'quiz':
       return quizHeight(block, area);
+    case 'sql':
+      return sqlHeight(block, area);
     case 'image':
       return imageHeight(block, image);
     default:

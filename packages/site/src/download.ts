@@ -1,4 +1,4 @@
-import { buildHtml, fileName } from '@heron/export/build';
+import { buildHtml, fileName, hasSql, type Sqlite } from '@heron/export/build';
 import { embedBrand } from '@heron/player/embed';
 import { lessonFor, type Brand, type Lesson, type Target } from '@heron/schema';
 import { loadBrand } from './brand-store.ts';
@@ -27,14 +27,24 @@ async function load(path: string): Promise<string> {
   return response.text();
 }
 
+/** sql.js, as the command line puts it into a file with an SQL block. */
+async function loadSqlite(): Promise<Sqlite> {
+  const [script, wasm, licence] = await Promise.all(
+    ['sqlite.js', 'sqlite.wasm.txt', 'sqlite-licence.txt'].map((name) => load(`templates/${name}`)),
+  );
+  return { script: script ?? '', wasm: wasm ?? '', licence: licence ?? '' };
+}
+
 /** Makes the same file as `heron export`. Rejects if the player or an image cannot be loaded. */
 export async function downloadHtml(lesson: Lesson, target: Target): Promise<void> {
-  const [template, assets, brand] = await Promise.all([
+  const seen = lessonFor(lesson, target);
+  const [template, assets, brand, sqlite] = await Promise.all([
     load(`templates/${target}.html`),
-    embeddedAssets(lessonFor(lesson, target)),
+    embeddedAssets(seen),
     loadBrand(),
+    hasSql(seen) ? loadSqlite() : undefined,
   ]);
-  const html = buildHtml(template, lesson, target, { assets, brand });
+  const html = buildHtml(template, lesson, target, { assets, brand, sqlite });
   save(fileName(lesson.id, target), html, 'text/html');
 }
 

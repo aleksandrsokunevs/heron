@@ -43,6 +43,11 @@ const SITE_POLICY = [
   "form-action 'none'",
   "frame-ancestors 'self'",
 ].join('; ');
+/** The preview runs the SQL block, which compiles the WebAssembly of SQLite. */
+const PREVIEW_POLICY = SITE_POLICY.replace(
+  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+);
 /** An exported file is one page with its own, stricter policy inside. */
 const LESSON_POLICY = "frame-ancestors 'self'";
 /** A file of a source can come from anyone, and it must not run as a page of this site. */
@@ -98,7 +103,8 @@ export function createApp({ data, site, auth: authOptions }: Options) {
       if (!headers.has(name)) headers.set(name, value);
     };
     const lesson = c.req.path.startsWith('/lessons/');
-    set('Content-Security-Policy', lesson ? LESSON_POLICY : SITE_POLICY);
+    const preview = c.req.path.startsWith('/preview-');
+    set('Content-Security-Policy', lesson ? LESSON_POLICY : preview ? PREVIEW_POLICY : SITE_POLICY);
     // Names in this folder contain a hash of the content.
     const fixed = c.req.path.startsWith('/assets/') && c.res.ok;
     set('Cache-Control', fixed ? 'public, max-age=31536000, immutable' : 'no-cache');

@@ -11,7 +11,14 @@ import {
 } from '@heron/schema';
 import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, extname, resolve, sep } from 'node:path';
-import { buildHtml, checkContent, completeTemplate, fileName } from './build.ts';
+import {
+  buildHtml,
+  checkContent,
+  completeTemplate,
+  fileName,
+  hasSql,
+  type Sqlite,
+} from './build.ts';
 import { t } from './messages.ts';
 import { fullSlides } from './slide-size.ts';
 
@@ -54,6 +61,23 @@ export function readTemplate(target: Target): string {
   } catch {
     throw new ExportError(t('noPlayer'));
   }
+}
+
+const SQL_JS = new URL('node_modules/sql.js/', PLAYER);
+
+/** sql.js for files with an SQL block. SQLite itself is in the public domain. */
+export function readSqlite(): Sqlite {
+  const read = (path: string) => readFileSync(new URL(path, SQL_JS));
+  return {
+    script: read('dist/sql-wasm.js').toString(),
+    wasm: read('dist/sql-wasm.wasm').toString('base64'),
+    licence: [
+      '## sql.js (MIT)',
+      read('LICENSE').toString().trim(),
+      '## SQLite',
+      'SQLite is in the public domain: https://sqlite.org/copyright.html',
+    ].join('\n\n'),
+  };
 }
 
 function parseJson(text: string, file: string): unknown {
@@ -141,10 +165,15 @@ export function exportLesson(
   const issues = [...new Map(found.map((i) => [`${i.path}: ${i.message}`, i])).values()];
   if (issues.length > 0) throw new ExportError(t('invalid', { count: issues.length }), issues);
 
+  const sqlite = hasSql(lesson) ? readSqlite() : undefined;
   const files = targets.map((target, index) => ({
     target,
     name: fileName(lesson.id, target),
-    html: buildHtml(readTemplate(target), lesson, target, { assets: images[index]?.assets, brand }),
+    html: buildHtml(readTemplate(target), lesson, target, {
+      assets: images[index]?.assets,
+      brand,
+      sqlite,
+    }),
   }));
   const warnings = targets.includes('presentation')
     ? fullSlides(lesson).map((slide) => t('slideTooFull', slide))

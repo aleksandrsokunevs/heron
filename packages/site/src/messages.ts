@@ -372,11 +372,13 @@ export const t = createTranslator({
   'block.formula': 'Formula',
   'block.model': 'Modelis',
   'block.quiz': 'Jautājums',
+  'block.sql': 'SQL vaicājums',
   'block.teacherNote': 'Skolotāja piezīme',
   'block.about.text': 'Teksts ar virsrakstiem, sarakstiem, tabulām un formulām.',
   'block.about.image': 'Attēls ar aprakstu, no avotiem vai datora.',
   'block.about.formula': 'Formula atsevišķā rindā, rakstāma bez LaTeX.',
   'block.about.quiz': 'Jautājums ar atbilžu variantiem pašpārbaudei.',
+  'block.about.sql': 'Skolēns raksta vaicājumu sagatavotā datubāzē un redz rezultātu.',
   'block.about.teacherNote': 'Piezīme tev: redzama tikai prezentācijas skolotāja skatā.',
   'menu.label': 'Pievienot bloku',
   'menu.add': '+ Pievienot bloku',
@@ -522,6 +524,20 @@ export const t = createTranslator({
   'field.question': 'Jautājums',
   'field.options': 'Atbilžu varianti',
   'field.explanation': 'Skaidrojums pēc atbildes',
+  'field.task': 'Uzdevums',
+  'field.setup': 'Datubāze (SQL)',
+  'field.setupHint':
+    'CREATE TABLE un INSERT. Katrs vaicājums sāk no šiem datiem, tāpēc skolēns neko nevar sabojāt.',
+  'field.query': 'Vaicājums sākumā',
+  'field.queryHint': 'Nav obligāts. Ko skolēns redz laukā, piemēram, vaicājuma sākumu.',
+  'field.solution': 'Pareizais vaicājums',
+  'field.solutionHint':
+    'Nav obligāts. Skolēna rezultātu salīdzina ar šī vaicājuma rezultātu. Skolēns to neredz.',
+  'sql.sampleTask': 'Atrodi visus darbiniekus, kas strādā nodaļā IT.',
+  'sql.sampleSetup':
+    "CREATE TABLE darbinieki (id INTEGER PRIMARY KEY, vards TEXT, nodala TEXT, alga INTEGER);\nINSERT INTO darbinieki VALUES\n  (1, 'Anna', 'Mehatronika', 1500),\n  (2, 'Jānis', 'IT', 1800),\n  (3, 'Līga', 'IT', 1650),\n  (4, 'Pēteris', 'Elektronika', 1400);",
+  'sql.sampleQuery': 'SELECT * FROM darbinieki;',
+  'sql.sampleSolution': "SELECT * FROM darbinieki WHERE nodala = 'IT';",
 
   'models.heading': 'Modeļu bāze',
   'models.intro':

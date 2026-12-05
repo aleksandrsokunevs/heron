@@ -1,6 +1,7 @@
 // Safe for the browser: the editor builds files with the same code as the command line.
 import { embedBrand, embedLesson, type Assets } from '@heron/player/embed';
 import { inlineFormulas } from '@heron/player/markdown';
+import { SQLITE_ELEMENT_ID } from '@heron/player/sql';
 import { lessonFor, type Brand, type Lesson, type LessonIssue, type Target } from '@heron/schema';
 import katex from 'katex';
 import { t } from './messages.ts';
@@ -20,6 +21,23 @@ const CONTENT_SECURITY_POLICY = [
 ].join('; ');
 
 const HEAD = '<!--heron:head-->';
+const LICENCES = 'id="heron-licences">\n';
+
+/** The engine of the SQL block: the script of sql.js, its WASM in base64 and the licence texts. */
+export type Sqlite = { script: string; wasm: string; licence: string };
+
+export const hasSql = (lesson: Lesson): boolean =>
+  lesson.pages.some((page) => page.blocks.some((block) => block.type === 'sql'));
+
+/** Only files with an SQL block carry SQLite, and only they may compile WebAssembly. */
+function embedSqlite(html: string, { script, wasm, licence }: Sqlite): string {
+  if (/<\/script/i.test(script)) throw new Error('The script of sql.js cannot be embedded');
+  const scripts = `<script>${script}</script>\n<script type="application/octet-stream" id="${SQLITE_ELEMENT_ID}">${wasm}</script>`;
+  return html
+    .replace("script-src 'unsafe-inline'", () => "script-src 'unsafe-inline' 'wasm-unsafe-eval'")
+    .replace(HEAD, () => `${scripts}\n${HEAD}`)
+    .replace(LICENCES, () => `${LICENCES}${licence.replace(/<\//g, '< /')}\n\n`);
+}
 const LESSON = '<!--heron:lesson-->';
 
 // Inside the file, so that browsers do not look for /favicon.ico when it is on a web server.
@@ -65,10 +83,19 @@ export function buildHtml(
   template: string,
   lesson: Lesson,
   target: Target,
-  { assets = {}, brand = null }: { assets?: Assets | undefined; brand?: Brand | null } = {},
+  {
+    assets = {},
+    brand = null,
+    sqlite,
+  }: { assets?: Assets | undefined; brand?: Brand | null; sqlite?: Sqlite | undefined } = {},
 ): string {
   const seen = lessonFor(lesson, target);
-  const html = embedLesson(withoutRareFonts(template, seen), { lesson: seen, assets });
+  let page = withoutRareFonts(template, seen);
+  if (hasSql(seen)) {
+    if (!sqlite) throw new Error('A lesson with an SQL block needs SQLite');
+    page = embedSqlite(page, sqlite);
+  }
+  const html = embedLesson(page, { lesson: seen, assets });
   return brand ? embedBrand(html, brand) : html;
 }
 

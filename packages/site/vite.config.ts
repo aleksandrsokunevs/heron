@@ -1,4 +1,4 @@
-import { exportLesson, readTemplate } from '@heron/export';
+import { exportLesson, readSqlite, readTemplate } from '@heron/export';
 import { woff2Only } from '@heron/player/vite';
 import { TARGETS, type BrandFont } from '@heron/schema';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -40,6 +40,11 @@ function readFont(directory: string): BrandFont {
 function generatedFiles(): Map<string, string> {
   const files = new Map<string, string>();
   for (const target of TARGETS) files.set(`templates/${target}.html`, readTemplate(target));
+  // SQLite for files with an SQL block and for the preview.
+  const sqlite = readSqlite();
+  files.set('templates/sqlite.js', sqlite.script);
+  files.set('templates/sqlite.wasm.txt', sqlite.wasm);
+  files.set('templates/sqlite-licence.txt', sqlite.licence);
   for (const name of readdirSync(EXAMPLES).filter((file) => file.endsWith('.json'))) {
     for (const file of exportLesson(`${EXAMPLES}/${name}`, TARGETS).files) {
       files.set(`lessons/${file.name}`, file.html);
@@ -62,7 +67,12 @@ const heronFiles: Plugin = {
       const path = (request.url ?? '').slice(1).replace(/[?#].*$/, '');
       const content = files.get(path);
       if (content === undefined) return next();
-      const type = path.endsWith('.json') ? 'application/json' : 'text/html; charset=utf-8';
+      const types: Record<string, string> = {
+        json: 'application/json',
+        js: 'text/javascript',
+        txt: 'text/plain; charset=utf-8',
+      };
+      const type = types[path.replace(/.*\./, '')] ?? 'text/html; charset=utf-8';
       response.setHeader('Content-Type', type);
       response.end(content);
     });

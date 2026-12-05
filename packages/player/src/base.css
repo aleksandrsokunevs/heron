@@ -108,6 +108,113 @@ h3 {
   border: 1px solid var(--line);
   text-align: left;
 }
+/* SQL block: the task, the tables of the database, the query and its result. */
+heron-sql {
+  display: block;
+}
+.sql .task .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.sql .task > :is(p, ul, ol):first-of-type {
+  margin-top: 0.15em;
+}
+.sql .tables {
+  margin: 0.5em 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9em;
+}
+.sql .tables code,
+.sql .error code {
+  font-family: var(--font-value);
+  font-weight: 600;
+}
+.sql .rows {
+  margin-left: 0.4em;
+  color: var(--muted);
+}
+.sql label.query {
+  display: block;
+  margin-top: 0.75em;
+  font-weight: 500;
+}
+.sql textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.25em;
+  padding: 0.5em 0.65em;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: inherit;
+  font: 0.95em/1.5 var(--font-value);
+  resize: vertical;
+}
+.sql .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 0.75em;
+  margin-top: 0.5em;
+}
+.sql .buttons small,
+.sql .note,
+.sql .loading {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.sql .note {
+  margin: 0.35em 0 0;
+}
+.sql .error {
+  margin: 0.75em 0 0;
+  padding: 0.5em 0.75em;
+  border-left: 3px solid var(--bad);
+  background: var(--bad-fill);
+}
+.sql .result {
+  margin-top: 0.75em;
+}
+.sql .result table {
+  display: block;
+  max-width: 100%;
+  max-height: 18em;
+  overflow: auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sql .result :is(th, td) {
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.sql .result th {
+  background: var(--panel);
+  font-weight: 600;
+}
+.sql .result .number {
+  text-align: right;
+}
+.sql .result .null {
+  color: var(--muted);
+  font-style: italic;
+}
+.sql .verdict {
+  margin: 0.75em 0 0;
+  padding: 0.5em 0.75em;
+  border-left: 3px solid;
+}
+.sql .verdict.right {
+  border-color: var(--good);
+  background: var(--good-fill);
+}
+.sql .verdict.wrong {
+  border-color: var(--control-line);
+  background: var(--panel);
+}
 .formula {
   overflow: auto hidden;
   padding: 0.25rem 0;

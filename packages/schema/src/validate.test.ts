@@ -98,7 +98,7 @@ describe('validateLesson', () => {
     [
       'unknown block type',
       (l) => (l.pages[0].blocks[0].type = 'video'),
-      'pages[0].blocks[0].type: jābūt vienam no: "text", "image", "formula", "model", "quiz", "teacherNote"',
+      'pages[0].blocks[0].type: jābūt vienam no: "text", "image", "formula", "model", "quiz", "sql", "teacherNote"',
     ],
     ['schema version', (l) => (l.schemaVersion = 1), 'schemaVersion: jābūt 0'],
     [

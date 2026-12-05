@@ -8,6 +8,7 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { Assets } from './embed.ts';
 import { renderMarkdown } from './markdown.ts';
+import './sql/element.ts';
 
 const NOTHING_LOCKED: never[] = [];
 const FULL_RANGES = {};
@@ -45,6 +46,11 @@ export class ContentRenderer {
         return this.image(block);
       case 'model':
         return this.model(block);
+      case 'sql':
+        return html`<heron-sql
+          .block=${block}
+          .task=${html`${this.markdown({ id: block.id, markdown: block.task })}`}
+        ></heron-sql>`;
       default:
         return nothing;
     }

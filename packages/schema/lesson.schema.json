@@ -2090,6 +2090,52 @@
                     },
                     "type": {
                       "type": "string",
+                      "const": "sql"
+                    },
+                    "task": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "setup": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "query": {
+                      "type": "string"
+                    },
+                    "solution": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "task",
+                    "setup"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "visibleIn": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "training",
+                          "presentation"
+                        ]
+                      }
+                    },
+                    "type": {
+                      "type": "string",
                       "const": "teacherNote"
                     },
                     "markdown": {

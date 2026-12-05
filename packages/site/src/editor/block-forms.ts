@@ -85,9 +85,47 @@ export function renderBlockForm(block: Block, change: Change<Block>) {
         )}`;
     case 'quiz':
       return renderQuizForm(block, change);
+    case 'sql':
+      return renderSqlForm(block, change);
     case 'model':
       return renderModelForm(block, change);
   }
+}
+
+function codeArea(label: string, value: string, change: (value: string) => void, hint: string) {
+  return html`<label class="field">
+    <span>${label}</span>
+    <textarea
+      class="code"
+      rows="3"
+      spellcheck="false"
+      .value=${live(value)}
+      @input=${(e: Event) => change(valueOf(e))}
+    ></textarea>
+    <small>${hint}</small>
+  </label>`;
+}
+
+function renderSqlForm(block: BlockOf<'sql'>, change: Change<Block>) {
+  return html`${textArea(t('field.task'), block.task, (task) => change({ ...block, task }, 'task'))}
+  ${codeArea(
+    t('field.setup'),
+    block.setup,
+    (setup) => change({ ...block, setup }, 'setup'),
+    t('field.setupHint'),
+  )}
+  ${codeArea(
+    t('field.query'),
+    block.query ?? '',
+    (query) => change(withField(block, 'query', query || undefined), 'query'),
+    t('field.queryHint'),
+  )}
+  ${codeArea(
+    t('field.solution'),
+    block.solution ?? '',
+    (solution) => change(withField(block, 'solution', solution || undefined), 'solution'),
+    t('field.solutionHint'),
+  )}`;
 }
 
 function renderQuizForm(block: BlockOf<'quiz'>, change: Change<Block>) {

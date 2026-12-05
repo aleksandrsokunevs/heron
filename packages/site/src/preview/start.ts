@@ -2,6 +2,7 @@ import 'katex/dist/katex.min.css';
 import '@heron/player/fonts';
 import '@heron/player/base.css';
 import { applyBrand } from '@heron/player/brand';
+import { decodeBase64, pageInit, provideSqlite, type Init } from '@heron/player/sql';
 import type { Assets } from '@heron/player/embed';
 import { lessonFor, type Brand, type Lesson, type Target } from '@heron/schema';
 import { loadBrand } from '../brand-store.ts';
@@ -11,6 +12,27 @@ import { LESSONS } from '../lessons.ts';
 import { openLive } from '../live.ts';
 import { t } from '../messages.ts';
 import { previewLesson } from './lesson.ts';
+
+/** The same sql.js as in an exported file, loaded only when a block asks for it. */
+provideSqlite({
+  init: (config) =>
+    new Promise<Init>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'templates/sqlite.js';
+      script.onload = () => {
+        const init = pageInit();
+        if (init) resolve(init);
+        else reject(new Error('sql.js did not load'));
+      };
+      script.onerror = reject;
+      document.head.append(script);
+    }).then((init) => init(config)),
+  wasm: async () => {
+    const response = await fetch('templates/sqlite.wasm.txt');
+    if (!response.ok) throw new Error(String(response.status));
+    return decodeBase64(await response.text());
+  },
+});
 
 /**
  * Shows a finished lesson (`?lesson=`) or a draft (`?draft=`) with the same player that the exported

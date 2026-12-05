@@ -72,6 +72,16 @@ function newBlock(type: BlockType, id: string, model: ModelId = 'pid-step', file
       return { id, type, model, version: 1, ...structuredClone(MODELS[model].preset) } as Block;
     case 'quiz':
       return { id, type, question: '', options: ['', ''], correct: 0, explanation: '' };
+    case 'sql':
+      // A small database that works at once; the author changes it to their own.
+      return {
+        id,
+        type,
+        task: t('sql.sampleTask'),
+        setup: t('sql.sampleSetup'),
+        query: t('sql.sampleQuery'),
+        solution: t('sql.sampleSolution'),
+      };
   }
 }
 

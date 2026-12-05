@@ -71,6 +71,10 @@ heron-slide {
   --model-image-height: 450px;
   --heron-print-chart-width: none;
 }
+/* The result of a query needs room; the query is still read from the back of the class. */
+.slide heron-sql {
+  font-size: 22px;
+}
 .slide .aside {
   margin-bottom: 20px;
   font-size: 22px;

@@ -104,6 +104,7 @@ Līknes: izeja `signal`, uzdevums pelēks raustīts, vadības signāls bronzā. 
 - Katram modelim: `config` ar noklusējumiem un min/max robežām (Zod), `describe()` teksts AI vajadzībām,
   testi ar zināmām vērtībām.
 - Nekādu ārēju CDN eksportētajā failā. Nekādu `fetch` uz internetu atskaņotājā.
+- WebAssembly (`'wasm-unsafe-eval'` drošības politikā) atļauts tikai failos ar SQL bloku un vietnes priekšskatījuma lapās; sql.js un tā WASM eksports ieliek failā tikai tad, ja nodarbībā ir SQL bloks.
 - Pieejamība: tastatūras vadība slīdņiem, kontrasts, nolasāms projektorā (lieli fonti prezentācijas režīmā).
 - Mazi, pārbaudāmi soļi; pēc katra soļa `pnpm test` un `pnpm build`.
 
