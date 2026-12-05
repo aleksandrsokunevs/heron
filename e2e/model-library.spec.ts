@@ -2,6 +2,7 @@ import { EXAMPLE_MODEL } from '../packages/models/src/custom/prompt.ts';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
 import { addModel, downloadFile, expect, openBlockMenu, test } from './site.ts';
+import { newBlank, startFromSample } from './start.ts';
 
 const tank = {
   ...EXAMPLE_MODEL,
@@ -41,7 +42,7 @@ test('a model is made with an AI chat, checked, saved and used in a lesson', asy
 
   await page.goto(site);
   // A finished lesson, so that it can be downloaded.
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
+  await startFromSample(page);
   // The first page is only a slide; this one is in the file for learners.
   await page.getByRole('button', { name: '2. Kas ir regulēšana' }).click();
   await addModel(page, 'Mana RC ķēde');
@@ -79,7 +80,7 @@ test('the editor offers only the models that the teacher has chosen', async ({ p
     .poll(async () => (await (await page.request.get(`${site}api/models`)).json()).choice)
     .toEqual({ hidden: ['sequence'], picked: [] });
   await page.goto(site);
-  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(page);
   const menu = await openBlockMenu(page);
   await expect(menu.getByText('Cilindra spēks un ātrums', { exact: true })).toBeVisible();
   await expect(menu.getByText('Pneimatikas shēmas soļi', { exact: true })).toHaveCount(0);

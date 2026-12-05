@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { addBlockOf, expect, storedLessons, test } from './site.ts';
+import { newBlank, startFromSample } from './start.ts';
 
 /** Text of the first page as the server keeps it. */
 const saved = async (page: Page) => {
@@ -14,7 +15,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 
 test.beforeEach(async ({ page, site }) => {
   await page.goto(site);
-  await button(page, 'Jauna nodarbība').click();
+  await newBlank(page);
   await page.locator('.ProseMirror').click();
 });
 
@@ -121,7 +122,7 @@ test('Markdown can be pasted as source, and the undo button works for both', asy
 for (const sample of [0, 1, 2]) {
   test(`looking at sample lesson ${sample + 1} changes nothing in it`, async ({ page, site }) => {
     await page.goto(site);
-    await button(page, 'Veidot savu variantu').nth(sample).click();
+    await startFromSample(page, sample);
     const items = page.locator('nav ol .item');
     await expect(items.first()).toBeVisible();
     for (const item of await items.all()) {

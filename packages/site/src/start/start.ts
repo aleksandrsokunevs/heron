@@ -1,12 +1,5 @@
 import '@heron/models/pid/element';
-import {
-  lessonFor,
-  slidesOf,
-  TARGETS,
-  validateLesson,
-  type Lesson,
-  type Target,
-} from '@heron/schema';
+import { validateLesson, type Lesson, type Target } from '@heron/schema';
 import { html, LitElement, nothing } from 'lit';
 import { downloadSample } from '../download.ts';
 import { loadMe, problemOf } from '../api.ts';
@@ -26,6 +19,7 @@ import '../bar/bar.ts';
 import { t } from '../messages.ts';
 import { LESSONS } from '../lessons.ts';
 import { plain } from '../plain.ts';
+import { renderSample } from './sample.ts';
 
 const SHOWN_ISSUES = 5;
 /** Above this many drafts the list gets a search field. */
@@ -49,6 +43,8 @@ export class HeronStart extends LitElement {
     old: { state: true },
     errors: { state: true },
     query: { state: true },
+    choosing: { state: true },
+    dialogError: { state: true },
   };
 
   /** Null until the server has answered. */
@@ -56,6 +52,9 @@ export class HeronStart extends LitElement {
   declare private old: OldDraft[];
   declare private errors: string[];
   declare private query: string;
+  /** The dialog "Jauna nodarbība" is open. */
+  declare private choosing: boolean;
+  declare private dialogError: string;
 
   constructor() {
     super();
@@ -63,6 +62,19 @@ export class HeronStart extends LitElement {
     this.old = oldDrafts();
     this.errors = [];
     this.query = '';
+    this.choosing = false;
+    this.dialogError = '';
+  }
+
+  private get dialog(): HTMLDialogElement | null {
+    return this.querySelector('dialog.new-lesson');
+  }
+
+  private async choose(): Promise<void> {
+    this.dialogError = '';
+    this.choosing = true;
+    await this.updateComplete;
+    this.dialog?.showModal();
   }
 
   protected override createRenderRoot() {
@@ -151,10 +163,12 @@ export class HeronStart extends LitElement {
 
   private async download(lesson: Lesson, target: Target): Promise<void> {
     this.errors = [];
+    this.dialogError = '';
     try {
       await downloadSample(lesson, target);
     } catch {
-      this.errors = [t('start.downloadFailed')];
+      if (this.choosing) this.dialogError = t('start.downloadFailed');
+      else this.errors = [t('start.downloadFailed')];
     }
   }
 
@@ -174,7 +188,12 @@ export class HeronStart extends LitElement {
           <h1>${t('start.title')}</h1>
           <p>${t('start.intro')}</p>
           <div class="actions">
-            <button type="button" class="primary" @click=${() => this.create()}>
+            <button
+              type="button"
+              class="primary"
+              aria-haspopup="dialog"
+              @click=${() => this.choose()}
+            >
               ${t('start.new')}
             </button>
             <label class="button">
@@ -196,10 +215,6 @@ export class HeronStart extends LitElement {
             ${this.old.length > 0 ? this.renderOld() : nothing} ${this.renderDrafts()}
             <p class="note">${t('start.draftsNote')}</p>
           </section>
-          <section aria-labelledby="lessons">
-            <h2 id="lessons">${t('start.lessons')}</h2>
-            ${LESSONS.map((lesson) => this.renderLesson(lesson))}
-          </section>
           <section class="try" aria-labelledby="try">
             <h2 id="try">${t('start.try')}</h2>
             <p>${t('start.tryText')}</p>
@@ -210,7 +225,50 @@ export class HeronStart extends LitElement {
             ></heron-pid-step>
           </section>
         </main>
-      </div>`;
+      </div>
+      ${this.renderChoice()}`;
+  }
+
+  private renderChoice() {
+    if (!this.choosing) return nothing;
+    const close = () => this.dialog?.close();
+    const actions = {
+      start: (lesson: Lesson) => void this.edit(lesson),
+      download: (lesson: Lesson, target: Target) => void this.download(lesson, target),
+    };
+    return html`<dialog
+      class="new-lesson"
+      aria-labelledby="new-title"
+      @close=${() => (this.choosing = false)}
+    >
+      <h2 id="new-title">${t('start.new')}</h2>
+      <div class="blank">
+        <button type="button" class="primary" @click=${() => this.create()}>
+          ${t('start.blank')}
+        </button>
+        <p>${t('start.blankText')}</p>
+      </div>
+      <section aria-labelledby="samples">
+        <h3 id="samples">${t('start.lessons')}</h3>
+        <p>${t('start.samplesText')}</p>
+        <div class="samples">${LESSONS.map((lesson) => renderSample(lesson, actions))}</div>
+      </section>
+      <p class="wrong" role="alert">${this.dialogError}</p>
+      <div class="buttons">
+        <label class="button file">
+          ${t('start.import')}
+          <input
+            type="file"
+            accept=".json,application/json"
+            @change=${(event: Event) => {
+              close();
+              void this.importFile(event);
+            }}
+          />
+        </label>
+        <button type="button" @click=${close}>${t('start.close')}</button>
+      </div>
+    </dialog>`;
   }
 
   private renderDrafts() {
@@ -250,43 +308,6 @@ export class HeronStart extends LitElement {
       </ul>
       <button type="button" @click=${() => this.moveOld()}>${t('start.moveOld')}</button>
     </div>`;
-  }
-
-  private renderLesson(lesson: Lesson) {
-    const questions = lesson.pages.flatMap((p) => p.blocks).filter((b) => b.type === 'quiz').length;
-    const file = (target: Target) => {
-      const address = `preview-${target}.html?lesson=${lesson.id}`;
-      const names = { title: lesson.title, kind: t(`start.${target}`) };
-      return html`<li>
-        <span>${t(`start.${target}`)}</span>
-        <a class="button" href=${address} aria-label=${t('start.openNamed', names)}
-          >${t('start.open')}</a
-        >
-        <button
-          type="button"
-          aria-label=${t('start.downloadNamed', names)}
-          @click=${() => this.download(lesson, target)}
-        >
-          ${t('start.download')}
-        </button>
-      </li>`;
-    };
-    return html`<article>
-      <div>
-        <h3>${lesson.title}</h3>
-        <p>
-          ${t('start.facts', {
-            pages: lessonFor(lesson, 'training').pages.length,
-            slides: slidesOf(lessonFor(lesson, 'presentation')).length,
-            questions,
-          })}
-        </p>
-        <button type="button" @click=${() => this.edit(lesson)}>${t('start.edit')}</button>
-      </div>
-      <ul>
-        ${TARGETS.map(file)}
-      </ul>
-    </article>`;
   }
 
   private renderDraft(draft: Draft) {

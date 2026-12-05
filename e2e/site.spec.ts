@@ -2,22 +2,38 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
 import { addBlockOf, addModel, downloadFile, expect, test } from './site.ts';
+import { newBlank, openNewLesson, startFromSample } from './start.ts';
 
 const preview = (page: Page) => page.frameLocator('iframe');
 
 async function newLesson(page: Page, site: string) {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jauna nodarbība');
 }
 
-test('the start page opens both files of the sample lesson', async ({ page, site }) => {
+test('the dialog for a new lesson opens both files of a sample', async ({ page, site }) => {
   await page.goto(site);
-  await page.getByRole('link', { name: 'Atvērt: Ievads PID regulēšanā, Mācību fails' }).click();
-  await expect(page.locator('heron-training h1')).toHaveText('Ievads PID regulēšanā');
-  await page.goBack();
-  await page.getByRole('link', { name: 'Atvērt: Ievads PID regulēšanā, Prezentācija' }).click();
-  await expect(page.locator('.frame.current heron-slide h2')).toBeVisible();
+  const dialog = await openNewLesson(page);
+  await expect(dialog.getByRole('heading', { level: 3 })).toContainText([
+    'Paraugi',
+    'Ievads PID regulēšanā',
+  ]);
+  const [training] = await Promise.all([
+    page.waitForEvent('popup'),
+    dialog.getByRole('link', { name: 'Atvērt: Ievads PID regulēšanā, Mācību fails' }).click(),
+  ]);
+  await expect(training.locator('heron-training h1')).toHaveText('Ievads PID regulēšanā');
+  const [slides] = await Promise.all([
+    page.waitForEvent('popup'),
+    dialog.getByRole('link', { name: 'Atvērt: Ievads PID regulēšanā, Prezentācija' }).click(),
+  ]);
+  await expect(slides.locator('.frame.current heron-slide h2')).toBeVisible();
+
+  // Esc closes the dialog and gives the focus back.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Jauna nodarbība' })).toBeFocused();
 });
 
 test('a lesson can be written, previewed, reloaded and downloaded', async ({ page, site }) => {
@@ -83,7 +99,7 @@ test('a lesson can be written, previewed, reloaded and downloaded', async ({ pag
 
 test('the downloaded file works without the site', async ({ page, site }, testInfo) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
+  await startFromSample(page);
   const download = await downloadFile(page, 'training');
   const path = testInfo.outputPath('nodarbiba.html');
   await download.saveAs(path);
@@ -130,7 +146,7 @@ test('the preview follows the open page and its target without taking the focus'
   site,
 }) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
+  await startFromSample(page);
   // The first page is a slide only, so the presentation opens by itself.
   await expect(page.locator('[data-preview=presentation]')).toHaveAttribute('aria-pressed', 'true');
   const item = page.locator('nav ol .item').nth(4);
@@ -146,7 +162,7 @@ test('the preview follows the open page and its target without taking the focus'
 
 test('a draft opens in a full window with a presenter window', async ({ page, site }) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
+  await startFromSample(page);
   const [show] = await Promise.all([
     page.waitForEvent('popup'),
     page.getByRole('link', { name: 'Atvērt pilnā logā' }).click(),
@@ -279,7 +295,7 @@ test('nothing overflows sideways on a phone or laptop', async ({ page, site }) =
     await page.setViewportSize({ width, height: 768 });
     expect(await overflow()).toBe(0);
   }
-  await page.getByRole('button', { name: 'Veidot savu variantu' }).first().click();
+  await startFromSample(page);
   await page.locator('nav ol .item').nth(2).click();
   for (const width of [360, 820, 1366]) {
     await page.setViewportSize({ width, height: 768 });

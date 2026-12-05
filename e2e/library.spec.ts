@@ -3,6 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { docx, epub, pdf, png, pptx, SVG, xlsx } from './files.ts';
 import { fileUrl } from './offline.ts';
 import { addBlockOf, downloadFile, expect, storedLessons, test } from './site.ts';
+import { newBlank } from './start.ts';
 
 type File = { name: string; content: Buffer | string };
 
@@ -128,7 +129,7 @@ test('an image goes from the library into both files and the source file', async
   site,
 }, testInfo) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(page);
   await page.locator('.block.text .ProseMirror').click();
   await page.keyboard.type('Teksts.');
   await addBlockOf(page, 'image');

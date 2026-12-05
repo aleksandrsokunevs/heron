@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
 import { addModel, expect, storedLessons, test } from './site.ts';
+import { newBlank } from './start.ts';
 
 const preview = (page: Page) => page.frameLocator('iframe');
 
 test.beforeEach(async ({ page, site }) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(page);
   await page.getByRole('button', { name: '1. Jauna lapa' }).click();
 });
 

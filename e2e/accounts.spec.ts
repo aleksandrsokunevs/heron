@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test as base, type Browser, type Page } from '@playwright/test';
 import { listen } from '../packages/server/src/listen.ts';
 import { startProvider } from '../packages/server/src/test-provider.ts';
+import { newBlank } from './start.ts';
 
 const DIST = fileURLToPath(new URL('../packages/site/dist', import.meta.url));
 const ANNA = { sub: 'anna', name: 'Anna Ozola', email: 'anna@example.lv', groups: ['heron'] };
@@ -161,7 +162,7 @@ test('the menu of the account works with the keyboard', async ({ browser, site }
 
 test('nothing is lost without the network or the sign-in', async ({ browser, site }) => {
   const page = await enter(browser, site, ANNA);
-  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(page);
   const title = page.getByLabel('Nosaukums', { exact: true });
   await title.fill('Pirmā');
   await expect(status(page)).toHaveText('Saglabāts');
@@ -193,7 +194,7 @@ test('nothing is lost without the network or the sign-in', async ({ browser, sit
 
 test('a draft that was changed on two computers becomes two drafts', async ({ browser, site }) => {
   const school = await enter(browser, site, ANNA);
-  await school.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(school);
   await expect(status(school)).toHaveText('Saglabāts');
   const home = await enter(browser, site, ANNA);
   await home.goto(school.url());
@@ -214,7 +215,7 @@ test('a draft that was changed on two computers becomes two drafts', async ({ br
 
 test('two windows of one browser show the same draft', async ({ browser, site }) => {
   const first = await enter(browser, site, ANNA);
-  await first.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(first);
   await expect(status(first)).toHaveText('Saglabāts');
   const second = await first.context().newPage();
   await second.goto(first.url());
@@ -229,7 +230,7 @@ test('two windows of one browser show the same draft', async ({ browser, site })
 
 test('drafts from before accounts can be moved into one', async ({ browser, site }) => {
   const page = await enter(browser, site, ANNA);
-  await page.getByRole('button', { name: 'Jauna nodarbība' }).click();
+  await newBlank(page);
   await expect(status(page)).toHaveText('Saglabāts');
   await page.evaluate(async () => {
     const [draft] = (await (await fetch('api/drafts')).json()) as [{ lesson: object }];

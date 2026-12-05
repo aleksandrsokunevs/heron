@@ -71,7 +71,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Vecie pārlūka melnraksti un piezīme paliek.
   - Paraugi un PID demo no augšas pazūd. (pagaidām zem melnrakstiem; uz dialogu un tukšo stāvokli pārceļ nākamie uzdevumi)
   - _Maina `start.ts`, `start.css`._
-- [ ] **Dialogs "Jauna nodarbība" un parauga kartīte**:
+- [x] **Dialogs "Jauna nodarbība" un parauga kartīte**:
   - Dialogā: tukša nodarbība, paraugi kartītēs, "Atvērt avota failu".
   - Parauga kartītē: nosaukums, fakti, "Sākt no šī" (primary) un sekundāri Atvērt mācību failu / prezentāciju / Lejupielādēt.
   - E2e: "Veidot savu variantu" (6 vietas) → "Sākt no šī" caur dialogu; "Jauna nodarbība" (13 vietas) → dialogs + "Tukša nodarbība". Pievienot palīgu `site.ts`.

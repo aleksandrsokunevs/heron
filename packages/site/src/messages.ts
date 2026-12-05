@@ -16,7 +16,12 @@ export const t = createTranslator({
   'start.download': 'Lejupielādēt',
   'start.openNamed': 'Atvērt: {title}, {kind}',
   'start.downloadNamed': 'Lejupielādēt: {title}, {kind}',
-  'start.edit': 'Veidot savu variantu',
+  'start.from': 'Sākt no šī',
+  'start.blank': 'Tukša nodarbība',
+  'start.blankText': 'Viena tukša lapa. Tekstu, formulas, jautājumus un modeļus pievieno pats.',
+  'start.samplesText':
+    'Gatava nodarbība kļūst par tavu melnrakstu: maini tekstu un modeļus, cik vajag. Paraugs pats paliek nemainīts.',
+  'start.close': 'Aizvērt',
   'start.drafts': 'Mani melnraksti',
   'start.draftsNote':
     'Melnrakstus redzi tikai tu, un tie ir pieejami no jebkura datora. Lai nodarbību iedotu citam, redaktorā lejupielādē avota failu.',
@@ -24,7 +29,7 @@ export const t = createTranslator({
     'Šajā pārlūkā ir melnraksti no laika, kad kontu vēl nebija ({count}). Pārcel tos, ja tie ir tavi:',
   'start.moveOld': 'Pārcelt uz manu kontu',
   'start.noDrafts':
-    'Melnrakstu vēl nav. Sāc jaunu nodarbību vai veido savu variantu no kāda parauga zemāk.',
+    'Melnrakstu vēl nav. Spied "Jauna nodarbība" un sāc no tukšas lapas vai no parauga.',
   'start.search': 'Meklēt melnrakstos',
   'start.notFound': 'Neviena melnraksta nosaukumā nav "{query}".',
   'start.changed': 'Labots {date}',

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
 import { expect, test } from './site.ts';
+import { openNewLesson } from './start.ts';
 
 const LOGO = {
   name: 'logo.svg',
@@ -38,6 +39,7 @@ test('the look of the school is in every downloaded file', async ({ page, site }
   await expect(preview.locator('.frame.current .logo')).toBeVisible();
 
   await page.goto(site);
+  await openNewLesson(page);
   const open = { training: 'a.html', presentation: 'b.html' };
   const kinds = { training: 'Mācību fails', presentation: 'Prezentācija' };
   for (const target of ['training', 'presentation'] as const) {
