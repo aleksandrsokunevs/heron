@@ -117,4 +117,4 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
 
 ## Pārskats
 
-- [ ] **Dizaina pārskats**: palaist `/design-review` pret briefu; ekrānuzņēmumi 1280 un 1024 px.
+- [x] **Dizaina pārskats**: palaist `/design-review` pret briefu; ekrānuzņēmumi 1280 un 1024 px.
