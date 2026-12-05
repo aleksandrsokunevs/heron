@@ -108,7 +108,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Vietnes lapu telefona testus (`model-library.spec.ts`, `site.spec.ts`, `accounts.spec.ts`) aizstāj ar 1024×768 pārbaudi bez sāniskas ritināšanas.
   - 1280×800 ir galvenā pārbaude.
   - Atskaņotāja telefona testi paliek (`training.spec.ts`, `models.spec.ts`, `presentation.spec.ts`).
-- [ ] **Pieejamības pārbaude**:
+- [x] **Pieejamības pārbaude**:
   - Kontrasts bāzes un `:root.branded` režīmā.
   - Viens `h1` katrā lapā; `nav aria-label`, `aria-current`.
   - Izvēlņu `aria-expanded`; dialogu fokuss.

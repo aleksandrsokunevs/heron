@@ -409,7 +409,7 @@ heron-image-field li img {
   border-top: 1px dashed var(--control-line);
 }
 .insert:hover .plus,
-.insert .plus:focus-visible,
+.insert .plus:focus,
 .insert.open .plus {
   opacity: 1;
 }
