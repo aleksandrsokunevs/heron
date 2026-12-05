@@ -18,11 +18,23 @@ test('every model can be added from the menu and is shown at once', async ({ pag
     ['Oma likums un dalītāji', 'heron-resistors'],
     ['RC un RL uzlāde', 'heron-rc-rl'],
     ['Formulu kalkulators', 'heron-calculator'],
+    ['Apakštīklu (CIDR) kalkulators', 'heron-cidr'],
   ] as const) {
     await addModel(page, title);
     await expect(page.locator('.block h3').last()).toHaveText(title);
     await expect(preview(page).locator(tag)).toBeVisible();
   }
+});
+
+test('the subnet calculator follows the prefix in the form', async ({ page }) => {
+  await addModel(page, 'Apakštīklu (CIDR) kalkulators');
+  const model = preview(page).locator('heron-cidr');
+  await expect(model.locator('dd').first()).toHaveText('192.168.10.0/26');
+  await page
+    .locator('.block.model')
+    .getByLabel('Prefikss (tīkla bitu skaits): Sākuma vērtība')
+    .fill('24');
+  await expect(model.locator('dd').first()).toHaveText('192.168.10.0/24');
 });
 
 test('a choice that the learner may change can be locked', async ({ page }) => {

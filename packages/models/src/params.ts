@@ -1,4 +1,5 @@
 // What all models with numeric parameters have in common. Nothing here depends on the browser.
+import type { MODEL_AREAS } from './custom/limits.ts';
 
 export type ParamSpec = {
   /** Undefined if it depends on other parameters. */
@@ -63,7 +64,7 @@ export function fillIn(
 }
 
 /** Models that have neither sliders nor choices still have a definition. */
-export type ModelArea = 'control' | 'pneumatics' | 'electronics' | 'common';
+export type ModelArea = (typeof MODEL_AREAS)[number];
 
 export type ModelDefinition = {
   model: string;

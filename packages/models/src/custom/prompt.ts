@@ -10,7 +10,7 @@ export { describeModelFile } from './describe-file.ts';
 
 const t = createTranslator({
   areas:
-    'control (vadība), pneumatics (pneimatika), electronics (elektronika), mechanics (mehānika), common (cits)',
+    'control (vadība), pneumatics (pneimatika), electronics (elektronika), mechanics (mehānika), it (informācijas tehnoloģijas), common (cits)',
 });
 
 const RULES = `Tu raksti modeļa failu interaktīvu mācību nodarbību rīkam Heron. Fails ir JSON, nevis kods: Heron pats aprēķina formulas un simulāciju, pārbauda vienības un palaiž testus.

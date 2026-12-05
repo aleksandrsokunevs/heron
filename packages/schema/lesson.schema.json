@@ -1691,6 +1691,176 @@
                         },
                         "model": {
                           "type": "string",
+                          "const": "cidr"
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "a": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "b": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "c": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "d": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "prefix": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 32
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "locked": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "a",
+                              "b",
+                              "c",
+                              "d",
+                              "prefix"
+                            ]
+                          }
+                        },
+                        "ranges": {
+                          "type": "object",
+                          "properties": {
+                            "a": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "b": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "c": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "d": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 255
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "prefix": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 32
+                                },
+                                "max": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 32
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "model",
+                        "version",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "visibleIn": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "training",
+                              "presentation"
+                            ]
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "model"
+                        },
+                        "model": {
+                          "type": "string",
                           "const": "custom"
                         },
                         "version": {

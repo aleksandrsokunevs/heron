@@ -2,7 +2,14 @@
 
 export const FORMAT = 'heron-model';
 export const FORMAT_VERSION = 1;
-export const MODEL_AREAS = ['control', 'pneumatics', 'electronics', 'mechanics', 'common'] as const;
+export const MODEL_AREAS = [
+  'control',
+  'pneumatics',
+  'electronics',
+  'mechanics',
+  'it',
+  'common',
+] as const;
 
 export const LIMITS = {
   params: 8,

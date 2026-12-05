@@ -101,6 +101,27 @@ describe('<heron-resistors>', () => {
   });
 });
 
+describe('<heron-cidr>', () => {
+  it('shows the subnet and its bits', async () => {
+    const m = await mount('cidr', { a: 192, b: 168, c: 10, d: 37, prefix: 26 });
+    expect(m.metric('network')).toBe('192.168.10.0/26');
+    expect(m.metric('broadcast')).toBe('192.168.10.63');
+    expect(m.metric('hosts')).toBe('62');
+    expect(m.metric('mask')).toBe('255.255.255.192');
+    const mask = m.find('[data-row=mask]');
+    expect(mask.querySelector('.net')?.textContent).toBe('11111111.11111111.11111111.11');
+    expect(mask.querySelector('.host')?.textContent).toBe('000000');
+  });
+
+  it('moves the line between network and host with the prefix', async () => {
+    const m = await mount('cidr', { a: 10, b: 0, c: 0, d: 1, prefix: 8 });
+    expect(m.find('[data-row=mask] .net')?.textContent).toBe('11111111');
+    await m.set('prefix', '16');
+    expect(m.find('[data-row=mask] .net')?.textContent).toBe('11111111.11111111');
+    expect(m.metric('hosts')).toBe('65\u00a0534');
+  });
+});
+
 describe('<heron-rc-rl>', () => {
   it('shows the time constant and 63 %', async () => {
     const m = await mount('rc-rl');

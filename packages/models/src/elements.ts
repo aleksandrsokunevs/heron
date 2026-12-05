@@ -1,5 +1,6 @@
 // Registers the elements of all models.
 import './calculator/element.ts';
+import './cidr/element.ts';
 import './custom/element.ts';
 import './cylinder/element.ts';
 import './find-error/element.ts';

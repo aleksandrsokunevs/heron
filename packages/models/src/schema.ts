@@ -15,6 +15,7 @@ import { PID_CHOICES } from './pid/definition.ts';
 import { RC_RL_CHOICES, RC_RL_PARAMS } from './rc-rl/definition.ts';
 import { limitsOf, MODELS, type ModelId, type ParamRanges, type ParamSpec } from './registry.ts';
 import { RESISTOR_CHOICES, RESISTOR_PARAMS } from './resistors/definition.ts';
+import { CIDR_PARAMS } from './cidr/definition.ts';
 import { checkSequence, MAX_STEPS, SEQUENCE_PARAMS } from './sequence/definition.ts';
 
 // Zod can compile schemas with eval, and tests for it. The security policy of the site forbids eval.
@@ -85,6 +86,7 @@ const cylinder = paramFields(CYLINDER_PARAMS, CYLINDER_CHOICES);
 const resistors = paramFields(RESISTOR_PARAMS, RESISTOR_CHOICES);
 const rcRl = paramFields(RC_RL_PARAMS, RC_RL_CHOICES);
 const sequence = paramFields(SEQUENCE_PARAMS, {});
+const cidr = paramFields(CIDR_PARAMS, {});
 
 const percent = z
   .number()
@@ -98,6 +100,7 @@ export const modelFields = {
   cylinder: { ...cylinder, config: z.strictObject(cylinder.config) },
   resistors: { ...resistors, config: z.strictObject(resistors.config) },
   'rc-rl': { ...rcRl, config: z.strictObject(rcRl.config) },
+  cidr: { ...cidr, config: z.strictObject(cidr.config) },
   sequence: {
     ...sequence,
     config: z.strictObject({

@@ -1,6 +1,6 @@
 import { MODEL_IDS, MODELS, type ModelId } from '@heron/models';
 import { checkModelFile, type ModelCheck } from '@heron/models/custom';
-import type { ModelFile } from '@heron/models/custom/format';
+import { MODEL_AREAS, type ModelFile } from '@heron/models/custom/format';
 import { EXAMPLE_MODEL, jsonFromAnswer, modelPrompt } from '@heron/models/custom/prompt';
 import '@heron/models/custom/element';
 import { html, LitElement, nothing } from 'lit';
@@ -29,7 +29,7 @@ const NEW = 'jauns';
 const SEARCH_FROM = 9;
 
 const BUILT_IN = MODEL_IDS.filter((id) => id !== 'custom');
-const AREAS = ['control', 'pneumatics', 'electronics', 'mechanics', 'common'] as const;
+const AREAS = MODEL_AREAS;
 
 type Editing = { id: string | null; text: string };
 type Parsed = { value: unknown; check: ModelCheck | null; error: string };

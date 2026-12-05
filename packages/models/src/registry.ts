@@ -1,4 +1,5 @@
 import { calculator } from './calculator/definition.ts';
+import { cidr } from './cidr/definition.ts';
 import { custom } from './custom/definition.ts';
 import { cylinder } from './cylinder/definition.ts';
 import { findError } from './find-error/definition.ts';
@@ -19,6 +20,7 @@ export const MODELS = {
   'rc-rl': rcRl,
   calculator,
   'find-error': findError,
+  cidr,
   custom,
 } as const satisfies Record<string, ModelDefinition>;
 
