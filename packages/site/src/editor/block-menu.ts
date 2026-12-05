@@ -1,13 +1,11 @@
 import { MODELS, type ModelId } from '@heron/models';
+import { plain } from '../plain.ts';
 import { html, LitElement, nothing } from 'lit';
 import type { StoredModel } from '../api.ts';
 import { BLOCK_TYPES, type BlockType } from '../edit.ts';
 import { t } from '../messages.ts';
 
 export type BlockChoice = { type: BlockType; model?: ModelId; file?: unknown };
-
-/** Letters without their marks, so that "seciba" finds "Secība". */
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 type Item = { key: string; title: string; about: string; choice: BlockChoice; model?: string };
 

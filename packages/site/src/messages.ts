@@ -8,7 +8,7 @@ export const t = createTranslator({
   'start.intro':
     'Veido nodarbību ar tekstu, formulām, jautājumiem un interaktīviem modeļiem. Heron no tās izveido divus failus: vienu skolēnam patstāvīgam darbam un vienu tev slaidu rādīšanai. Abi strādā bez interneta.',
   'start.title': 'Nodarbības',
-  'start.lessons': 'Gatavās nodarbības',
+  'start.lessons': 'Paraugi',
   'start.facts': '{pages} mācību lapas, {slides} slaidi, {questions} jautājumi',
   'start.training': 'Mācību fails',
   'start.presentation': 'Prezentācija',
@@ -23,7 +23,10 @@ export const t = createTranslator({
   'start.old':
     'Šajā pārlūkā ir melnraksti no laika, kad kontu vēl nebija ({count}). Pārcel tos, ja tie ir tavi:',
   'start.moveOld': 'Pārcelt uz manu kontu',
-  'start.noDrafts': 'Melnrakstu vēl nav. Sāc jaunu nodarbību vai pārveido kādu no gatavajām.',
+  'start.noDrafts':
+    'Melnrakstu vēl nav. Sāc jaunu nodarbību vai veido savu variantu no kāda parauga zemāk.',
+  'start.search': 'Meklēt melnrakstos',
+  'start.notFound': 'Neviena melnraksta nosaukumā nav "{query}".',
   'start.changed': 'Labots {date}',
   'start.delete': 'Dzēst',
   'start.deleteNamed': 'Dzēst melnrakstu: {title}',

@@ -61,20 +61,62 @@
 .start article li + li {
   margin-top: 0.6rem;
 }
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.search input {
+  flex: 0 1 22rem;
+}
 .drafts li {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 1.5rem;
-  padding: 0.6rem 0;
+  padding: 0.6rem 0.75rem;
   border-bottom: 1px solid var(--line);
 }
 .drafts li:first-child {
   border-top: 1px solid var(--line);
 }
+.drafts li:hover {
+  background: var(--hover);
+}
 .drafts a {
   flex: 1 1 16rem;
   font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.drafts li:hover a {
+  text-decoration: underline;
+}
+/* The whole row opens the draft; "Dzēst" stays above it. */
+.drafts a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.drafts a:focus-visible {
+  outline: none;
+}
+.drafts li:has(a:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.drafts button {
+  position: relative;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.drafts button:hover,
+.drafts button:focus-visible {
+  border-color: var(--control-line);
+  color: var(--bad);
 }
 .drafts span,
 .note {

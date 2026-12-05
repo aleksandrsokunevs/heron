@@ -64,12 +64,12 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - E2e: `site.ts` `addModel`, `library.spec.ts`, `rich-text.spec.ts`, `model-library.spec.ts`.
   - _Jauna komponente; maina `addBlock` (ievietošanas vieta)._
   - Risks: sarežģītākā mijiedarbība.
-- [ ] **Nodarbību lapa ar melnrakstiem augšā**:
+- [x] **Nodarbību lapa ar melnrakstiem augšā**:
   - Galva: "Nodarbības", **Jauna nodarbība**, "Atvērt avota failu".
   - Melnraksti jaunākie augšā, visa rinda atver redaktoru; Dzēst sekundārs.
   - Meklēšana pēc nosaukuma, ja melnrakstu > 8.
   - Vecie pārlūka melnraksti un piezīme paliek.
-  - Paraugi un PID demo no augšas pazūd.
+  - Paraugi un PID demo no augšas pazūd. (pagaidām zem melnrakstiem; uz dialogu un tukšo stāvokli pārceļ nākamie uzdevumi)
   - _Maina `start.ts`, `start.css`._
 - [ ] **Dialogs "Jauna nodarbība" un parauga kartīte**:
   - Dialogā: tukša nodarbība, paraugi kartītēs, "Atvērt avota failu".

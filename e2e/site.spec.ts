@@ -177,6 +177,51 @@ test('drafts can be deleted and wrong files are explained', async ({ page, site 
   await expect(page.locator('.errors')).toContainText('title: jābūt tekstam');
 });
 
+test('the newest drafts are on top and many can be searched', async ({ page, site }) => {
+  await newLesson(page, site);
+  await page.goto(site);
+  await expect(page.locator('.drafts li')).toHaveCount(1);
+  await expect(page.getByRole('searchbox', { name: 'Meklēt melnrakstos' })).toHaveCount(0);
+  // The drafts are above the samples.
+  const headings = page.locator('main h2');
+  await expect(headings.first()).toHaveText('Mani melnraksti');
+
+  await page.evaluate(async () => {
+    const [draft] = (await (await fetch('api/drafts')).json()) as [{ lesson: object }];
+    const { id: owner } = (await (await fetch('api/me')).json()) as { id: string };
+    const titles = ['Pneimatika', 'Spiediena regulēšana', 'Releji', 'Sensori', 'Motori'];
+    for (const [i, title] of [...titles, 'Diodes', 'Tranzistori', 'Ķēdes'].entries()) {
+      const lesson = { ...draft.lesson, title };
+      await fetch(`api/drafts/00112233aabbcc${String(i).padStart(2, '0')}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ owner, version: 0, lesson }),
+      });
+    }
+  });
+  await page.reload();
+  const rows = page.locator('.drafts a');
+  await expect(rows).toHaveCount(9);
+  await expect(rows.first()).toHaveText('Ķēdes');
+
+  const search = page.getByRole('searchbox', { name: 'Meklēt melnrakstos' });
+  await search.fill('kedes');
+  await expect(rows).toHaveText(['Ķēdes']);
+  await search.fill('regul');
+  await expect(rows).toHaveText(['Spiediena regulēšana']);
+  await search.fill('nav tāda');
+  await expect(page.getByText('Neviena melnraksta nosaukumā nav "nav tāda".')).toBeVisible();
+  await search.fill('');
+
+  // The whole row opens the draft, not only its title.
+  const row = page.locator('.drafts li').filter({ hasText: 'Releji' });
+  await row.scrollIntoViewIfNeeded();
+  const box = await row.boundingBox();
+  if (!box) throw new Error('no row');
+  await page.mouse.click(box.x + box.width * 0.7, box.y + box.height / 2);
+  await expect(page).toHaveURL(/edit\.html\?draft=00112233aabbcc02$/);
+});
+
 test('a block is added between others with the menu and the keyboard', async ({ page, site }) => {
   await newLesson(page, site);
   await addBlockOf(page, 'quiz');

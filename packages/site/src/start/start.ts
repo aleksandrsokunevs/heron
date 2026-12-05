@@ -25,8 +25,11 @@ import { storeImages } from '../library/images.ts';
 import '../bar/bar.ts';
 import { t } from '../messages.ts';
 import { LESSONS } from '../lessons.ts';
+import { plain } from '../plain.ts';
 
 const SHOWN_ISSUES = 5;
+/** Above this many drafts the list gets a search field. */
+const SEARCH_FROM = 9;
 
 const DEMO = {
   config: { kp: 4, ki: 0.6, kd: 0, plantGain: 1, tau: 5, deadTime: 0.8, duration: 30 },
@@ -45,18 +48,21 @@ export class HeronStart extends LitElement {
     drafts: { state: true },
     old: { state: true },
     errors: { state: true },
+    query: { state: true },
   };
 
   /** Null until the server has answered. */
   declare private drafts: Draft[] | null;
   declare private old: OldDraft[];
   declare private errors: string[];
+  declare private query: string;
 
   constructor() {
     super();
     this.drafts = null;
     this.old = oldDrafts();
     this.errors = [];
+    this.query = '';
   }
 
   protected override createRenderRoot() {
@@ -185,23 +191,14 @@ export class HeronStart extends LitElement {
           </div>
         </header>
         <main>
+          <section aria-labelledby="drafts">
+            <h2 id="drafts">${t('start.drafts')}</h2>
+            ${this.old.length > 0 ? this.renderOld() : nothing} ${this.renderDrafts()}
+            <p class="note">${t('start.draftsNote')}</p>
+          </section>
           <section aria-labelledby="lessons">
             <h2 id="lessons">${t('start.lessons')}</h2>
             ${LESSONS.map((lesson) => this.renderLesson(lesson))}
-          </section>
-          <section aria-labelledby="drafts">
-            <h2 id="drafts">${t('start.drafts')}</h2>
-            ${this.old.length > 0 ? this.renderOld() : nothing}
-            ${
-              this.drafts === null
-                ? nothing
-                : this.drafts.length === 0
-                  ? html`<p>${t('start.noDrafts')}</p>`
-                  : html`<ul class="drafts">
-                      ${this.drafts.map((draft) => this.renderDraft(draft))}
-                    </ul>`
-            }
-            <p class="note">${t('start.draftsNote')}</p>
           </section>
           <section class="try" aria-labelledby="try">
             <h2 id="try">${t('start.try')}</h2>
@@ -214,6 +211,35 @@ export class HeronStart extends LitElement {
           </section>
         </main>
       </div>`;
+  }
+
+  private renderDrafts() {
+    const { drafts } = this;
+    if (drafts === null) return nothing;
+    if (drafts.length === 0) return html`<p>${t('start.noDrafts')}</p>`;
+    const wanted = plain(this.query.trim());
+    const found = drafts.filter(
+      ({ lesson }) => !wanted || plain(lesson.title || t('untitled')).includes(wanted),
+    );
+    return html`${
+      drafts.length >= SEARCH_FROM
+        ? html`<label class="search">
+            <span>${t('start.search')}</span>
+            <input
+              type="search"
+              .value=${this.query}
+              @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)}
+            />
+          </label>`
+        : nothing
+    }
+    ${
+      found.length === 0
+        ? html`<p role="status">${t('start.notFound', { query: this.query.trim() })}</p>`
+        : html`<ul class="drafts">
+            ${found.map((draft) => this.renderDraft(draft))}
+          </ul>`
+    }`;
   }
 
   private renderOld() {
