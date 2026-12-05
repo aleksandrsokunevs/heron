@@ -95,3 +95,21 @@ describe('units', () => {
     }
   });
 });
+
+describe('functions of two arguments and switches', () => {
+  it('takes the smaller or the larger one of quantities in the same units', () => {
+    expect(calculate('min(a; b)', { a: '2 m', b: '30 cm' }, 'cm')).toBeCloseTo(30, 12);
+    expect(calculate('max(a, b)', { a: '2 m', b: '30 cm' }, 'm')).toBeCloseTo(2, 12);
+    expect(() => calculate('min(a; b)', { a: '2 m', b: '3 s' }, 'm')).toThrow('units');
+  });
+
+  it('switches on when the argument reaches zero', () => {
+    expect(calculate('step(t - t0)', { t: '1 s', t0: '2 s' })).toBe(0);
+    expect(calculate('step(t - t0)', { t: '2 s', t0: '2 s' })).toBe(1);
+  });
+
+  it('needs every argument', () => {
+    expect(() => parseFormula('max(a)')).toThrow('syntax');
+    expect(() => parseFormula('sqrt(a; b)')).toThrow('syntax');
+  });
+});

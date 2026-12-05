@@ -1,0 +1,90 @@
+{
+  "format": "heron-model",
+  "version": 1,
+  "id": "atdzisana",
+  "title": "Ņūtona atdzišana",
+  "area": "common",
+  "summary": "Karsts ķermenis atdziest līdz vides temperatūrai. Skolēns redz, ka atdzišana sākumā ir ātra, bet tuvojoties vides temperatūrai palēninās.",
+  "meta": {
+    "authors": ["Heron"],
+    "license": "CC-BY-SA-4.0",
+    "origin": "dT/dt = −(T − Tᵥ)/τ"
+  },
+  "params": [
+    {
+      "name": "T_0",
+      "label": "Sākuma temperatūra",
+      "unit": "°C",
+      "value": 90,
+      "min": 20,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "name": "T_v",
+      "label": "Vides temperatūra",
+      "unit": "°C",
+      "value": 20,
+      "min": -20,
+      "max": 40,
+      "step": 1
+    },
+    {
+      "name": "tau",
+      "label": "Laika konstante",
+      "unit": "min",
+      "value": 10,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    }
+  ],
+  "simulation": {
+    "time": {
+      "unit": "min",
+      "end": "5 * tau",
+      "steps": 200
+    },
+    "states": [
+      {
+        "name": "T",
+        "label": "Temperatūra",
+        "unit": "°C",
+        "initial": "T_0",
+        "rate": "-(T - T_v) / tau"
+      }
+    ]
+  },
+  "view": [
+    {
+      "type": "chart",
+      "lines": ["T", "T_v"]
+    }
+  ],
+  "tests": [
+    {
+      "name": "Sākumā",
+      "at": 0,
+      "expect": {
+        "T": 90.0
+      }
+    },
+    {
+      "name": "Pēc τ atlikusi 36,8 % no starpības",
+      "at": 10,
+      "expect": {
+        "T": 45.7516
+      }
+    },
+    {
+      "name": "Aukstā telpā",
+      "params": {
+        "T_v": 0
+      },
+      "at": 20,
+      "expect": {
+        "T": 12.1802
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "format": "heron-model",
+  "version": 1,
+  "id": "tvertne",
+  "title": "Ūdens tvertne ar noplūdi",
+  "area": "control",
+  "summary": "Ūdens ieplūst tvertnē un izplūst pa caurumu apakšā. Skolēns redz, ka līmenis nostājas tur, kur izplūde ir vienāda ar ieplūdi, un ka tas aug ar ieplūdes kvadrātu.",
+  "meta": {
+    "authors": ["Heron"],
+    "license": "CC-BY-SA-4.0",
+    "origin": "Torričelli likums: izplūde a·√(2·g·h)"
+  },
+  "params": [
+    {
+      "name": "Q_in",
+      "label": "Ieplūde",
+      "unit": "l/min",
+      "value": 30,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "name": "a",
+      "label": "Cauruma laukums",
+      "unit": "cm²",
+      "value": 1,
+      "min": 0.2,
+      "max": 5,
+      "step": 0.1
+    },
+    {
+      "name": "A",
+      "label": "Tvertnes laukums",
+      "unit": "m²",
+      "value": 0.5,
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1
+    },
+    {
+      "name": "h_0",
+      "label": "Sākuma līmenis",
+      "unit": "m",
+      "value": 0,
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    }
+  ],
+  "values": [
+    {
+      "name": "g",
+      "label": "Brīvās krišanas paātrinājums",
+      "unit": "m/s²",
+      "formula": "9.81"
+    },
+    {
+      "name": "h_l",
+      "label": "Līmenis, kur tas nostājas",
+      "unit": "m",
+      "formula": "(Q_in / a)^2 / (2 * g)"
+    }
+  ],
+  "simulation": {
+    "time": {
+      "unit": "min",
+      "end": "120",
+      "steps": 400
+    },
+    "states": [
+      {
+        "name": "h",
+        "label": "Līmenis",
+        "unit": "m",
+        "initial": "h_0",
+        "rate": "(Q_in - a * sqrt(2 * g * abs(h))) / A"
+      }
+    ],
+    "curves": [
+      {
+        "name": "Q_out",
+        "label": "Izplūde",
+        "unit": "l/min",
+        "formula": "a * sqrt(2 * g * abs(h))"
+      }
+    ]
+  },
+  "view": [
+    {
+      "type": "chart",
+      "lines": ["h", "h_l"]
+    },
+    {
+      "type": "values",
+      "show": ["h_l"]
+    }
+  ],
+  "tests": [
+    {
+      "name": "Līdzsvars",
+      "expect": {
+        "h_l": 1.27421
+      }
+    },
+    {
+      "name": "Iztukšošanās no 1 m bez ieplūdes",
+      "params": {
+        "Q_in": 0,
+        "h_0": 1
+      },
+      "at": 10,
+      "expect": {
+        "h": 0.539098,
+        "Q_out": 19.5135
+      }
+    }
+  ]
+}

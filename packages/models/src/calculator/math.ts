@@ -34,10 +34,13 @@ export function renderFormula(
       return symbol(e.name).content;
     case 'negate':
       return mathml`<mrow><mo>−</mo>${within(e.value, 2)}</mrow>`;
-    case 'call':
-      if (e.name === 'sqrt') return mathml`<msqrt>${draw(e.value)}</msqrt>`;
-      if (e.name === 'abs') return mathml`<mrow><mo>|</mo>${draw(e.value)}<mo>|</mo></mrow>`;
-      return mathml`<mrow><mi class="upright">${e.name}</mi>${bracket(draw(e.value))}</mrow>`;
+    case 'call': {
+      const [first, second] = e.args as [Expression, Expression | undefined];
+      if (e.name === 'sqrt') return mathml`<msqrt>${draw(first)}</msqrt>`;
+      if (e.name === 'abs') return mathml`<mrow><mo>|</mo>${draw(first)}<mo>|</mo></mrow>`;
+      const inside = second ? mathml`${draw(first)}<mo>;</mo>${draw(second)}` : draw(first);
+      return mathml`<mrow><mi class="upright">${e.name}</mi>${bracket(inside)}</mrow>`;
+    }
     case 'binary': {
       const { left, right, operator } = e;
       if (operator === '/') return mathml`<mfrac>${row(draw(left))}${row(draw(right))}</mfrac>`;

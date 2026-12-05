@@ -6,12 +6,27 @@ export type Expression =
   | { type: 'name'; name: string }
   | { type: 'negate'; value: Expression }
   | { type: 'binary'; operator: '+' | '-' | '*' | '/' | '^'; left: Expression; right: Expression }
-  | { type: 'call'; name: FunctionName; value: Expression };
+  | { type: 'call'; name: FunctionName; args: Expression[] };
 
 export type Quantity = { value: number; dimension: Dimension };
 
-export const FUNCTIONS = ['sqrt', 'sin', 'cos', 'tan', 'exp', 'ln', 'log', 'abs'] as const;
+export const FUNCTIONS = [
+  'sqrt',
+  'sin',
+  'cos',
+  'tan',
+  'exp',
+  'ln',
+  'log',
+  'abs',
+  'min',
+  'max',
+  'step',
+] as const;
 export type FunctionName = (typeof FUNCTIONS)[number];
+/** Number of arguments; the rest take one. */
+const ARITY: Partial<Record<FunctionName, number>> = { min: 2, max: 2 };
+
 export const CONSTANTS: Readonly<Record<string, number>> = { pi: Math.PI };
 
 export type FormulaProblem =
@@ -32,7 +47,7 @@ type Token = { text: string; at: number };
 
 function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
-  const pattern = /\s+|\d+(?:[.,]\d+)?(?:e[+-]?\d+)?|[\p{L}][\p{L}\p{N}_]*|[-+*/^()]/uy;
+  const pattern = /\s+|\d+(?:[.,]\d+)?(?:e[+-]?\d+)?|[\p{L}][\p{L}\p{N}_]*|[-+*/^();,]/uy;
   const text = source.replace(/[·×⋅]/g, '*').replace(/[−–]/g, '-').replace(/π/g, 'pi');
   while (pattern.lastIndex < text.length) {
     const at = pattern.lastIndex;
@@ -108,9 +123,14 @@ export function parseFormula(source: string): Expression {
     const name = FUNCTIONS.find((f) => f === text);
     if (!name) throw new FormulaError({ kind: 'unknown', name: text });
     index++;
-    const value = sum();
+    const args = [sum()];
+    while (args.length < (ARITY[name] ?? 1)) {
+      if (peek() !== ';' && peek() !== ',') fail();
+      index++;
+      args.push(sum());
+    }
     take(')');
-    return { type: 'call', name, value };
+    return { type: 'call', name, args };
   };
 
   const result = sum();
@@ -125,6 +145,8 @@ export function namesIn(expression: Expression): string[] {
       return [expression.name];
     case 'binary':
       return [...new Set([...namesIn(expression.left), ...namesIn(expression.right)])];
+    case 'call':
+      return [...new Set(expression.args.flatMap(namesIn))];
     default:
       return namesIn(expression.value);
   }
@@ -136,7 +158,10 @@ const wrongUnits = (): never => {
   throw new FormulaError({ kind: 'units' });
 };
 
-const MATH: Record<Exclude<FunctionName, 'sqrt' | 'abs'>, (x: number) => number> = {
+const MATH: Record<
+  Exclude<FunctionName, 'sqrt' | 'abs' | 'min' | 'max' | 'step'>,
+  (x: number) => number
+> = {
   sin: Math.sin,
   cos: Math.cos,
   tan: Math.tan,
@@ -164,7 +189,18 @@ export function evaluate(
       return { value: -value, dimension };
     }
     case 'call': {
-      const { value, dimension } = evaluate(expression.value, quantities);
+      const [first, second] = expression.args.map((arg) => evaluate(arg, quantities)) as [
+        Quantity,
+        Quantity | undefined,
+      ];
+      const { value, dimension } = first;
+      if (expression.name === 'min' || expression.name === 'max') {
+        const other = second as Quantity;
+        if (!sameDimension(dimension, other.dimension)) return wrongUnits();
+        return { value: Math[expression.name](value, other.value), dimension };
+      }
+      // 0 before the argument reaches zero and 1 from then on, as a switch that turns on.
+      if (expression.name === 'step') return plain(value >= 0 ? 1 : 0);
       if (expression.name === 'sqrt') {
         return { value: Math.sqrt(value), dimension: scale(dimension, 0.5) };
       }

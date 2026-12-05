@@ -1,0 +1,106 @@
+{
+  "format": "heron-model",
+  "version": 1,
+  "id": "gaisa-paterins",
+  "title": "Gaisa patēriņš",
+  "area": "pneumatics",
+  "summary": "Cik daudz saspiesta gaisa minūtē patērē divpusējas darbības cilindrs. Skolēns redz, ka patēriņš aug ar diametra kvadrātu, gājienu, ciklu skaitu un spiedienu.",
+  "meta": {
+    "authors": ["Heron"],
+    "license": "CC-BY-SA-4.0",
+    "origin": "Q = 2·A·s·n·(p + pₐ)/pₐ, neņemot vērā kātu un šļūtenes"
+  },
+  "params": [
+    {
+      "name": "D",
+      "label": "Virzuļa diametrs",
+      "unit": "mm",
+      "value": 50,
+      "min": 10,
+      "max": 200,
+      "step": 1
+    },
+    {
+      "name": "s",
+      "label": "Gājiens",
+      "unit": "mm",
+      "value": 100,
+      "min": 10,
+      "max": 1000,
+      "step": 10
+    },
+    {
+      "name": "p",
+      "label": "Darba spiediens",
+      "unit": "bar",
+      "value": 6,
+      "min": 1,
+      "max": 10,
+      "step": 0.5
+    },
+    {
+      "name": "n",
+      "label": "Cikli minūtē",
+      "unit": "1/min",
+      "value": 10,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "name": "p_a",
+      "label": "Atmosfēras spiediens",
+      "unit": "bar",
+      "value": 1.013,
+      "min": 0.95,
+      "max": 1.05,
+      "step": 0.001
+    }
+  ],
+  "values": [
+    {
+      "name": "A",
+      "label": "Virzuļa laukums",
+      "unit": "cm²",
+      "formula": "pi * D^2 / 4"
+    },
+    {
+      "name": "V",
+      "label": "Viena cikla gaiss (saspiests)",
+      "unit": "l",
+      "formula": "2 * A * s"
+    },
+    {
+      "name": "Q",
+      "label": "Patēriņš (brīvs gaiss)",
+      "unit": "l/min",
+      "formula": "V * n * (p + p_a) / p_a"
+    }
+  ],
+  "view": [
+    {
+      "type": "values",
+      "show": ["A", "V", "Q"]
+    }
+  ],
+  "tests": [
+    {
+      "name": "Ø50, gājiens 100 mm, 6 bar, 10 cikli",
+      "expect": {
+        "A": 19.635,
+        "V": 0.392699,
+        "Q": 27.1866
+      }
+    },
+    {
+      "name": "Ø32",
+      "params": {
+        "D": 32
+      },
+      "expect": {
+        "A": 8.04248,
+        "Q": 11.1356
+      }
+    }
+  ]
+}
