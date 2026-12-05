@@ -112,7 +112,7 @@ export class HeronMe extends LitElement {
   private renderForm() {
     return html`<fieldset>
         <legend>${t('feedback.kind')}</legend>
-        ${FEEDBACK_KINDS.map(
+        ${FEEDBACK_KINDS.filter((kind) => kind !== 'model').map(
           (kind) =>
             html`<label>
               <input

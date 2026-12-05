@@ -216,6 +216,7 @@ export const t = createTranslator({
   'feedback.bug': 'Kļūda',
   'feedback.idea': 'Ideja',
   'feedback.question': 'Jautājums',
+  'feedback.model': 'Modeļa pieprasījums',
   'feedback.text': 'Ko gribi pateikt?',
   'feedback.bugHint': 'Ko darīji, ko gaidīji un kas notika?',
   'feedback.sent':
@@ -247,6 +248,7 @@ export const t = createTranslator({
   'page.start': 'Sākumlapa',
   'page.edit': 'Redaktors',
   'page.library': 'Avotu glabātuve',
+  'page.models': 'Modeļu bāze',
   'page.brand': 'Skolas zīmols',
   'page.feedback': 'Atsauksmes',
   'page.account': 'Konts',

@@ -114,10 +114,18 @@ export type StoredDraft = { id: string; version: number; updatedAt: string; less
 /** The site checks the brand itself before it is used. */
 export const brandSchema = z.union([z.null(), z.looseObject({ brandVersion: z.literal(1) })]);
 
-export const FEEDBACK_KINDS = ['bug', 'idea', 'question'] as const;
+export const FEEDBACK_KINDS = ['bug', 'idea', 'question', 'model'] as const;
 export const FEEDBACK_STATUSES = ['new', 'planned', 'done', 'declined'] as const;
 /** The page where the person was. Nothing of what was open there is sent. */
-export const FEEDBACK_PAGES = ['start', 'edit', 'library', 'brand', 'feedback', 'account'] as const;
+export const FEEDBACK_PAGES = [
+  'start',
+  'edit',
+  'library',
+  'models',
+  'brand',
+  'feedback',
+  'account',
+] as const;
 
 const message = z.string().trim().min(1).max(5000);
 export const newFeedbackSchema = z.strictObject({
@@ -147,6 +155,32 @@ export type Feedback = {
   unread: boolean;
   messages: FeedbackText[];
 };
+
+/** The site and the server check the file itself with the engine of the models. */
+export const modelSaveSchema = z.strictObject({
+  file: z.looseObject({ format: z.literal('heron-model') }),
+  shared: z.boolean().optional(),
+});
+export const modelChangeSchema = z.strictObject({ shared: z.boolean() });
+/** Which models a person wants in the menu of the editor. */
+export const modelChoiceSchema = z.strictObject({
+  /** Built-in models that are not wanted; new ones appear by themselves. */
+  hidden: z.array(z.string().max(40)).max(50),
+  /** Models of the library that are wanted; one's own are added when they are made. */
+  picked: z.array(z.string().max(40)).max(500),
+});
+
+export type ModelChoice = z.infer<typeof modelChoiceSchema>;
+export type StoredModel = {
+  id: string;
+  file: unknown;
+  shared: boolean;
+  mine: boolean;
+  owner: string;
+  createdAt: string;
+  updatedAt: string;
+};
+export type ModelLibrary = { models: StoredModel[]; choice: ModelChoice };
 
 export type ServerProblem =
   | 'type'

@@ -10,6 +10,7 @@ import { Auth, type AuthOptions } from './auth.ts';
 import { openDatabase, Refusal } from './database.ts';
 import { Drafts } from './drafts.ts';
 import { FeedbackBox } from './feedback.ts';
+import { Models } from './models.ts';
 import { Sources } from './sources.ts';
 import {
   accountChangeSchema,
@@ -18,6 +19,9 @@ import {
   draftSchema,
   feedbackChangeSchema,
   feedbackReplySchema,
+  modelChangeSchema,
+  modelChoiceSchema,
+  modelSaveSchema,
   newFeedbackSchema,
   newLinkSchema,
   sourceChangeSchema,
@@ -77,6 +81,7 @@ export function createApp({ data, site, auth: authOptions }: Options) {
   const sources = new Sources(db, data);
   const drafts = new Drafts(db);
   const feedback = new FeedbackBox(db);
+  const models = new Models(db);
   const auth = authOptions && new Auth(authOptions, accounts);
   const local = auth
     ? null
@@ -282,6 +287,30 @@ export function createApp({ data, site, auth: authOptions }: Options) {
       source.kind === 'pdf' ? "frame-ancestors 'self'" : FILE_POLICY,
     );
     return c.body(Readable.toWeb(createReadStream(sources.filePath(source.id))) as ReadableStream);
+  });
+
+  app.get('/api/models', compress(), (c) => c.json(models.library(c.var.user.id)));
+
+  app.post('/api/models', json, async (c) => {
+    const { file, shared } = await read(c, modelSaveSchema);
+    return c.json(models.add(c.var.user.id, file, shared), 201);
+  });
+
+  app.put('/api/models/:id', json, async (c) => {
+    const { file, shared } = await read(c, modelSaveSchema);
+    return c.json(models.replace(c.var.user.id, c.req.param('id'), file, shared));
+  });
+
+  app.patch('/api/models/:id', json, async (c) => {
+    const { shared } = await read(c, modelChangeSchema);
+    return c.json(models.share(c.var.user.id, c.req.param('id'), shared));
+  });
+
+  app.delete('/api/models/:id', (c) => done(c, models.remove(c.var.user.id, c.req.param('id'))));
+
+  app.put('/api/model-choice', json, async (c) => {
+    models.saveChoice(c.var.user.id, await read(c, modelChoiceSchema));
+    return c.body(null, 204);
   });
 
   app.all('/api/*', () => problem('missing'));

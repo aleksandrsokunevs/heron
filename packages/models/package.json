@@ -14,7 +14,10 @@
     "./rc-rl": "./src/rc-rl/simulate.ts",
     "./cylinder": "./src/cylinder/simulate.ts",
     "./sequence": "./src/sequence/simulate.ts",
-    "./calculator": "./src/calculator/definition.ts"
+    "./calculator": "./src/calculator/definition.ts",
+    "./custom": "./src/custom/engine.ts",
+    "./custom/format": "./src/custom/format.ts",
+    "./custom/prompt": "./src/custom/prompt.ts"
   },
   "dependencies": {
     "lit": "^3.3.3",

@@ -9,6 +9,7 @@
     "./types": "./src/types.ts"
   },
   "dependencies": {
+    "@heron/models": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "hono": "^4.13.23",
     "openid-client": "^6.9.1",

@@ -108,13 +108,16 @@ export class Accounts {
   }
 
   /**
-   * Deletes the account with its drafts, feedback and private sources. Shared sources may be in
-   * lessons of others, so they go to `heir`. Returns the sources whose files are not needed any
+   * Deletes the account with its drafts, feedback, private sources and models. Shared ones may be
+   * used by others, so they go to `heir`. Returns the sources whose files are not needed any
    * more, or null if there is no such account.
    */
   remove(id: string, heir: string): string[] | null {
     return transaction(this.db, () => {
       this.giveSources(id, heir, true);
+      this.db
+        .prepare('UPDATE models SET owner_id = ? WHERE owner_id = ? AND shared = 1')
+        .run(heir, id);
       const left = this.db.prepare('DELETE FROM sources WHERE owner_id = ? RETURNING id').all(id);
       const { changes } = this.db.prepare('DELETE FROM users WHERE id = ?').run(id);
       return Number(changes) > 0 ? left.map((row) => row['id'] as string) : null;

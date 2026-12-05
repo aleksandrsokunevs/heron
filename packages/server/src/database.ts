@@ -96,6 +96,22 @@ export const MIGRATIONS = [
     created_at TEXT NOT NULL
   ) STRICT;
   CREATE INDEX feedback_messages_of ON feedback_messages (feedback_id)`,
+
+  // The library of models: files without code, and which models each person wants in the editor.
+  `CREATE TABLE models (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,
+    file TEXT NOT NULL,
+    shared INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE user_settings (
+    user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (user_id, name)
+  ) STRICT`,
 ];
 
 export function openDatabase(folder: string): DatabaseSync {
