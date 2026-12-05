@@ -1,3 +1,15 @@
+:root {
+  /* One spacing scale for the site, on a 4 px base. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --page-side: clamp(1rem, 4vw, 2.5rem);
+  accent-color: var(--ink);
+}
 a {
   color: var(--accent);
 }
@@ -64,4 +76,27 @@ legend {
 }
 button.danger {
   color: var(--bad);
+}
+
+/* The head of a page: what it is, one sentence on what to do here, and its actions. */
+.page-head {
+  padding: var(--space-8) 0 var(--space-2);
+}
+.page-head h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.page-head p {
+  max-width: 42em;
+  margin: var(--space-3) 0 0;
+}
+.page-head .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.page-head .actions input[type='file'] {
+  display: none;
 }

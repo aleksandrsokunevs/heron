@@ -6,3 +6,6 @@ playwright-report/
 coverage/
 .env*
 /data/
+
+# Screenshots of design reviews stay local.
+.design/*/screenshots/

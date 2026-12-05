@@ -19,7 +19,7 @@ import {
   type StoredModel,
 } from '../api.ts';
 import { saveJson } from '../download.ts';
-import '../me/me.ts';
+import '../bar/bar.ts';
 import { t } from '../messages.ts';
 
 const BUILT_IN = MODEL_IDS.filter((id) => id !== 'custom');
@@ -235,37 +235,36 @@ export class HeronModels extends LitElement {
 
   protected override render() {
     const { library } = this;
-    return html`<main class="people models-page">
-      <div class="top">
-        <a href="./">${t('edit.back')}</a>
-        <heron-me page="models"></heron-me>
-      </div>
-      <h1>${t('models.heading')}</h1>
-      <p>${t('models.intro')}</p>
-      <div class="actions">
-        <button type="button" class="primary" @click=${() => this.startNew()}>
-          ${t('models.new')}
-        </button>
-        <label class="button">
-          ${t('models.import')}
-          <input type="file" accept=".json,application/json" @change=${this.importFile} />
-        </label>
-        <button
-          type="button"
-          @click=${() => {
-            this.requesting = true;
-            this.editing = null;
-            this.request = { ...this.request, sent: false };
-          }}
-        >
-          ${t('models.request')}
-        </button>
-      </div>
-      <p class="wrong" role="alert">${this.message}</p>
-      ${this.editing ? this.renderEditor(this.editing) : nothing}
-      ${this.requesting ? this.renderRequest() : nothing}
-      ${library ? this.renderLists(library) : nothing}
-    </main>`;
+    return html`<heron-bar current="models" page="models"></heron-bar>
+      <main class="people models-page">
+        <header class="page-head">
+          <h1>${t('models.heading')}</h1>
+          <p>${t('models.intro')}</p>
+          <div class="actions">
+            <button type="button" class="primary" @click=${() => this.startNew()}>
+              ${t('models.new')}
+            </button>
+            <label class="button">
+              ${t('models.import')}
+              <input type="file" accept=".json,application/json" @change=${this.importFile} />
+            </label>
+            <button
+              type="button"
+              @click=${() => {
+                this.requesting = true;
+                this.editing = null;
+                this.request = { ...this.request, sent: false };
+              }}
+            >
+              ${t('models.request')}
+            </button>
+          </div>
+        </header>
+        <p class="wrong" role="alert">${this.message}</p>
+        ${this.editing ? this.renderEditor(this.editing) : nothing}
+        ${this.requesting ? this.renderRequest() : nothing}
+        ${library ? this.renderLists(library) : nothing}
+      </main>`;
   }
 
   private renderLists(library: ModelLibrary) {

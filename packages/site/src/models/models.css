@@ -1,15 +1,6 @@
 .models-page {
   max-width: 72rem;
 }
-.models-page .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.25rem 0;
-}
-.models-page .actions input[type='file'] {
-  display: none;
-}
 .models-page h3 {
   margin: 1.5rem 0 0.5rem;
   font-size: 1.1rem;

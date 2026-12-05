@@ -105,6 +105,18 @@ test('a model that needs a change of the engine can be requested', async ({ page
   expect(request?.messages[0]?.text).toContain('Kas jārāda: Tranzistors kā slēdzis ar LED.');
 });
 
+test('the bar shows where you are and leads to the other places', async ({ page, site }) => {
+  await page.goto(`${site}models.html`);
+  const bar = page.getByRole('navigation', { name: 'Vietne' });
+  await expect(bar.getByRole('link', { name: 'Modeļi' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modeļu bāze');
+  await bar.getByRole('link', { name: 'Avoti' }).click();
+  await expect(page).toHaveURL(/library\.html$/);
+  await page.goto(`${site}models.html`);
+  await page.getByRole('link', { name: 'Heron: uz nodarbībām' }).click();
+  await expect(page.getByRole('button', { name: 'Jauna nodarbība' })).toBeVisible();
+});
+
 test('the library of models fits a phone', async ({ page, site }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await makeModel(page, site);
