@@ -599,7 +599,7 @@ export class HeronModels extends LitElement {
       this.request = { ...request, [field]: (e.target as HTMLTextAreaElement).value };
     };
     return html`<dialog
-      class="model-request"
+      class="dialog model-request"
       aria-labelledby="request"
       @close=${() => (this.requesting = false)}
     >

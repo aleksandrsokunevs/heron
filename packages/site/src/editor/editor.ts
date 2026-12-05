@@ -394,7 +394,7 @@ export class HeronEditor extends LitElement {
           <p>${t(`ready.${target}`)}</p>
           ${reason ? html`<p class="reason">${reason}</p>` : nothing}
         </div>
-        <div class="buttons">
+        <div class="file-actions">
           ${
             target === 'source'
               ? nothing
@@ -420,10 +420,10 @@ export class HeronEditor extends LitElement {
       </li>`;
     };
     if (!this.readyOpen) {
-      return html`<dialog class="ready" aria-labelledby="ready-title"></dialog>`;
+      return html`<dialog class="dialog ready" aria-labelledby="ready-title"></dialog>`;
     }
     return html`<dialog
-      class="ready"
+      class="dialog ready"
       aria-labelledby="ready-title"
       @close=${() => (this.readyOpen = false)}
     >
@@ -455,7 +455,7 @@ export class HeronEditor extends LitElement {
       <ul class="files">
         ${TARGETS.map(file)} ${file('source')}
       </ul>
-      <div class="buttons end">
+      <div class="buttons">
         <button type="button" @click=${close}>${t('ready.close')}</button>
       </div>
     </dialog>`;
@@ -723,6 +723,7 @@ export class HeronEditor extends LitElement {
               @heron-pick=${({ detail }: CustomEvent<BlockChoice>) =>
                 void this.addBlock(detail.type, detail.model, detail.file, at)}
               @heron-close=${() => this.closeMenu(true)}
+              @heron-leave=${() => this.closeMenu(false)}
             ></heron-block-menu>`
           : nothing
       }

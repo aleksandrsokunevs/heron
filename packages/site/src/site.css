@@ -97,9 +97,6 @@ button.danger {
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
-.page-head .actions input[type='file'] {
-  display: none;
-}
 
 /* An empty list: a warm sentence and the one next step. */
 .empty {
@@ -117,6 +114,42 @@ button.danger {
 .empty > :last-child {
   margin-bottom: 0;
 }
-.empty input[type='file'] {
+
+/* Every dialog looks and behaves alike: a title, the content and a row of buttons on the right. */
+dialog.dialog {
+  box-sizing: border-box;
+  width: min(var(--dialog-width, 40rem), 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: var(--space-6);
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+dialog.dialog.wide {
+  --dialog-width: 60rem;
+}
+dialog.dialog::backdrop {
+  background: rgb(31 42 55 / 45%);
+}
+.dialog > h2:first-child {
+  margin: 0 0 var(--space-4);
+  font-size: 1.4rem;
+}
+.dialog .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+/* Something to the left of the row, away from closing. */
+.dialog .buttons > .aside {
+  margin-right: auto;
+}
+.dialog .wrong {
+  color: var(--bad);
+}
+.dialog .wrong:empty {
   display: none;
 }

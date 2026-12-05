@@ -68,28 +68,6 @@
 .models-page .search input {
   flex: 0 1 22rem;
 }
-dialog.model-request {
-  box-sizing: border-box;
-  width: min(40rem, 100% - 2rem);
-  max-height: calc(100% - 2rem);
-  padding: var(--space-6);
-  border: 1px solid var(--control-line);
-  border-radius: 8px;
-  background: var(--paper);
-  color: inherit;
-}
-dialog.model-request::backdrop {
-  background: rgb(31 42 55 / 45%);
-}
-dialog.model-request h2 {
-  margin: 0 0 var(--space-4);
-  font-size: 1.4rem;
-}
-dialog.model-request .buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
 .model-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));

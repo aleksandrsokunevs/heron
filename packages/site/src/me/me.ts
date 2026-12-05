@@ -3,6 +3,7 @@ import { html, LitElement, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { loadMe, problemOf, sendFeedback, signOut, type Me } from '../api.ts';
 import { t } from '../messages.ts';
+import { moveFocus } from '../menu-keys.ts';
 import './me.css';
 
 /** Who has signed in, and a way to say something about Heron from every page. */
@@ -106,24 +107,26 @@ export class HeronMe extends LitElement {
     return [...this.querySelectorAll<HTMLElement>('.account-menu :is(a, button)')];
   }
 
-  /** Arrows move in the open menu, Escape closes it and returns to the button. */
+  /** Arrows, Home and End move in the open menu, Escape closes it and returns to the button. */
   private readonly keys = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && this.menu) {
       event.preventDefault();
       this.toggle(false, 'button');
       return;
     }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
     if (!this.menu) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
       this.toggle(true, 'first');
       return;
     }
-    const items = this.items();
-    const now = items.indexOf(document.activeElement as HTMLElement);
-    const down = event.key === 'ArrowDown';
-    const next = now < 0 ? (down ? 0 : -1) : (now + (down ? 1 : -1)) % items.length;
-    items.at(next)?.focus();
+    moveFocus(event, this.items());
+  };
+
+  /** Leaving the menu with Tab closes it, as a click elsewhere does. */
+  private readonly leave = (event: FocusEvent) => {
+    const to = event.relatedTarget as Node | null;
+    if (this.menu && to && !this.querySelector('.account')?.contains(to)) this.toggle(false);
   };
 
   protected override render() {
@@ -131,7 +134,7 @@ export class HeronMe extends LitElement {
     if (!me) return nothing;
     return html`<nav class="me" aria-label=${t('me.label')}>
         <button type="button" @click=${() => this.openFeedback()}>${t('me.feedback')}</button>
-        <div class="account" @keydown=${this.keys}>
+        <div class="account" @keydown=${this.keys} @focusout=${this.leave}>
           <button
             type="button"
             aria-expanded=${this.menu ? 'true' : 'false'}
@@ -150,8 +153,8 @@ export class HeronMe extends LitElement {
           ${this.menu ? this.renderMenu(me, page) : nothing}
         </div>
       </nav>
-      <dialog class="feedback-dialog" aria-label=${t('feedback.new')}>
-        <h2>${t('feedback.new')}</h2>
+      <dialog class="dialog feedback-dialog" aria-labelledby="feedback-title">
+        <h2 id="feedback-title">${t('feedback.new')}</h2>
         ${this.state === 'sent' ? this.renderThanks() : this.renderForm()}
       </dialog>`;
   }

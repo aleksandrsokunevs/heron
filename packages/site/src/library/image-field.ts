@@ -102,13 +102,14 @@ export class HeronImageField extends LitElement {
         </button>
       </div>
       <dialog
-        aria-label=${t('picker.title')}
+        class="dialog wide"
+        aria-labelledby="picker-title"
         @paste=${this.onPaste}
         @dragover=${(e: Event) => e.preventDefault()}
         @drop=${this.onDrop}
       >
-        <header>
-          <h2>${t('picker.title')}</h2>
+        <h2 id="picker-title">${t('picker.title')}</h2>
+        <div class="tools">
           <input
             type="search"
             aria-label=${t('library.search')}
@@ -129,8 +130,7 @@ export class HeronImageField extends LitElement {
               }}
             />
           </label>
-          <button type="button" @click=${() => this.dialog?.close()}>${t('picker.close')}</button>
-        </header>
+        </div>
         <p role="status">
           ${this.message || (images && found.length === 0 ? t(images.length === 0 ? 'picker.none' : 'library.noneFound') : t('picker.hint'))}
         </p>
@@ -145,6 +145,9 @@ export class HeronImageField extends LitElement {
               </li>`,
           )}
         </ul>
+        <div class="buttons">
+          <button type="button" @click=${() => this.dialog?.close()}>${t('picker.close')}</button>
+        </div>
       </dialog>`;
   }
 }

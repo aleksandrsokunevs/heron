@@ -151,6 +151,16 @@ test('the menu of the account works with the keyboard', async ({ browser, site }
   await expect(menu.getByRole('button', { name: 'Iziet' })).toBeFocused();
   await admin.keyboard.press('ArrowDown');
   await expect(menu.getByRole('link', { name: 'Konts' })).toBeFocused();
+  await admin.keyboard.press('End');
+  await expect(menu.getByRole('button', { name: 'Iziet' })).toBeFocused();
+  await admin.keyboard.press('Home');
+  await expect(menu.getByRole('link', { name: 'Konts' })).toBeFocused();
+  // Leaving the menu with Tab closes it.
+  await admin.keyboard.press('End');
+  await admin.keyboard.press('Tab');
+  await expect(menu).toHaveCount(0);
+  await button.focus();
+  await admin.keyboard.press('ArrowDown');
   await admin.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   await expect(button).toBeFocused();

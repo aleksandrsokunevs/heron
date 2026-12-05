@@ -260,6 +260,18 @@ test('the newest drafts are on top and many can be searched', async ({ page, sit
   await expect(page).toHaveURL(/edit\.html\?draft=00112233aabbcc02$/);
 });
 
+test('the dialog "Gatavs" works with the keyboard', async ({ page, site }) => {
+  await newLesson(page, site);
+  const ready = page.getByRole('button', { name: 'Gatavs' });
+  await ready.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Nodarbība gatava?' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(ready).toBeFocused();
+});
+
 test('a block is added between others with the menu and the keyboard', async ({ page, site }) => {
   await newLesson(page, site);
   await addBlockOf(page, 'quiz');
@@ -280,6 +292,15 @@ test('a block is added between others with the menu and the keyboard', async ({ 
   await page.keyboard.type('nekas tāds');
   await expect(page.getByText('Nekas neatbilst meklētajam.')).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.locator('heron-block-menu')).toHaveCount(0);
+  // Home and End go to the ends of the list; leaving it with Tab closes it.
+  await add.click();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('End');
+  await expect(page.getByRole('link', { name: 'Pārvaldīt modeļus…' })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('searchbox', { name: 'Meklēt bloku vai modeli' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(page.locator('heron-block-menu')).toHaveCount(0);
   await expect(add).toBeFocused();
 });

@@ -103,22 +103,6 @@
   padding-top: var(--space-1, 0.25rem);
   border-top: 1px solid var(--line);
 }
-.feedback-dialog {
-  box-sizing: border-box;
-  width: min(34rem, 100% - 2rem);
-  padding: 1.5rem;
-  border: 1px solid var(--control-line);
-  border-radius: 8px;
-  background: var(--paper);
-  color: inherit;
-}
-.feedback-dialog::backdrop {
-  background: rgb(31 42 55 / 45%);
-}
-.feedback-dialog h2 {
-  margin-bottom: 1rem;
-  font-size: 1.4rem;
-}
 .feedback-dialog fieldset {
   display: flex;
   flex-wrap: wrap;
@@ -126,12 +110,4 @@
   margin: 0 0 1rem;
   padding: 0;
   border: 0;
-}
-.feedback-dialog .buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
-}
-.feedback-dialog .wrong {
-  color: var(--bad);
 }

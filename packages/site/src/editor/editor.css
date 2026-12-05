@@ -58,22 +58,6 @@
   color: var(--bad);
 }
 
-dialog.ready {
-  box-sizing: border-box;
-  width: min(40rem, 100% - 2rem);
-  padding: var(--space-6);
-  border: 1px solid var(--control-line);
-  border-radius: 8px;
-  background: var(--paper);
-  color: inherit;
-}
-dialog.ready::backdrop {
-  background: rgb(31 42 55 / 45%);
-}
-dialog.ready h2 {
-  margin-bottom: var(--space-4);
-  font-size: 1.4rem;
-}
 dialog.ready .problems h3 {
   margin: 0 0 var(--space-1);
   color: var(--bad);
@@ -88,7 +72,7 @@ dialog.ready .problems h3 {
   color: var(--good);
 }
 .files {
-  margin: 0 0 var(--space-6);
+  margin: 0;
   padding: 0;
   border-top: 1px solid var(--line);
   list-style: none;
@@ -114,20 +98,10 @@ dialog.ready .problems h3 {
 .files .reason {
   color: var(--bad);
 }
-.files .buttons {
+.files .file-actions {
   flex: none;
   display: flex;
   gap: var(--space-2);
-}
-dialog.ready .end {
-  display: flex;
-  justify-content: flex-end;
-}
-dialog.ready .wrong {
-  color: var(--bad);
-}
-dialog.ready .wrong:empty {
-  display: none;
 }
 .editor :is(button, .button, input, select, textarea) {
   font-size: 1rem;
@@ -277,26 +251,13 @@ dialog.ready .wrong:empty {
   object-fit: contain;
 }
 heron-image-field dialog {
-  box-sizing: border-box;
-  width: min(60rem, 100vw - 2rem);
   height: min(44rem, 100vh - 2rem);
-  padding: 1.25rem;
-  border: 1px solid var(--control-line);
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
 }
-heron-image-field dialog::backdrop {
-  background: rgb(15 20 27 / 60%);
-}
-heron-image-field dialog header {
+heron-image-field dialog .tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-}
-heron-image-field dialog h2 {
-  margin: 0;
+  gap: var(--space-3);
 }
 heron-image-field dialog input[type='search'] {
   flex: 1 1 12rem;

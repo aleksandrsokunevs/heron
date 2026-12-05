@@ -92,7 +92,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
 
 ## Mijiedarbības un stāvokļi
 
-- [ ] **Dialogu un izvēlņu vienādošana**:
+- [x] **Dialogu un izvēlņu vienādošana**:
   - Visi `<dialog>` vienādi: Jauna nodarbība, Gatavs, Pieprasīt modeli, Ieteikt uzlabojumu, attēla izvēle.
   - Kopīgi vienādam visiem: atkāpes, virsraksts ar `aria-labelledby`, pogu rinda labajā pusē, Esc, fokuss atpakaļ.
   - Abās izvēlnēs (konta un bloku) tā pati uzvedība.

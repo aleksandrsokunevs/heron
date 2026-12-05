@@ -259,7 +259,7 @@ export class HeronStart extends LitElement {
     const close = () => this.dialog?.close();
     const actions = this.sampleActions;
     return html`<dialog
-      class="new-lesson"
+      class="dialog wide new-lesson"
       aria-labelledby="new-title"
       @close=${() => (this.choosing = false)}
     >
@@ -277,7 +277,7 @@ export class HeronStart extends LitElement {
       </section>
       <p class="wrong" role="alert">${this.dialogError}</p>
       <div class="buttons">
-        <label class="button file">
+        <label class="button file aside">
           ${t('start.import')}
           <input
             type="file"

@@ -1,4 +1,5 @@
 import { MODELS, type ModelId } from '@heron/models';
+import { moveFocus } from '../menu-keys.ts';
 import { plain } from '../plain.ts';
 import { html, LitElement, nothing } from 'lit';
 import type { StoredModel } from '../api.ts';
@@ -53,6 +54,12 @@ export class HeronBlockMenu extends LitElement {
     return [...this.querySelectorAll<HTMLElement>('input, .choices button, .choices a')];
   }
 
+  /** Leaving the menu with Tab closes it, as a click elsewhere does. */
+  private readonly leave = (event: FocusEvent) => {
+    const to = event.relatedTarget as Node | null;
+    if (to && !this.contains(to)) this.dispatchEvent(new CustomEvent('heron-leave'));
+  };
+
   private readonly keys = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -72,12 +79,7 @@ export class HeronBlockMenu extends LitElement {
       (named ?? buttons[0])?.click();
       return;
     }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const all = this.choices;
-    const now = all.indexOf(document.activeElement as HTMLElement);
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    all.at((now + step + all.length) % all.length)?.focus();
+    moveFocus(event, this.choices);
   };
 
   private groups(): { title: string; items: Item[] }[] {
@@ -127,6 +129,7 @@ export class HeronBlockMenu extends LitElement {
       role="dialog"
       aria-label=${t('menu.label')}
       @keydown=${this.keys}
+      @focusout=${this.leave}
     >
       <div class="menu-top">
         <input

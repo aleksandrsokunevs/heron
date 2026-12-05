@@ -103,23 +103,6 @@
   max-width: 42em;
 }
 
-dialog.new-lesson {
-  box-sizing: border-box;
-  width: min(60rem, 100% - 2rem);
-  max-height: calc(100% - 2rem);
-  padding: var(--space-6);
-  border: 1px solid var(--control-line);
-  border-radius: 8px;
-  background: var(--paper);
-  color: inherit;
-}
-dialog.new-lesson::backdrop {
-  background: rgb(31 42 55 / 45%);
-}
-dialog.new-lesson h2 {
-  margin: 0 0 var(--space-6);
-  font-size: 1.4rem;
-}
 dialog.new-lesson h3 {
   margin: 0;
   font-size: 1.1rem;
@@ -203,19 +186,4 @@ dialog.new-lesson h3 {
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
-}
-.new-lesson .wrong {
-  color: var(--bad);
-}
-.new-lesson .wrong:empty {
-  display: none;
-}
-.new-lesson .buttons {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}
-.new-lesson .file input {
-  display: none;
 }
