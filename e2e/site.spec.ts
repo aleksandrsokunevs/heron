@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
 import { addBlockOf, addModel, downloadFile, expect, test } from './site.ts';
 import { newBlank, openNewLesson, startFromSample } from './start.ts';
+import { expectNoSidewaysScroll, WIDTHS } from './fit.ts';
 
 const preview = (page: Page) => page.frameLocator('iframe');
 
@@ -328,20 +329,29 @@ test('on a laptop the preview starts hidden', async ({ page, site }) => {
   await expect(page.getByRole('complementary', { name: 'Priekšskatījums' })).toBeHidden();
 });
 
-test('nothing overflows sideways on a phone or laptop', async ({ page, site }) => {
-  await page.goto(site);
-  const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-  for (const width of [360, 1366]) {
+test('nothing overflows sideways from 1024 px up', async ({ page, site }) => {
+  for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 768 });
-    expect(await overflow()).toBe(0);
+    await page.goto(site);
+    await expectNoSidewaysScroll(page, `first visit ${width}`);
+    await openNewLesson(page);
+    await expectNoSidewaysScroll(page, `new lesson ${width}`);
+    await page.keyboard.press('Escape');
   }
   await startFromSample(page);
   await page.locator('nav ol .item').nth(2).click();
-  for (const width of [360, 820, 1366]) {
+  const preview = page.getByRole('button', { name: 'Priekšskatījums' });
+  for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 768 });
-    expect(await overflow()).toBe(0);
+    for (const shown of [false, true]) {
+      if ((await preview.getAttribute('aria-pressed')) !== String(shown)) await preview.click();
+      await expectNoSidewaysScroll(page, `editor ${width}, preview ${shown}`);
+    }
+    await page.getByRole('button', { name: 'Gatavs' }).click();
+    await expect(page.getByRole('dialog', { name: 'Nodarbība gatava?' })).toBeInViewport();
+    await expectNoSidewaysScroll(page, `ready ${width}`);
+    await page.keyboard.press('Escape');
   }
+  await page.goto(site);
+  await expectNoSidewaysScroll(page, 'drafts');
 });

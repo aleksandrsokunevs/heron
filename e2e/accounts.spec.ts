@@ -6,6 +6,7 @@ import { expect, test as base, type Browser, type Page } from '@playwright/test'
 import { listen } from '../packages/server/src/listen.ts';
 import { startProvider } from '../packages/server/src/test-provider.ts';
 import { newBlank } from './start.ts';
+import { expectNoSidewaysScroll, WIDTHS } from './fit.ts';
 
 const DIST = fileURLToPath(new URL('../packages/site/dist', import.meta.url));
 const ANNA = { sub: 'anna', name: 'Anna Ozola', email: 'anna@example.lv', groups: ['heron'] };
@@ -256,17 +257,20 @@ test('drafts from before accounts can be moved into one', async ({ browser, site
   await expect(page.locator('.old')).toHaveCount(0);
 });
 
-test('the new pages fit a phone', async ({ browser, site }) => {
+test('the pages of an account fit from 1024 px up', async ({ browser, site }) => {
   const page = await enter(browser, site, ADMIN);
-  for (const width of [360, 1366]) {
+  const pages = ['', 'account.html', 'feedback.html', 'brand.html', 'library.html', 'login.html'];
+  for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 768 });
-    for (const path of ['', 'account.html', 'feedback.html', 'library.html', 'login.html']) {
+    for (const path of pages) {
       await page.goto(site.url + path);
       await expect(page.locator('h1')).toBeVisible();
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, `${path} ${width}`).toBe(0);
+      await expectNoSidewaysScroll(page, `${path} ${width}`);
     }
+    // The account menu stays in the bar.
+    await page.goto(site.url);
+    await page.locator('.account > button').click();
+    await expect(page.locator('.account-menu')).toBeInViewport({ ratio: 1 });
+    await expectNoSidewaysScroll(page, `menu ${width}`);
   }
 });

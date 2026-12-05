@@ -104,7 +104,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
 
 ## Ekrāni un pulēšana
 
-- [ ] **1024 px e2e telefona testu vietā**:
+- [x] **1024 px e2e telefona testu vietā**:
   - Vietnes lapu telefona testus (`model-library.spec.ts`, `site.spec.ts`, `accounts.spec.ts`) aizstāj ar 1024×768 pārbaudi bez sāniskas ritināšanas.
   - 1280×800 ir galvenā pārbaude.
   - Atskaņotāja telefona testi paliek (`training.spec.ts`, `models.spec.ts`, `presentation.spec.ts`).

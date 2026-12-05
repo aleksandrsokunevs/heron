@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { fileUrl } from './offline.ts';
 import { addModel, downloadFile, expect, openBlockMenu, test } from './site.ts';
 import { newBlank, startFromSample } from './start.ts';
+import { expectNoSidewaysScroll, WIDTHS } from './fit.ts';
 
 const tank = {
   ...EXAMPLE_MODEL,
@@ -127,11 +128,17 @@ test('the bar shows where you are and leads to the other places', async ({ page,
   await expect(page.getByRole('button', { name: 'Jauna nodarbība' })).toBeVisible();
 });
 
-test('the library of models fits a phone', async ({ page, site }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
-  await makeModel(page, site);
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(wide).toBeLessThanOrEqual(375);
+test('the library of models fits from 1024 px up', async ({ page, site }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 768 });
+    await makeModel(page, site);
+    await expectNoSidewaysScroll(page, `editor ${width}`);
+    await page.getByRole('link', { name: '‹ Modeļi' }).click();
+    await expectNoSidewaysScroll(page, `list ${width}`);
+    await page.getByRole('button', { name: 'Pieprasīt modeli' }).click();
+    await expect(page.getByRole('dialog', { name: 'Pieprasīt modeli' })).toBeInViewport();
+    await expectNoSidewaysScroll(page, `request ${width}`);
+  }
 });
 
 test('many models can be searched', async ({ page, site }) => {
