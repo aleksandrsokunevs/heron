@@ -177,6 +177,29 @@ test('drafts can be deleted and wrong files are explained', async ({ page, site 
   await expect(page.locator('.errors')).toContainText('title: jābūt tekstam');
 });
 
+test('the preview can be hidden or made wider, and stays so', async ({ page, site }) => {
+  await newLesson(page, site);
+  const toggle = page.locator('.editor-bar').getByRole('button', { name: 'Priekšskatījums' });
+  const aside = page.getByRole('complementary', { name: 'Priekšskatījums' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  const before = (await page.locator('.form').boundingBox())?.width ?? 0;
+  await toggle.click();
+  await expect(aside).toBeHidden();
+  expect((await page.locator('.form').boundingBox())?.width).toBeGreaterThan(before);
+  await page.reload();
+  await expect(aside).toBeHidden();
+  await toggle.click();
+  await aside.getByRole('button', { name: 'Platāk' }).click();
+  expect((await page.locator('.form').boundingBox())?.width).toBeLessThan(before);
+  await expect(page.frameLocator('iframe').locator('body')).toBeVisible();
+});
+
+test('on a laptop the preview starts hidden', async ({ page, site }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await newLesson(page, site);
+  await expect(page.getByRole('complementary', { name: 'Priekšskatījums' })).toBeHidden();
+});
+
 test('nothing overflows sideways on a phone or laptop', async ({ page, site }) => {
   await page.goto(site);
   const overflow = () =>

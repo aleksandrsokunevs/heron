@@ -58,6 +58,16 @@ const LICENCES = ['CC-BY-SA-4.0', 'CC-BY-4.0', 'CC0-1.0'];
 
 type Step = { lesson: Lesson; selected: number };
 
+type PreviewView = 'open' | 'hidden' | 'wide';
+const VIEW_KEY = 'heron:preview';
+
+/** On a laptop the form needs the room, so the preview starts hidden there. */
+function storedView(): PreviewView {
+  const stored = localStorage.getItem(VIEW_KEY);
+  if (stored === 'open' || stored === 'hidden' || stored === 'wide') return stored;
+  return window.innerWidth >= 1280 ? 'open' : 'hidden';
+}
+
 export class HeronEditor extends LitElement {
   static override properties = {
     library: { state: true },
@@ -69,6 +79,7 @@ export class HeronEditor extends LitElement {
     state: { state: true },
     message: { state: true },
     readyOpen: { state: true },
+    view: { state: true },
   };
 
   declare draftId: string;
@@ -84,6 +95,8 @@ export class HeronEditor extends LitElement {
   declare private message: string;
   /** The dialog "Gatavs" is filled only while it is open. */
   declare private readyOpen: boolean;
+  /** How much room the preview has; the choice is kept in this browser. */
+  declare private view: PreviewView;
 
   private draft: OpenDraft | null = null;
   private lastField = '';
@@ -100,6 +113,7 @@ export class HeronEditor extends LitElement {
     this.message = '';
     this.library = null;
     this.readyOpen = false;
+    this.view = storedView();
   }
 
   protected override createRenderRoot() {
@@ -292,7 +306,7 @@ export class HeronEditor extends LitElement {
       </main>`;
     }
     const problems = findProblems(lesson);
-    return html`<div class="editor">
+    return html`<div class="editor preview-${this.view}">
       ${this.renderHeader(lesson)} ${this.renderPages(lesson, problems)}
       <main class="form">
         ${problems.length > 0 ? this.renderProblems(problems) : nothing}
@@ -320,6 +334,15 @@ export class HeronEditor extends LitElement {
         @click=${() => this.undo()}
       >
         ${t('edit.undo')}
+      </button>
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed=${this.view === 'hidden' ? 'false' : 'true'}
+        aria-controls="preview"
+        @click=${() => this.setView(this.view === 'hidden' ? 'open' : 'hidden')}
+      >
+        ${t('preview.label')}
       </button>
       <button
         type="button"
@@ -806,11 +829,21 @@ export class HeronEditor extends LitElement {
     </section>`;
   }
 
+  private setView(view: PreviewView): void {
+    this.view = view;
+    localStorage.setItem(VIEW_KEY, view);
+  }
+
   private renderPreview() {
     const { target } = this;
     const address = `preview-${target}.html?draft=${this.draftId}`;
     const id = this.previewId;
-    return html`<aside class="preview ${target}" aria-label=${t('preview.label')}>
+    return html`<aside
+      id="preview"
+      class="preview ${target}"
+      aria-label=${t('preview.label')}
+      ?hidden=${this.view === 'hidden'}
+    >
       <header>
         ${TARGETS.map(
           (option) =>
@@ -823,6 +856,14 @@ export class HeronEditor extends LitElement {
               ${t(`edit.${option}`)}
             </button>`,
         )}
+        <button
+          type="button"
+          class="wide"
+          aria-pressed=${this.view === 'wide' ? 'true' : 'false'}
+          @click=${() => this.setView(this.view === 'wide' ? 'open' : 'wide')}
+        >
+          ${t('preview.wide')}
+        </button>
         <a href=${id ? `${address}#${id}` : address} target="_blank">${t('preview.full')}</a>
       </header>
       ${

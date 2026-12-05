@@ -575,6 +575,7 @@ export const t = createTranslator({
 
   'preview.label': 'Priekšskatījums',
   'preview.full': 'Atvērt pilnā logā',
+  'preview.wide': 'Platāk',
   'preview.notHere.training': 'Atvērtā lapa mācību failā nav redzama.',
   'preview.notHere.presentation': 'Atvērtā lapa prezentācijā nav redzama.',
   'preview.title': '{title} (priekšskatījums)',

@@ -44,7 +44,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - E2e: `site.spec.ts`, `library.spec.ts`, `model-library.spec.ts`.
   - _Maina `renderHeader`, izmanto `renderProblems`, `targetProblem`; jauns dialogs._
   - Risks: lielākā plūsmas maiņa, tāpēc agri.
-- [ ] **Salokāms priekšskats**:
+- [x] **Salokāms priekšskats**:
   - Stāvokļi: atvērts / paslēpts / plats, pārslēgs ar `aria-pressed`; izvēli atceras `localStorage`.
   - 1024–1279 px pēc noklusējuma paslēpts; iframe paliek DOM (`hidden`).
   - Lapu saraksts ~13rem, formai ≥ 32rem.

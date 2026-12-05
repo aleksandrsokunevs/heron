@@ -1,10 +1,28 @@
 .missing {
   padding: 2rem;
 }
+/* Pages, form and preview. The preview may be hidden, or take the larger part. */
 .editor {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / 15rem minmax(24rem, 1fr) minmax(0, 1.05fr);
+  grid-template: auto minmax(0, 1fr) / 13rem minmax(30rem, 1fr) minmax(0, 1fr);
   height: 100vh;
+}
+.editor.preview-wide {
+  grid-template-columns: 13rem minmax(24rem, 0.75fr) minmax(0, 1.25fr);
+}
+.editor.preview-hidden {
+  grid-template-columns: 13rem minmax(0, 1fr);
+}
+.preview[hidden] {
+  display: none;
+}
+/* Without the preview the form keeps a line length that is easy to read. */
+.editor.preview-hidden .form {
+  padding-inline: max(1.25rem, (100% - 46rem) / 2);
+}
+.editor-bar .toggle[aria-pressed='true'] {
+  border-color: var(--control-line);
+  background: var(--panel);
 }
 /* The bar of the editor: the lesson, whether it is saved, and the way to the files. */
 .editor-bar {
@@ -14,7 +32,7 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
   min-height: 3.5rem;
-  padding: var(--space-2) var(--page-side);
+  padding: var(--space-1) var(--page-side);
   border-bottom: 1px solid var(--line);
 }
 .editor-bar .home {
@@ -522,6 +540,7 @@ heron-image-field li img {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow-x: clip;
   padding: 0.75rem;
   border-left: 1px solid var(--line);
   background: var(--panel);
@@ -533,15 +552,20 @@ heron-image-field li img {
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
-.preview header a {
+.preview header .wide {
   margin-left: auto;
 }
-.preview [aria-pressed='true'] {
+.preview [data-preview][aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--fill);
   color: var(--on-fill);
 }
+.preview .wide[aria-pressed='true'] {
+  border-color: var(--control-line);
+  background: var(--hover);
+}
 .preview iframe {
+  box-sizing: border-box;
   width: 100%;
   border: 1px solid var(--line);
   background: var(--raised);
@@ -553,24 +577,6 @@ heron-image-field li img {
   aspect-ratio: 16 / 9;
 }
 
-@media (max-width: 75rem) {
-  .editor {
-    grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / 13rem minmax(0, 1fr);
-  }
-  .editor nav {
-    grid-row: 2 / 4;
-  }
-  .preview {
-    border-top: 1px solid var(--line);
-  }
-  .preview.presentation iframe {
-    width: auto;
-    max-width: 100%;
-    min-height: 0;
-    flex: 1;
-    margin: 0 auto;
-  }
-}
 @media (max-width: 48rem) {
   .editor {
     display: block;
