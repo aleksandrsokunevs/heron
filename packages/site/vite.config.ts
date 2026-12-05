@@ -91,6 +91,7 @@ export default defineConfig({
         page('edit'),
         page('brand'),
         page('library'),
+        page('models'),
         page('login'),
         page('account'),
         page('feedback'),

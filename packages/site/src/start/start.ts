@@ -184,6 +184,7 @@ export class HeronStart extends LitElement {
             <input type="file" accept=".json,application/json" @change=${this.importFile} />
           </label>
           <a class="button" href="library.html">${t('start.library')}</a>
+          <a class="button" href="models.html">${t('start.models')}</a>
           ${
             this.admin ? html`<a class="button" href="brand.html">${t('start.brand')}</a>` : nothing
           }

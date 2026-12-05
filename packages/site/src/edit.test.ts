@@ -1,4 +1,5 @@
 import { MODEL_IDS } from '@heron/models';
+import { EXAMPLE_MODEL } from '@heron/models/custom/prompt';
 import { validateLesson, type Lesson, type Page } from '@heron/schema';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -64,6 +65,20 @@ describe('editing a lesson', () => {
       } else expect(problems).toEqual([]);
     },
   );
+
+  it('adds a model of the library with its own copy of the file and names it by its title', () => {
+    const file = { ...structuredClone(EXAMPLE_MODEL), title: 'Mana RC' };
+    const lesson = addBlock(sample(), 0, 'model', 'custom', file);
+    const block = lesson.pages[0]?.blocks.at(-1);
+    expect(block).toMatchObject({ model: 'custom', config: { model: { title: 'Mana RC' } } });
+    file.title = 'Mainīts pēc tam';
+    expect(block).toMatchObject({ config: { model: { title: 'Mana RC' } } });
+    expect(texts(lesson)).toEqual([]);
+    (file.tests[0] as { expect: object }).expect = { tau: 2 };
+    expect(texts(addBlock(sample(), 0, 'model', 'custom', file))).toEqual([
+      '1. lapa, Mainīts pēc tam, modeļa fails: gaidīja tau = 2 s, bet iznāca 1 s',
+    ]);
+  });
 
   it('names the variable or parameter that has a problem', () => {
     const lesson = addBlock(sample(), 0, 'model', 'calculator');

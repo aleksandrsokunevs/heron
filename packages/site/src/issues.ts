@@ -59,8 +59,12 @@ function fieldName(path: string, block: Block | null | undefined): string {
 }
 
 /** Name of a block as the editor shows it. */
-export const blockTitle = (block: Block): string =>
-  block.type === 'model' ? MODELS[block.model].title : t(`block.${block.type}`);
+export const blockTitle = (block: Block): string => {
+  if (block.type !== 'model') return t(`block.${block.type}`);
+  // A model of the library is known by the title of its file.
+  const title = block.model === 'custom' ? block.config.model['title'] : undefined;
+  return typeof title === 'string' && title ? title : MODELS[block.model].title;
+};
 
 export function explain({ path, message }: LessonIssue, lesson: Lesson): Problem {
   const [, p, b] = /^pages\[(\d+)\](?:\.blocks\[(\d+)\])?/.exec(path) ?? [];

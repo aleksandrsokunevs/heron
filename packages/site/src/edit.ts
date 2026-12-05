@@ -54,7 +54,7 @@ const blockIds = (lesson: Lesson) =>
   new Set(lesson.pages.flatMap((page) => page.blocks.map((block) => block.id)));
 
 /** Formula, question and note start empty; the rest can be shown at once. */
-function newBlock(type: BlockType, id: string, model: ModelId = 'pid-step'): Block {
+function newBlock(type: BlockType, id: string, model: ModelId = 'pid-step', file?: unknown): Block {
   switch (type) {
     case 'text':
     case 'teacherNote':
@@ -65,6 +65,10 @@ function newBlock(type: BlockType, id: string, model: ModelId = 'pid-step'): Blo
       return { id, type, src: '', alt: '' };
     case 'model':
       // Each definition brings settings that fit its own model.
+      // A model of the library brings its file, which the lesson keeps as its own copy.
+      if (model === 'custom' && file) {
+        return { id, type, model, version: 1, config: { model: structuredClone(file) } } as Block;
+      }
       return { id, type, model, version: 1, ...structuredClone(MODELS[model].preset) } as Block;
     case 'quiz':
       return { id, type, question: '', options: ['', ''], correct: 0, explanation: '' };
@@ -122,10 +126,16 @@ export const updatePage = (
   pages: lesson.pages.map((page, i) => (i === index ? change(page) : page)),
 });
 
-export const addBlock = (lesson: Lesson, page: number, type: BlockType, model?: ModelId): Lesson =>
+export const addBlock = (
+  lesson: Lesson,
+  page: number,
+  type: BlockType,
+  model?: ModelId,
+  file?: unknown,
+): Lesson =>
   updatePage(lesson, page, (p) => ({
     ...p,
-    blocks: [...p.blocks, newBlock(type, freeId('bloks', blockIds(lesson)), model)],
+    blocks: [...p.blocks, newBlock(type, freeId('bloks', blockIds(lesson)), model, file)],
   }));
 
 /** The file name follows the title until the author chooses another one. */

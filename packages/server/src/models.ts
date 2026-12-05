@@ -1,5 +1,6 @@
-import type { DatabaseSync } from 'node:sqlite';
+// Vitest 5 loses this import when a type-only import of node:sqlite comes first.
 import { checkModelFile } from '@heron/models/custom';
+import type { DatabaseSync } from 'node:sqlite';
 import { newId, now, Refusal, transaction } from './database.ts';
 import type { ModelChoice, ModelLibrary, StoredModel } from './types.ts';
 

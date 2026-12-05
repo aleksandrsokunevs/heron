@@ -1,52 +1,17 @@
 // Text for any AI chat: it writes a model file, and Heron checks the answer. No API, no keys.
 import { FUNCTIONS } from '../calculator/expression.ts';
 import { createTranslator } from '../i18n.ts';
-import { checkModelFile } from './engine.ts';
-import {
-  FORMAT,
-  FORMAT_VERSION,
-  LIMITS,
-  MODEL_AREAS,
-  type ModelFile,
-  type ModelFileInput,
-} from './format.ts';
+import { FORMAT, FORMAT_VERSION, LIMITS, MODEL_AREAS } from './limits.ts';
+import type { ModelFile } from './format.ts';
+import { EXAMPLE_MODEL } from './example.ts';
+
+export { EXAMPLE_MODEL };
+export { describeModelFile } from './describe-file.ts';
 
 const t = createTranslator({
   areas:
     'control (vadība), pneumatics (pneimatika), electronics (elektronika), mechanics (mehānika), common (cits)',
 });
-
-/** A complete model that passes its own tests; the prompt shows it as the pattern. */
-export const EXAMPLE_MODEL: ModelFileInput = {
-  format: FORMAT,
-  version: FORMAT_VERSION,
-  id: 'rc-uzlade',
-  title: 'Kondensatora uzlāde',
-  area: 'electronics',
-  summary:
-    'Kondensators uzlādējas caur rezistoru. Skolēns redz, ka laika konstante τ = R·C nosaka, cik ātri spriegums tuvojas avota spriegumam.',
-  meta: { authors: ['Heron'], license: 'CC-BY-SA-4.0', origin: 'Heron paraugs' },
-  params: [
-    { name: 'U', label: 'Avota spriegums', unit: 'V', value: 12, min: 1, max: 24, step: 0.5 },
-    { name: 'R', label: 'Pretestība', unit: 'kΩ', value: 10, min: 1, max: 100, step: 1 },
-    { name: 'C', label: 'Kapacitāte', unit: 'µF', value: 100, min: 10, max: 1000, step: 10 },
-  ],
-  values: [{ name: 'tau', label: 'Laika konstante', unit: 's', formula: 'R * C' }],
-  simulation: {
-    time: { unit: 's', end: '5 * tau', steps: 200 },
-    states: [{ name: 'u', label: 'Spriegums', unit: 'V', initial: '0', rate: '(U - u) / (R * C)' }],
-    curves: [{ name: 'i', label: 'Strāva', unit: 'mA', formula: '(U - u) / R' }],
-  },
-  view: [
-    { type: 'chart', lines: ['u', 'U'] },
-    { type: 'values', show: ['tau'] },
-  ],
-  tests: [
-    { name: 'τ = R·C', expect: { tau: 1 } },
-    { name: 'Pēc τ spriegums ir 63,2 % no U', at: 1, expect: { u: 7.5854 }, tolerance: 0.001 },
-    { name: 'Sākumā strāva ir U/R', params: { R: 20 }, at: 0, expect: { u: 0, i: 0.6 } },
-  ],
-};
 
 const RULES = `Tu raksti modeļa failu interaktīvu mācību nodarbību rīkam Heron. Fails ir JSON, nevis kods: Heron pats aprēķina formulas un simulāciju, pārbauda vienības un palaiž testus.
 
@@ -95,20 +60,4 @@ export function jsonFromAnswer(answer: string): unknown {
   const end = answer.lastIndexOf('}');
   if (start < 0 || end < start) throw new SyntaxError('no object');
   return JSON.parse(answer.slice(start, end + 1)) as unknown;
-}
-
-/** For the AI that writes a lesson: what this model of the lesson shows and what can be set. */
-export function describeModelFile(file: ModelFile): string {
-  const check = checkModelFile(file);
-  const lines = [
-    `Modelis "custom" ("${file.title}", fails "${file.id}"): ${file.summary}`,
-    'Parametri (sākuma vērtība; robežas):',
-    ...file.params.map(
-      (p) => `- ${p.name}: ${p.label}${p.unit && `, ${p.unit}`} (${p.value}; ${p.min}–${p.max})`,
-    ),
-    'Laukā "config" ir "model" (šis fails, nemaini to) un parametru sākuma vērtības, piemēram, {"' +
-      `${file.params[0]?.name ?? 'x'}": ${file.params[0]?.value ?? 0}}. Laukā "locked" uzskaita parametrus, kurus skolēns nedrīkst mainīt.`,
-  ];
-  if (!check.ok) lines.push('Šis fails pašlaik nav derīgs.');
-  return lines.join('\n');
 }

@@ -1,9 +1,9 @@
 import { naturalStep } from '../calculator/definition.ts';
 import { createTranslator } from '../i18n.ts';
 import type { ModelDefinition, ParamModel, ParamSpec, ValuesInput } from '../params.ts';
-import { checkModelFile } from './engine.ts';
+import { runModelFile, symbolOf } from './engine.ts';
 import type { ModelFile } from './format.ts';
-import { EXAMPLE_MODEL } from './prompt.ts';
+import { EXAMPLE_MODEL } from './example.ts';
 
 const t = createTranslator({
   title: 'Savs modelis',
@@ -13,7 +13,7 @@ const t = createTranslator({
 
 /** The file of a block, even one with mistakes, as long as it has its parameters. */
 export function fileOf(config: ValuesInput): ModelFile | null {
-  const check = checkModelFile(config['model']);
+  const check = runModelFile(config['model']);
   return check.file;
 }
 
@@ -38,7 +38,7 @@ export function customParams(config: ValuesInput): ParamModel | null {
       const param = find(name);
       return {
         label: param?.label ?? name,
-        symbol: name.replace('_', ''),
+        symbol: symbolOf(name),
         unit: param?.unit ?? '',
       };
     },

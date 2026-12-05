@@ -3,6 +3,9 @@
 import * as z from 'zod';
 import { NAME_PATTERN } from '../calculator/definition.ts';
 import { createTranslator } from '../i18n.ts';
+import { FORMAT, FORMAT_VERSION, LIMITS, MODEL_AREAS } from './limits.ts';
+
+export { FORMAT, FORMAT_VERSION, LIMITS, MODEL_AREAS };
 
 z.config({ jitless: true });
 
@@ -13,21 +16,6 @@ const t = createTranslator({
   count: 'vajag {min}–{max}',
   long: 'ne garāks par {max} zīmēm',
 });
-
-export const FORMAT = 'heron-model';
-export const FORMAT_VERSION = 1;
-export const MODEL_AREAS = ['control', 'pneumatics', 'electronics', 'mechanics', 'common'] as const;
-
-export const LIMITS = {
-  params: 8,
-  values: 12,
-  states: 4,
-  curves: 6,
-  view: 4,
-  lines: 3,
-  tests: 20,
-  steps: [20, 1000],
-} as const;
 
 const text = (max: number) => z.string().trim().min(1, t('empty')).max(max, t('long', { max }));
 const optionalText = (max: number) => z.string().trim().max(max, t('long', { max })).optional();

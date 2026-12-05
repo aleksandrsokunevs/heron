@@ -12,7 +12,7 @@ function save(name: string, content: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-const saveJson = (name: string, value: unknown) =>
+export const saveJson = (name: string, value: unknown) =>
   save(name, `${JSON.stringify(value, null, 2)}\n`, 'application/json');
 
 /** The source file has the images inside. Rejects if one of them cannot be loaded. */

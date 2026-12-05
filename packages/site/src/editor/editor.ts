@@ -16,7 +16,14 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { downloadHtml, downloadJson } from '../download.ts';
-import { loadMe, problemOf, signInAddress, type ApiProblem } from '../api.ts';
+import {
+  loadMe,
+  loadModels,
+  problemOf,
+  signInAddress,
+  type ApiProblem,
+  type ModelLibrary,
+} from '../api.ts';
 import { OpenDraft, type SaveState } from '../drafts.ts';
 import {
   addBlock,
@@ -52,6 +59,7 @@ type Step = { lesson: Lesson; selected: number };
 
 export class HeronEditor extends LitElement {
   static override properties = {
+    library: { state: true },
     draftId: { attribute: false },
     lesson: { state: true },
     selected: { state: true },
@@ -64,6 +72,8 @@ export class HeronEditor extends LitElement {
   declare draftId: string;
   /** Null until the server has answered, and if there is no such draft. */
   declare private lesson: Lesson | null;
+  /** Which models the menu offers; null shows every built-in one. */
+  declare private library: ModelLibrary | null;
   /** Index of the open page, or -1 for the information about the whole lesson. */
   declare private selected: number;
   declare private target: Target;
@@ -84,6 +94,7 @@ export class HeronEditor extends LitElement {
     this.history = [];
     this.state = 'loading';
     this.message = '';
+    this.library = null;
   }
 
   protected override createRenderRoot() {
@@ -95,6 +106,11 @@ export class HeronEditor extends LitElement {
     window.addEventListener('pagehide', this.onLeave);
     window.addEventListener('online', this.onOnline);
     void this.open();
+    // Without the library the menu still has every built-in model.
+    loadModels().then(
+      (library) => (this.library = library),
+      () => {},
+    );
   }
 
   override disconnectedCallback(): void {
@@ -224,9 +240,9 @@ export class HeronEditor extends LitElement {
     this.querySelector('.form')?.scrollTo(0, 0);
   }
 
-  private async addBlock(type: BlockType, model?: ModelId): Promise<void> {
+  private async addBlock(type: BlockType, model?: ModelId, file?: unknown): Promise<void> {
     if (!this.lesson) return;
-    this.change(addBlock(this.lesson, this.selected, type, model));
+    this.change(addBlock(this.lesson, this.selected, type, model, file));
     await this.updateComplete;
     const block = [...this.querySelectorAll('.block')].at(-1);
     block?.scrollIntoView({ block: 'nearest' });
@@ -570,11 +586,13 @@ export class HeronEditor extends LitElement {
   }
 
   private renderModelMenu() {
-    const areas = [...new Set(MODEL_IDS.map((id) => MODELS[id].area))];
-    const choose = (event: Event, model: ModelId) => {
+    const hidden = this.library?.choice.hidden ?? [];
+    const builtIn = MODEL_IDS.filter((id) => id !== 'custom' && !hidden.includes(id));
+    const areas = [...new Set(builtIn.map((id) => MODELS[id].area))];
+    const picked = this.library?.choice.picked ?? [];
+    const own = (this.library?.models ?? []).filter((m) => picked.includes(m.id));
+    const close = (event: Event) =>
       (event.target as HTMLElement).closest('details')?.removeAttribute('open');
-      void this.addBlock('model', model);
-    };
     return html`<details
       class="models"
       @keydown=${(event: KeyboardEvent) => {
@@ -590,14 +608,40 @@ export class HeronEditor extends LitElement {
           (area) =>
             html`<section>
               <h4>${t(`area.${area}`)}</h4>
-              ${MODEL_IDS.filter((id) => MODELS[id].area === area).map(
-                (id) =>
-                  html`<button type="button" data-model=${id} @click=${(e: Event) => choose(e, id)}>
-                    ${MODELS[id].title}
-                  </button>`,
-              )}
+              ${builtIn
+                .filter((id) => MODELS[id].area === area)
+                .map(
+                  (id) =>
+                    html`<button
+                      type="button"
+                      data-model=${id}
+                      @click=${(e: Event) => {
+                        close(e);
+                        void this.addBlock('model', id);
+                      }}
+                    >
+                      ${MODELS[id].title}
+                    </button>`,
+                )}
             </section>`,
         )}
+        <section>
+          <h4>${t('models.heading')}</h4>
+          ${own.map(
+            (stored) =>
+              html`<button
+                type="button"
+                data-model=${stored.id}
+                @click=${(e: Event) => {
+                  close(e);
+                  void this.addBlock('model', 'custom', stored.file);
+                }}
+              >
+                ${(stored.file as { title?: string }).title}
+              </button>`,
+          )}
+          <a class="button" href="models.html" target="_blank">${t('models.more')}</a>
+        </section>
       </div>
     </details>`;
   }

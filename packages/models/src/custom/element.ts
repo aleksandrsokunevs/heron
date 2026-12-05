@@ -5,9 +5,9 @@ import { createTranslator, formatSignificant } from '../i18n.ts';
 import type { Plot } from '../plot.ts';
 import { renderLegend, renderPlot } from '../plot.ts';
 import { custom } from './definition.ts';
-import { checkModelFile, labelOf, unitOf, type ModelCheck, type Result } from './engine.ts';
+import { runModelFile, labelOf, symbolOf, unitOf, type ModelCheck, type Result } from './engine.ts';
 import type { ModelFile, ModelView } from './format.ts';
-import { describeModelFile } from './prompt.ts';
+import { describeModelFile } from './describe-file.ts';
 
 const t = createTranslator({
   invalid: 'Modelis nav derīgs: {problem}',
@@ -21,7 +21,7 @@ const t = createTranslator({
 
 const named = (file: ModelFile, name: string) => {
   const unit = unitOf(file, name);
-  return `${labelOf(file, name)} ${name.replace('_', '')}${unit ? `, ${unit}` : ''}`;
+  return `${labelOf(file, name)} ${symbolOf(name)}${unit ? `, ${unit}` : ''}`;
 };
 
 /** Room for the values: from zero, unless something is below it. */
@@ -38,7 +38,7 @@ export class HeronCustom extends ModelElement {
   private frozen: Result | null = null;
 
   private get check(): ModelCheck {
-    return checkModelFile(this.config['model']);
+    return runModelFile(this.config['model']);
   }
 
   override describe(): string {
@@ -61,7 +61,7 @@ export class HeronCustom extends ModelElement {
   private renderValues(file: ModelFile, view: Extract<ModelView, { type: 'values' }>) {
     const metrics: Metric[] = view.show.map((name) => ({
       key: name,
-      label: `${labelOf(file, name)} ${name.replace('_', '')}`,
+      label: `${labelOf(file, name)} ${symbolOf(name)}`,
       value: this.format(file, name, this.result?.values[name]),
       before: this.frozen ? this.format(file, name, this.frozen.values[name]) : undefined,
     }));
@@ -111,7 +111,7 @@ export class HeronCustom extends ModelElement {
     ];
     const hasRight = view.lines.some(onRight);
     const lastOf = (name: string) =>
-      `${name.replace('_', '')} = ${this.format(file, name, series.lines[name]?.at(-1) ?? levelOf(name))}`;
+      `${symbolOf(name)} = ${this.format(file, name, series.lines[name]?.at(-1) ?? levelOf(name))}`;
 
     return html`${renderLegend([
         ...changing.map((name, i) => ({

@@ -28,6 +28,8 @@ async function openPresenter(page: Page): Promise<Page> {
 test('is one file smaller than 1 MB with the same rights on every slide', async ({ page }) => {
   expect(statSync(PRESENTATION).size).toBeLessThan(1_000_000);
   expect(readFileSync(PRESENTATION, 'utf8')).not.toContain('heron-training');
+  // Lessons are checked before export; the schema would add 100 KB to every file.
+  expect(readFileSync(PRESENTATION, 'utf8')).not.toContain('ZodError');
   await page.goto(URL);
   await expect(page.locator('.rights')).toHaveCount(TOTAL);
   for (const text of [

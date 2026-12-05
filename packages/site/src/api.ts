@@ -3,11 +3,14 @@ import type {
   Feedback,
   FeedbackStatus,
   Me,
+  ModelChoice,
+  ModelLibrary,
   NewFeedback,
   ServerProblem,
 } from '@heron/server/types';
 
-export type { Account, Feedback, Me };
+export type { Account, Feedback, Me, ModelChoice, ModelLibrary };
+export type { StoredModel } from '@heron/server/types';
 export type ApiProblem = ServerProblem | 'offline';
 
 export class ApiError extends Error {
@@ -78,3 +81,13 @@ export const setFeedbackStatus = (id: string, status: FeedbackStatus) =>
   send('PATCH', `feedback/${id}`, { status });
 export const markFeedbackRead = (id: string) => send('POST', `feedback/${id}/read`);
 export const removeFeedback = (id: string) => send('DELETE', `feedback/${id}`);
+
+export const loadModels = () => get<ModelLibrary>('models');
+export const addModel = async (file: unknown) =>
+  (await (await send('POST', 'models', { file })).json()) as ModelLibrary['models'][number];
+export const replaceModel = async (id: string, file: unknown) =>
+  (await (await send('PUT', `models/${id}`, { file })).json()) as ModelLibrary['models'][number];
+export const shareModel = (id: string, shared: boolean) =>
+  send('PATCH', `models/${id}`, { shared });
+export const removeModel = (id: string) => send('DELETE', `models/${id}`);
+export const saveModelChoice = (choice: ModelChoice) => send('PUT', 'model-choice', choice);

@@ -19,7 +19,7 @@ import {
   type Unit,
 } from '../calculator/units.ts';
 import { createTranslator, formatNumber, formatSignificant } from '../i18n.ts';
-import { modelFileSchema, type ModelFile, type ModelFileInput } from './format.ts';
+import type { ModelFile } from './format.ts';
 
 const t = createTranslator({
   syntax: 'formula nav saprotama, sākot ar {at}. zīmi',
@@ -90,19 +90,31 @@ function inUnit(quantity: Quantity, formula: Formula, unit: Unit): number | null
   return null;
 }
 
-/** The file with its defaults, or what is wrong with its form. */
-export function readModelFile(
-  input: unknown,
-): { file: ModelFile; problems: [] } | { file: null; problems: Problem[] } {
-  const parsed = modelFileSchema.safeParse(input);
-  if (parsed.success) return { file: parsed.data, problems: [] };
+type Loose = Record<string, unknown>;
+const isObject = (value: unknown): value is Loose =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * The defaults of a file that is checked already, as in a lesson that was valid when it was saved.
+ * The player uses this instead of the schema, which would make every exported file larger.
+ */
+export function withDefaults(input: unknown): ModelFile | null {
+  if (!isObject(input)) return null;
+  const { params, view, tests, values, simulation } = input;
+  if (![params, view, tests].every(Array.isArray)) return null;
+  const sim = isObject(simulation) && isObject(simulation['time']) ? simulation : null;
   return {
-    file: null,
-    problems: parsed.error.issues.map(({ path, message }) => ({
-      path: path.map((p) => (typeof p === 'symbol' ? String(p) : p)),
-      message,
-    })),
-  };
+    ...input,
+    values: values ?? [],
+    simulation: sim
+      ? {
+          ...sim,
+          time: { unit: 's', steps: 200, ...(sim['time'] as Loose) },
+          curves: sim['curves'] ?? [],
+        }
+      : undefined,
+    tests: (tests as Loose[]).map((test) => ({ params: {}, tolerance: 0.001, ...test })),
+  } as ModelFile;
 }
 
 function compile(file: ModelFile): { compiled: Compiled | null; problems: Problem[] } {
@@ -309,6 +321,28 @@ function checkTests(file: ModelFile, kinds: Map<string, Kind>, problems: Problem
   });
 }
 
+const GREEK: Readonly<Record<string, string>> = {
+  alpha: 'α',
+  beta: 'β',
+  gamma: 'γ',
+  delta: 'δ',
+  eta: 'η',
+  theta: 'θ',
+  lambda: 'λ',
+  mu: 'μ',
+  rho: 'ρ',
+  sigma: 'σ',
+  tau: 'τ',
+  phi: 'φ',
+  omega: 'ω',
+};
+
+/** How a name is shown: "tau" as τ and "U_1" as U1, since a file can only use plain letters. */
+export function symbolOf(name: string): string {
+  const [base = '', index = ''] = name.split('_');
+  return (Object.hasOwn(GREEK, base) ? GREEK[base] : base) + index;
+}
+
 /** The unit as the file writes it. */
 export function unitOf(file: ModelFile, name: string): string {
   const all = [
@@ -431,23 +465,8 @@ export type ModelCheck =
     }
   | { ok: false; file: ModelFile | null; problems: Problem[] };
 
-const cache = new WeakMap<object, ModelCheck>();
-
-/** Reads, checks and tests a model file. The same object gives the same answer without work. */
-export function checkModelFile(input: ModelFileInput | unknown): ModelCheck {
-  if (typeof input === 'object' && input !== null) {
-    const known = cache.get(input);
-    if (known) return known;
-  }
-  const result = checkUncached(input);
-  if (typeof input === 'object' && input !== null) cache.set(input, result);
-  return result;
-}
-
-function checkUncached(input: unknown): ModelCheck {
-  const read = readModelFile(input);
-  if (!read.file) return { ok: false, file: null, problems: read.problems };
-  const { file } = read;
+/** Checks names, units and order, and runs the tests of a file whose form is right. */
+export function checkFile(file: ModelFile): ModelCheck {
   const { compiled, problems } = compile(file);
   if (!compiled) return { ok: false, file, problems };
   const failures = runTests(compiled);
@@ -455,6 +474,33 @@ function checkUncached(input: unknown): ModelCheck {
   const calculate = (values: Readonly<Record<string, number>>) => run(compiled, values);
   return { ok: true, file, calculate, tests: file.tests.length };
 }
+
+/** The same object gives the same answer without work. */
+export function cached(check: (input: unknown) => ModelCheck) {
+  const cache = new WeakMap<object, ModelCheck>();
+  return (input: unknown): ModelCheck => {
+    if (typeof input !== 'object' || input === null) return check(input);
+    const known = cache.get(input);
+    if (known) return known;
+    const result = check(input);
+    cache.set(input, result);
+    return result;
+  };
+}
+
+const BROKEN: Problem = { path: [], message: 'modeļa fails nav derīgs' };
+
+/** For a file that was checked before, such as one in a lesson: no schema, only the engine. */
+export const runModelFile = cached((input) => {
+  const file = withDefaults(input);
+  if (!file) return { ok: false, file: null, problems: [BROKEN] };
+  try {
+    return checkFile(file);
+  } catch {
+    // A file that was changed by hand after the check may have any shape.
+    return { ok: false, file: null, problems: [BROKEN] };
+  }
+});
 
 function runTests(model: Compiled): Problem[] {
   const { file } = model;

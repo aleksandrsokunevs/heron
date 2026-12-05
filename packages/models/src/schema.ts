@@ -5,7 +5,7 @@ import {
   NAME_PATTERN,
   type CalculatorConfig,
 } from './calculator/definition.ts';
-import { checkModelFile } from './custom/engine.ts';
+import { checkModelFile } from './custom/check.ts';
 import { CYLINDER_CHOICES, CYLINDER_PARAMS } from './cylinder/definition.ts';
 import { MAX_SPOTS } from './find-error/definition.ts';
 import { createTranslator, formatNumber } from './i18n.ts';

@@ -54,8 +54,8 @@ heron/
     player/      # atskaņotājs: apmācības un prezentācijas režīms, progress localStorage
     export/      # CLI: lesson.json -> mācību fails un prezentācija (SPEC 0.1)
     server/      # Hono + node:sqlite: vietne, pieteikšanās (OIDC), konti, melnraksti, avoti, zīmols, atsauksmes (/data: heron.db, files/)
-    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, skolas zīmols, konts, atsauksmes (heron.okunevs.pro)
-  examples/      # paraugnodarbības JSON: pid-ievads, pneimatikas-pamati, rc-kedes (skaitļus pārbauda testi)
+    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, modeļu bāze, skolas zīmols, konts, atsauksmes (heron.okunevs.pro)
+  examples/      # paraugnodarbības JSON: pid-ievads, pneimatikas-pamati, rc-kedes (skaitļus pārbauda testi); models/ ar modeļu failiem
   docs/          # specifikācijas pa posmiem
 ```
 
@@ -76,6 +76,15 @@ heron/
 - Formulu kalkulators neizmanto `eval`: sava gramatika un vienību tabula (`calculator/`), vienību neatbilstība ir kļūda.
 - Izvēlei ar `free: true` skolēns var mainīt vērtību, ja tā nav `locked`.
 - Jaunam modelim: paraugs vai `preset`, kas ir derīgs uzreiz, un aplēse `packages/export/src/slide-size.ts` (salīdzina `e2e/models.spec.ts`).
+
+## Modeļu bāze (autora lēmumi 2026-12-05)
+
+- Savs modelis ir **deklaratīvs fails bez koda** (`heron-model`, apraksts `docs/MODELA-FAILS.md`): parametri, formulas kalkulatora gramatikā, simulācija ar RK4, skats no gataviem klučiem un obligāti testi. Dzinējs: `packages/models/src/custom/`. AI raksta tikai šo failu.
+- Nodarbības bloks `model: "custom"` glabā visu failu (`config.model`), tāpēc eksports strādā bezsaistē un nemainās līdz ar bāzi.
+- Dalīšanās: fails (`.heron-model.json`) un vietnē kā avoti: privāti, īpašnieks var kopīgot, citi lieto, bet nemaina. Serveris pieņem tikai failus, kas iziet savus testus. Publisks kopienas katalogs vēlāk (4. posms).
+- AI palīgs: uzdevums jebkuram AI ar kopēšanu un atbildes ielīmēšanu, bez API atslēgām (Gemini adapteris vēlāk).
+- "Pieprasīt modeli": atsauksme ar veidu `model`, ja failā modeli nevar aprakstīt un vajag jaunu iebūvētu komponenti.
+- Katrs skolotājs izvēlas, kurus iebūvētos un bāzes modeļus redaktors piedāvā (`user_settings`, nosaukums `models`).
 
 ## Heron zīmols
 

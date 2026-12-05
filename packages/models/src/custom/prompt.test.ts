@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkModelFile } from './engine.ts';
+import { checkModelFile } from './check.ts';
 import { describeModelFile, EXAMPLE_MODEL, jsonFromAnswer, modelPrompt } from './prompt.ts';
 
 describe('the prompt for an AI chat', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkModelFile, type ModelCheck } from './engine.ts';
+import { checkModelFile, runModelFile, symbolOf, type ModelCheck } from './check.ts';
 import type { ModelFileInput } from './format.ts';
 
 const base = {
@@ -248,5 +248,29 @@ describe('a mistake in a model file', () => {
     expect(change((f) => (f.tests[2].params.R = 1000))).toEqual([
       'tests.2.params.R: vērtība 1000 ir ārpus robežām 1–100',
     ]);
+  });
+});
+
+it('shows Greek names with Greek letters and indices without the underscore', () => {
+  expect([symbolOf('tau'), symbolOf('omega_0'), symbolOf('U_1'), symbolOf('taupe')]).toEqual([
+    'τ',
+    'ω0',
+    'U1',
+    'taupe',
+  ]);
+});
+
+describe('a file in a lesson, checked before', () => {
+  it('gives the same result without the schema', () => {
+    const fast = runModelFile(structuredClone(rc));
+    if (!fast.ok) return expect.fail(JSON.stringify(fast.problems));
+    const full = working(rc);
+    const values = { U: 6, R: 47, C: 10 };
+    expect(fast.calculate(values)).toEqual(full.calculate(values));
+  });
+
+  it('refuses anything that is not a model file, without throwing', () => {
+    expect(runModelFile(null)).toMatchObject({ ok: false });
+    expect(runModelFile({ params: [{}], view: [], tests: [] })).toMatchObject({ ok: false });
   });
 });
