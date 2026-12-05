@@ -72,6 +72,11 @@ heron/
 
 - Katram modelim mape ar `simulate.ts` (tīra fizika + tests), `definition.ts` (parametri, robežas, teksts, `preset`, `describe()`) un `element.ts` (skats, manto `ModelElement`). Reģistrs: `registry.ts`, shēmas lauki: `schema.ts`, elementi: `elements.ts`.
 - MVP modeļi: pid-step, on-off, cylinder, sequence, resistors, rc-rl, calculator, find-error. Vēlāk: gaisa patēriņš, tranzistors, GRAFCET.
+- IT joma (plāns pilotam, autora lēmums 2026-12-05; vajag jaunu `area` "IT"):
+  - **CIDR kalkulators** (modelis): IPv4 adrese un prefikss vai maska → tīkla un apraides adrese, mezglu skaits, maska binārā formā, adreses bitu dalījums. Savs kods: tīra funkcija ar testiem.
+  - **OSI iekapsulēšana** (modelis): soli pa solim dati no lietotnes līdz fiziskajam slānim un atpakaļ, katrā slānī pievienojas vai noņemas galvene (TCP/UDP, IP, Ethernet). Savs kods: SVG, animācija kā laika funkcija.
+  - **SQL bloks** (jauns bloka veids): vaicājums sagatavotā datubāzē → rezultāta tabula vai kļūda, pēc izvēles salīdzinājums ar gaidīto rezultātu. sql.js (MIT); WASM (~1 MB) jāiekļauj eksportā.
+  - **Koda bloks** (jauns bloka veids): īsa programma → izvade, kļūdas, testu rezultāti. JavaScript; Pyodide (MPL-2.0, desmitiem MB) neiekļaujas vienā bezsaistes failā, tāpēc Python tikai pēc autora lēmuma.
 - Skats kopīgojams starp logiem: visu, ko cilvēks maina, sūta `change()`; animācija ir laika funkcija (`Date.now()`), bez ziņām kustības laikā.
 - Formulu kalkulators neizmanto `eval`: sava gramatika un vienību tabula (`calculator/`), vienību neatbilstība ir kļūda.
 - Izvēlei ar `free: true` skolēns var mainīt vērtību, ja tā nav `locked`.
