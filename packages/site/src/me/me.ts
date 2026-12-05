@@ -1,7 +1,7 @@
 import { FEEDBACK_KINDS, type FeedbackKind, type FeedbackPage } from '@heron/server/types';
 import { html, LitElement, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { loadMe, problemOf, sendFeedback, type Me } from '../api.ts';
+import { loadMe, problemOf, sendFeedback, signOut, type Me } from '../api.ts';
 import { t } from '../messages.ts';
 import './me.css';
 
@@ -14,6 +14,7 @@ export class HeronMe extends LitElement {
     text: { state: true },
     state: { state: true },
     message: { state: true },
+    menu: { state: true },
   };
 
   declare page: FeedbackPage;
@@ -23,6 +24,7 @@ export class HeronMe extends LitElement {
   declare private text: string;
   declare private state: 'writing' | 'sending' | 'sent';
   declare private message: string;
+  declare private menu: boolean;
 
   constructor() {
     super();
@@ -32,6 +34,7 @@ export class HeronMe extends LitElement {
     this.text = '';
     this.state = 'writing';
     this.message = '';
+    this.menu = false;
   }
 
   protected override createRenderRoot() {
@@ -78,26 +81,104 @@ export class HeronMe extends LitElement {
     }
   }
 
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener('pointerdown', this.outside);
+  }
+
+  /** A click anywhere else closes the menu. */
+  private readonly outside = (event: Event) => {
+    if (!this.querySelector('.account')?.contains(event.target as Node)) this.toggle(false);
+  };
+
+  private toggle(open: boolean, focus: 'first' | 'button' | null = null): void {
+    this.menu = open;
+    if (open) document.addEventListener('pointerdown', this.outside);
+    else document.removeEventListener('pointerdown', this.outside);
+    void this.updateComplete.then(() => {
+      if (focus === 'first') this.items()[0]?.focus();
+      if (focus === 'button') this.querySelector<HTMLElement>('.account > button')?.focus();
+    });
+  }
+
+  private items(): HTMLElement[] {
+    return [...this.querySelectorAll<HTMLElement>('.account-menu :is(a, button)')];
+  }
+
+  /** Arrows move in the open menu, Escape closes it and returns to the button. */
+  private readonly keys = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && this.menu) {
+      event.preventDefault();
+      this.toggle(false, 'button');
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (!this.menu) {
+      this.toggle(true, 'first');
+      return;
+    }
+    const items = this.items();
+    const now = items.indexOf(document.activeElement as HTMLElement);
+    const down = event.key === 'ArrowDown';
+    const next = now < 0 ? (down ? 0 : -1) : (now + (down ? 1 : -1)) % items.length;
+    items.at(next)?.focus();
+  };
+
   protected override render() {
     const { me, page } = this;
     if (!me) return nothing;
     return html`<nav class="me" aria-label=${t('me.label')}>
         <button type="button" @click=${() => this.open()}>${t('me.feedback')}</button>
-        ${
-          me.unread > 0 && page !== 'feedback'
-            ? html`<a class="unread" href="feedback.html"
-                >${t('me.unread', { count: me.unread })}</a
-              >`
-            : page === 'start' || page === 'account'
-              ? html`<a href="feedback.html">${t(me.admin ? 'me.listAdmin' : 'me.list')}</a>`
-              : nothing
-        }
-        ${page === 'account' ? nothing : html`<a href="account.html">${me.name}</a>`}
+        <div class="account" @keydown=${this.keys}>
+          <button
+            type="button"
+            aria-expanded=${this.menu ? 'true' : 'false'}
+            @click=${() => this.toggle(!this.menu)}
+          >
+            ${me.name}
+            ${
+              me.unread > 0
+                ? html`<span class="count"
+                    ><span aria-hidden="true">${me.unread}</span
+                    ><span class="sr-only">${t('me.unread', { count: me.unread })}</span></span
+                  >`
+                : nothing
+            }
+          </button>
+          ${this.menu ? this.renderMenu(me, page) : nothing}
+        </div>
       </nav>
       <dialog class="feedback-dialog" aria-label=${t('feedback.new')}>
         <h2>${t('feedback.new')}</h2>
         ${this.state === 'sent' ? this.renderThanks() : this.renderForm()}
       </dialog>`;
+  }
+
+  private renderMenu(me: Me, page: FeedbackPage) {
+    const link = (href: string, here: boolean, text: unknown) =>
+      html`<li>
+        <a href=${href} aria-current=${here ? 'page' : 'false'}>${text}</a>
+      </li>`;
+    return html`<ul class="account-menu">
+      ${link('account.html', page === 'account', t('me.account'))}
+      ${link(
+        'feedback.html',
+        page === 'feedback',
+        html`${t(me.admin ? 'me.listAdmin' : 'me.list')}
+        ${
+          me.unread > 0
+            ? html`<span class="count">${t('me.new', { count: me.unread })}</span>`
+            : nothing
+        }`,
+      )}
+      ${me.admin ? link('brand.html', page === 'brand', t('me.brand')) : nothing}
+      <li class="leave">
+        <button type="button" @click=${() => void signOut().catch(() => {})}>
+          ${t('account.leave')}
+        </button>
+      </li>
+    </ul>`;
   }
 
   private renderThanks() {

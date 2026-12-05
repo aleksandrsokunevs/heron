@@ -45,21 +45,18 @@ export class HeronStart extends LitElement {
   static override properties = {
     drafts: { state: true },
     old: { state: true },
-    admin: { state: true },
     errors: { state: true },
   };
 
   /** Null until the server has answered. */
   declare private drafts: Draft[] | null;
   declare private old: OldDraft[];
-  declare private admin: boolean;
   declare private errors: string[];
 
   constructor() {
     super();
     this.drafts = null;
     this.old = oldDrafts();
-    this.admin = false;
     this.errors = [];
   }
 
@@ -80,8 +77,7 @@ export class HeronStart extends LitElement {
 
   private readonly refresh = (): void => {
     void this.attempt(async () => {
-      const { id, admin } = await loadMe();
-      this.admin = admin;
+      const { id } = await loadMe();
       await saveForgotten(id);
       this.drafts = await listDrafts();
     });
@@ -185,9 +181,6 @@ export class HeronStart extends LitElement {
           </label>
           <a class="button" href="library.html">${t('start.library')}</a>
           <a class="button" href="models.html">${t('start.models')}</a>
-          ${
-            this.admin ? html`<a class="button" href="brand.html">${t('start.brand')}</a>` : nothing
-          }
         </div>
         <div role="alert">
           ${

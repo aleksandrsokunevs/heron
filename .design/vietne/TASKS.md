@@ -20,7 +20,7 @@ UI teksts tiek pievienots caur `messages.ts`. Jaunu atkarību nav: izvēlnes un 
   - Vispirms tikai `models.html`, lai apstiprinātu izskatu.
   - Gatavs, kad Modeļu lapa ir ar jauno joslu un galvu, `.top` ar "‹ Sākumlapa" tur vairs nav, un bāzes un zīmola režīmā kontrasts ir ≥ 4.5:1.
   - _Jauna komponente; izmanto `<heron-me>`, logo, base.css mainīgos._
-- [ ] **Konta izvēlne**:
+- [x] **Konta izvēlne**:
   - `<heron-me>` kļūst par konta pogu (vārds + neizlasīto skaits) ar izvēlni: Konts, Atsauksmes (admin: "Saņemtās atsauksmes"), Skolas zīmols (admin), Iziet (`signOut`).
   - "Ieteikt uzlabojumu" un dialogs paliek.
   - Tastatūra: Enter/Space atver, bultas pārvietojas, Esc aizver, fokuss atgriežas.

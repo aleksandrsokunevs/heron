@@ -38,7 +38,6 @@ export const t = createTranslator({
   'start.downloadFailed': 'Failu neizdevās lejupielādēt. Pārlādē lapu un mēģini vēlreiz.',
   'start.library': 'Avotu glabātuve',
   'start.models': 'Modeļu bāze',
-  'start.brand': 'Skolas zīmols',
 
   'brand.heading': 'Skolas zīmols',
   'brand.intro':
@@ -207,7 +206,10 @@ export const t = createTranslator({
   'login.failed': 'Pieteikties neizdevās. Mēģini vēlreiz pēc brīža.',
 
   'me.label': 'Konts un atsauksmes',
-  'me.feedback': 'Atsauksme',
+  'me.feedback': 'Ieteikt uzlabojumu',
+  'me.account': 'Konts',
+  'me.brand': 'Skolas zīmols',
+  'me.new': '{count} jaunas',
   'me.list': 'Manas atsauksmes',
   'me.listAdmin': 'Saņemtās atsauksmes',
   'me.unread': 'Atsauksmes: {count} jaunas',
