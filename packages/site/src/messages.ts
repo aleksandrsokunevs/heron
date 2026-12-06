@@ -54,7 +54,7 @@ export const t = createTranslator({
     'Tēma un piezīmes tiks nosūtītas Google Gemini. Neraksti skolēnu vārdus vai citus personas datus.',
   'ai.generate': 'Izveidot ar {provider}',
   'ai.left': 'Šodien atlikuši {left} no {limit}',
-  'ai.working': 'AI raksta nodarbību. Parasti tas aizņem līdz minūtei.',
+  'ai.working': 'AI raksta nodarbību. Tas var aizņemt dažas minūtes.',
   'ai.cancel': 'Atcelt',
   'ai.noKey': 'Šajā serverī AI nav pieslēgts. Nokopē uzdevumu un ielīmē to jebkurā AI tērzēšanā.',
   'ai.notAccepted': 'Heron AI atbildi nepieņēma:',

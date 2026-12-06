@@ -152,6 +152,68 @@ describe('AiDrafts', () => {
   });
 });
 
+describe('AiDrafts jobs', () => {
+  it('makes a draft in the background for its owner only', async () => {
+    const db = openDatabase(join(folder, 'data'));
+    const accounts = new Accounts(db);
+    const anna = accounts.enter({ subject: 'anna', name: 'anna', email: '', admin: false }) as User;
+    const juris = accounts.enter({
+      subject: 'juris',
+      name: 'juris',
+      email: '',
+      admin: false,
+    }) as User;
+    let answer = (_: string) => {};
+    const provider: AiProvider = {
+      name: 'Lēns',
+      generate: () => new Promise((resolve) => (answer = resolve)),
+    };
+    const drafter = new AiDrafts(db, provider, 5);
+    const id = drafter.start(anna, noChoice, request);
+    expect(drafter.job(anna.id, id)).toEqual({ working: true });
+    expect(() => drafter.job(juris.id, id)).toThrow('missing');
+    expect(drafter.cancel(juris.id, id)).toBe(false);
+    expect(() => drafter.start(anna, noChoice, request)).toThrow('busy');
+    answer(JSON.stringify(LESSON));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drafter.job(anna.id, id)).toHaveProperty('answer.lesson.title', 'Spiediens');
+    db.close();
+  });
+
+  it('stops a draft that is cancelled and tells about failures', async () => {
+    const db = openDatabase(join(folder, 'data'));
+    const anna = new Accounts(db).enter({
+      subject: 'anna',
+      name: 'anna',
+      email: '',
+      admin: false,
+    }) as User;
+    let stopped = false;
+    const provider: AiProvider = {
+      name: 'Lēns',
+      generate: (_, { signal } = {}) =>
+        new Promise((_resolve, reject) =>
+          signal?.addEventListener('abort', () => {
+            stopped = true;
+            reject(new AiError('unavailable'));
+          }),
+        ),
+    };
+    const drafter = new AiDrafts(db, provider, 5);
+    const id = drafter.start(anna, noChoice, request);
+    expect(drafter.cancel(anna.id, id)).toBe(true);
+    expect(stopped).toBe(true);
+    expect(() => drafter.job(anna.id, id)).toThrow('missing');
+
+    const failing = new AiDrafts(db, fakeAi(new AiError('quota')).provider, 5);
+    await new Promise((resolve) => setTimeout(resolve));
+    const next = failing.start(anna, noChoice, request);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(failing.job(anna.id, next)).toEqual({ problem: 'quota' });
+    db.close();
+  });
+});
+
 describe('/api/ai', () => {
   it('drafts a lesson and checks the request', async () => {
     const app = createApp({
@@ -169,8 +231,14 @@ describe('/api/ai', () => {
     expect((await post({ topic: '', minutes: 45 })).status).toBe(400);
     expect((await post({ topic: 'x', minutes: 5 })).status).toBe(400);
     const response = await post({ topic: 'Spiediens', details: '1. kurss', minutes: 45 });
-    expect(response.status).toBe(200);
-    expect((await response.json()) as unknown).toHaveProperty('lesson.title', 'Spiediens');
+    expect(response.status).toBe(202);
+    const { id } = (await response.json()) as { id: string };
+    let ready = await app.request(`/api/ai/lesson/${id}`);
+    while (ready.status === 202) ready = await app.request(`/api/ai/lesson/${id}`);
+    expect(ready.status).toBe(200);
+    expect((await ready.json()) as unknown).toHaveProperty('lesson.title', 'Spiediens');
+    // It is given once.
+    expect((await app.request(`/api/ai/lesson/${id}`)).status).toBe(404);
     const again = await post(request);
     expect(again.status).toBe(429);
     expect(await again.json()).toEqual({ problem: 'limit' });

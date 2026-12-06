@@ -339,11 +339,22 @@ export function createApp({ data, site, auth: authOptions, ai }: Options) {
 
   app.get('/api/ai', (c) => c.json(drafter.status(c.var.user.id)));
 
+  // A draft is made in the background: the page asks for it until it is ready.
   app.post('/api/ai/lesson', json, async (c) => {
     const request = await read(c, draftRequestSchema);
     const { user } = c.var;
-    return c.json(await drafter.lesson(user, models.choice(user.id), request, c.req.raw.signal));
+    return c.json({ id: drafter.start(user, models.choice(user.id), request) }, 202);
   });
+
+  app.get('/api/ai/lesson/:id', (c) => {
+    const state = drafter.job(c.var.user.id, c.req.param('id'));
+    if ('working' in state) return c.json({ working: true }, 202);
+    return 'answer' in state ? c.json(state.answer) : problem(state.problem);
+  });
+
+  app.delete('/api/ai/lesson/:id', (c) =>
+    done(c, drafter.cancel(c.var.user.id, c.req.param('id'))),
+  );
 
   app.all('/api/*', () => problem('missing'));
 

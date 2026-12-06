@@ -4,8 +4,8 @@ import { AiError, type AiProvider } from './provider.ts';
 
 export const GEMINI_MODEL = 'gemini-flash-latest';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
-/** A whole lesson takes a while, but a tunnel in front of the server closes after 100 s. */
-const TIME_LIMIT = 90_000;
+/** A whole lesson can take a few minutes; the server makes it in the background. */
+const TIME_LIMIT = 240_000;
 const MAX_OUTPUT = 32_768;
 
 export type GeminiOptions = {

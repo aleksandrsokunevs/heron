@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import {
   AiError,
@@ -8,7 +9,23 @@ import {
   type AiProvider,
 } from '@heron/ai';
 import { Refusal } from './database.ts';
-import type { AiStatus, DraftAnswer, DraftRequestInput, ModelChoice, User } from './types.ts';
+import type {
+  AiStatus,
+  DraftAnswer,
+  DraftRequestInput,
+  ModelChoice,
+  ServerProblem,
+  User,
+} from './types.ts';
+
+/** How long a finished draft waits for the page that asked for it. */
+const KEEP_JOB = 10 * 60_000;
+
+type Job = {
+  user: string;
+  stop: AbortController;
+  state: { working: true } | { answer: DraftAnswer } | { problem: ServerProblem };
+};
 
 /** The date in Latvia, which is when the day of a teacher begins. */
 export const today = (date = new Date()) =>
@@ -21,6 +38,7 @@ export class AiDrafts {
   private readonly limit: number;
   /** People whose draft is being made: one at a time each. */
   private readonly working = new Set<string>();
+  private readonly jobs = new Map<string, Job>();
 
   constructor(db: DatabaseSync, provider: AiProvider | null, limit: number) {
     this.db = db;
@@ -54,18 +72,74 @@ export class AiDrafts {
       .run(user, today());
   }
 
+  /** Refuses at once, or takes the place of the person for one draft and counts it. */
+  private begin(user: string): AiProvider {
+    const { provider } = this;
+    if (!provider) throw new Refusal('unavailable');
+    if (this.working.has(user)) throw new Refusal('busy');
+    if (this.used(user) >= this.limit) throw new Refusal('limit');
+    this.working.add(user);
+    this.count(user);
+    return provider;
+  }
+
+  /** A draft from start to end, in one call. */
   async lesson(
+    user: User,
+    choice: ModelChoice,
+    request: DraftRequestInput,
+    signal?: AbortSignal,
+  ): Promise<DraftAnswer> {
+    return this.make(this.begin(user.id), user, choice, request, signal);
+  }
+
+  /**
+   * Begins a draft in the background and gives its job. A whole lesson can take the AI longer
+   * than a tunnel in front of the server keeps one request open, so the page asks for it again.
+   */
+  start(user: User, choice: ModelChoice, request: DraftRequestInput): string {
+    const provider = this.begin(user.id);
+    const id = randomUUID();
+    const job: Job = { user: user.id, stop: new AbortController(), state: { working: true } };
+    this.jobs.set(id, job);
+    const finish = (state: Job['state']) => {
+      job.state = state;
+      // Nobody came for it: the page was closed.
+      setTimeout(() => this.jobs.delete(id), KEEP_JOB).unref();
+    };
+    this.make(provider, user, choice, request, job.stop.signal).then(
+      (answer) => finish({ answer }),
+      (error: unknown) => {
+        if (!(error instanceof Refusal)) console.error('AI:', error);
+        finish({ problem: error instanceof Refusal ? error.problem : 'failed' });
+      },
+    );
+    return id;
+  }
+
+  /** What has become of a job; a finished one is given only once. */
+  job(user: string, id: string): Job['state'] {
+    const job = this.jobs.get(id);
+    if (job?.user !== user) throw new Refusal('missing');
+    if (!('working' in job.state)) this.jobs.delete(id);
+    return job.state;
+  }
+
+  cancel(user: string, id: string): boolean {
+    const job = this.jobs.get(id);
+    if (job?.user !== user) return false;
+    job.stop.abort();
+    this.jobs.delete(id);
+    return true;
+  }
+
+  private async make(
+    provider: AiProvider,
     user: User,
     choice: ModelChoice,
     { topic, details, minutes }: DraftRequestInput,
     signal?: AbortSignal,
   ): Promise<DraftAnswer> {
-    const { provider } = this;
-    if (!provider) throw new Refusal('unavailable');
-    if (this.working.has(user.id)) throw new Refusal('busy');
-    if (this.used(user.id) >= this.limit) throw new Refusal('limit');
-    this.working.add(user.id);
-    this.count(user.id);
     try {
       const models = DRAFT_MODELS.filter((id) => !choice.hidden.includes(id));
       const prompt = lessonPrompt({ topic, details, minutes, models });

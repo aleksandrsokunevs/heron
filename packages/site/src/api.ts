@@ -96,8 +96,42 @@ export const removeModel = (id: string) => send('DELETE', `models/${id}`);
 export const saveModelChoice = (choice: ModelChoice) => send('PUT', 'model-choice', choice);
 
 export const loadAiStatus = () => get<AiStatus>('ai');
-/** A lesson from the AI of the server; cancelling the signal stops it. */
-export const draftLesson = async (request: DraftRequestInput, signal: AbortSignal) =>
-  (await (
+/** How often the page asks whether a draft is ready. */
+const DRAFT_POLL = 2000;
+
+const pause = (time: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, time);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(new ApiError('failed'));
+    });
+  });
+
+/**
+ * A lesson from the AI of the server; cancelling the signal stops it. The server makes it in the
+ * background, because it can take longer than a proxy keeps one request open.
+ */
+export async function draftLesson(request: DraftRequestInput, signal: AbortSignal) {
+  const { id } = (await (
     await call('ai/lesson', { method: 'POST', body: JSON.stringify(request), signal })
-  ).json()) as DraftAnswer;
+  ).json()) as { id: string };
+  signal.addEventListener(
+    'abort',
+    () => void call(`ai/lesson/${id}`, { method: 'DELETE' }).catch(() => {}),
+  );
+  let lost = 0;
+  for (;;) {
+    await pause(DRAFT_POLL, signal);
+    let response: Response;
+    try {
+      response = await call(`ai/lesson/${id}`, { signal });
+      lost = 0;
+    } catch (error) {
+      // A short break in the connection does not end the draft.
+      if (problemOf(error) === 'offline' && !signal.aborted && ++lost < 5) continue;
+      throw error;
+    }
+    if (response.status !== 202) return (await response.json()) as DraftAnswer;
+  }
+}
