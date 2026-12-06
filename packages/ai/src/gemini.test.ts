@@ -40,6 +40,27 @@ describe('gemini', () => {
     const body = JSON.parse(String(call?.init.body));
     expect(body.contents[0].parts[0].text).toBe('Sveiki');
     expect(body.generationConfig.responseMimeType).toBe('application/json');
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+  });
+
+  it('asks without a thinking level when the model does not know it', async () => {
+    const bodies: { generationConfig: { thinkingConfig?: unknown } }[] = [];
+    const send = (async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as (typeof bodies)[number];
+      bodies.push(body);
+      return body.generationConfig.thinkingConfig
+        ? new Response('{}', { status: 400 })
+        : new Response(JSON.stringify(reply('labi')));
+    }) as typeof fetch;
+    const ai = gemini({ apiKey: 'k', fetch: send });
+    expect(await ai.generate('x')).toBe('labi');
+    expect(await ai.generate('y')).toBe('labi');
+    // It remembers.
+    expect(bodies.map((body) => Boolean(body.generationConfig.thinkingConfig))).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 
   it('uses the latest Flash model by default', async () => {
@@ -56,6 +77,7 @@ describe('gemini', () => {
       problemOf(gemini({ apiKey: 'k', fetch: fake(status, body).send, retries: [] }).generate('x'));
     expect(await ask(429, {})).toBe('quota');
     expect(await ask(503, {})).toBe('unavailable');
+    // A model that does not know the thinking level is asked once more without it.
     expect(await ask(400, {})).toBe('failed');
     expect(await ask(200, { promptFeedback: { blockReason: 'SAFETY' } })).toBe('refused');
     expect(await ask(200, reply('', 'SAFETY'))).toBe('refused');

@@ -139,6 +139,7 @@ export class AiDrafts {
     { topic, details, minutes }: DraftRequestInput,
     signal?: AbortSignal,
   ): Promise<DraftAnswer> {
+    const began = Date.now();
     try {
       const models = DRAFT_MODELS.filter((id) => !choice.hidden.includes(id));
       const prompt = lessonPrompt({ topic, details, minutes, models });
@@ -158,6 +159,7 @@ export class AiDrafts {
       }
       throw error;
     } finally {
+      console.log(`AI: draft in ${Math.round((Date.now() - began) / 1000)} s`);
       this.working.delete(user.id);
     }
   }

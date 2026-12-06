@@ -18,6 +18,9 @@ const DEFAULT_MINUTES = 45;
 /** Local date, because at night UTC is still on the day before. */
 const today = () => new Date().toLocaleDateString('sv-SE');
 
+const clockText = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
 export class HeronAiDraft extends LitElement {
   static override properties = {
     status: { state: true },
@@ -25,6 +28,7 @@ export class HeronAiDraft extends LitElement {
     details: { state: true },
     minutes: { state: true },
     working: { state: true },
+    elapsed: { state: true },
     prompt: { state: true },
     answer: { state: true },
     error: { state: true },
@@ -38,6 +42,8 @@ export class HeronAiDraft extends LitElement {
   declare private details: string;
   declare private minutes: number;
   declare private working: boolean;
+  /** Seconds since the draft was asked for. */
+  declare private elapsed: number;
   /** The prompt for another AI, once the teacher has asked for it. */
   declare private prompt: string;
   declare private answer: string;
@@ -53,6 +59,7 @@ export class HeronAiDraft extends LitElement {
     this.details = '';
     this.minutes = DEFAULT_MINUTES;
     this.working = false;
+    this.elapsed = 0;
     this.prompt = '';
     this.answer = '';
     this.error = '';
@@ -107,6 +114,9 @@ export class HeronAiDraft extends LitElement {
     this.notice = '';
     this.working = true;
     this.abort = new AbortController();
+    const began = Date.now();
+    this.elapsed = 0;
+    const clock = setInterval(() => (this.elapsed = Math.floor((Date.now() - began) / 1000)), 1000);
     try {
       const result = await draftLesson(this.request, this.abort.signal);
       if ('lesson' in result) {
@@ -120,6 +130,7 @@ export class HeronAiDraft extends LitElement {
     } catch (error) {
       if (!this.abort.signal.aborted) this.error = t(`problem.${problemOf(error)}`);
     } finally {
+      clearInterval(clock);
       this.working = false;
       this.abort = null;
       this.status = await loadAiStatus().catch(() => this.status);
@@ -267,6 +278,7 @@ export class HeronAiDraft extends LitElement {
       ${
         this.working
           ? html`<p role="status" class="working">${t('ai.working')}</p>
+              <span class="elapsed" aria-hidden="true">${clockText(this.elapsed)}</span>
               <button type="button" @click=${() => this.cancel()}>${t('ai.cancel')}</button>`
           : html`<button
                 type="submit"

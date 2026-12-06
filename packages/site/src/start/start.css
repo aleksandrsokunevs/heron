@@ -220,8 +220,12 @@ dialog.new-lesson h3 {
 .ai-draft .note {
   margin: 0;
 }
-.ai-draft .left {
+.ai-draft .left,
+.ai-draft .elapsed {
   color: var(--muted);
+}
+.ai-draft .elapsed {
+  font-variant-numeric: tabular-nums;
 }
 .ai-draft .issues {
   margin: var(--space-1) 0 0;

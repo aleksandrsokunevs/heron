@@ -7,6 +7,11 @@ const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 /** A whole lesson can take a few minutes; the server makes it in the background. */
 const TIME_LIMIT = 240_000;
 const MAX_OUTPUT = 32_768;
+/**
+ * A lesson needs writing more than reasoning, and the default level of the model makes the
+ * teacher wait a minute or more longer.
+ */
+const THINKING = 'low';
 /** Pauses before asking again when the service is busy. */
 const RETRIES = [3000, 10_000];
 
@@ -44,29 +49,39 @@ export function gemini({
   timeLimit = TIME_LIMIT,
   retries = RETRIES,
 }: GeminiOptions): AiProvider {
+  // Turned off when the model does not know the setting.
+  let thinking = true;
   return {
     name: 'Google Gemini',
     async generate(prompt, { json = false, signal } = {}) {
       const timeout = AbortSignal.timeout(timeLimit);
       const stop = signal ? AbortSignal.any([signal, timeout]) : timeout;
-      const body = JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          maxOutputTokens: MAX_OUTPUT,
-          ...(json && { responseMimeType: 'application/json' }),
-        },
-      });
+      const body = () =>
+        JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            maxOutputTokens: MAX_OUTPUT,
+            ...(json && { responseMimeType: 'application/json' }),
+            ...(thinking && { thinkingConfig: { thinkingLevel: THINKING } }),
+          },
+        });
       let response: Response;
       for (let attempt = 0; ; attempt++) {
         try {
           response = await send(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body,
+            body: body(),
             signal: stop,
           });
         } catch (error) {
           throw new AiError('unavailable', String(error));
+        }
+        if (response.status === 400 && thinking) {
+          console.error(`AI: ${model} does not take a thinking level, asking without it`);
+          thinking = false;
+          attempt--;
+          continue;
         }
         // An overloaded model often answers a moment later.
         if (response.status < 500 || attempt >= retries.length) break;
