@@ -137,6 +137,9 @@ tērzēšanā. Lai Heron pats sūtītu uzdevumu Google Gemini, vajag API atslēg
 | `GEMINI_MODEL` | modelis; noklusējums `gemini-flash-latest` |
 | `HERON_AI_DAILY_LIMIT` | cik melnrakstu katrs lietotājs var izveidot dienā; noklusējums 20 |
 
+Modeli, domāšanas līmeni (noklusējums vidējs) un dienas limitu administrators var mainīt lapā **Konts**. Tad vides
+mainīgie ir tikai noklusējums, uz ko var atgriezties ar pogu **Servera noklusējumi**. Atslēgu maina tikai servera iestatījumos.
+
 Datubāzes kopija, kamēr serveris strādā (izveido `/data/heron-backup.db` un to pārbauda):
 
 ```bash

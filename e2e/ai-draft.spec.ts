@@ -70,6 +70,30 @@ test.describe('with Gemini on the server', () => {
   });
 });
 
+test.describe('AI settings', () => {
+  // eslint-disable-next-line no-empty-pattern
+  test.use({ ai: async ({}, use) => use(fakeAi()) });
+
+  test('an administrator changes them for everyone', async ({ page, site }) => {
+    await page.goto(`${site}account.html`);
+    const section = page.getByRole('region', { name: 'AI' });
+    await expect(section).toContainText('Serverim ir Gemini API atslēga');
+    await expect(section.getByRole('textbox', { name: /^Modelis/ })).toHaveValue(
+      'gemini-flash-latest',
+    );
+    await expect(section.getByLabel('Domāšanas līmenis')).toHaveValue('medium');
+    await section.getByLabel('Domāšanas līmenis').selectOption('high');
+    await section.getByLabel('Melnraksti dienā vienam lietotājam').fill('1');
+    await section.getByRole('button', { name: 'Saglabāt' }).click();
+    await expect(section.getByRole('status')).toHaveText('Saglabāts.');
+    await page.screenshot({ path: '.design/vietne/screenshots/ai-settings.png', fullPage: true });
+    await page.reload();
+    await expect(section.getByLabel('Domāšanas līmenis')).toHaveValue('high');
+    const dialog = await openDraft(page, site);
+    await expect(dialog).toContainText('Šodien atlikuši 1 no 1');
+  });
+});
+
 test.describe('when the AI cannot give a lesson', () => {
   test.use({
     // eslint-disable-next-line no-empty-pattern

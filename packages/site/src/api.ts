@@ -1,5 +1,7 @@
 import type {
   Account,
+  AiSettings,
+  AiSettingsView,
   AiStatus,
   DraftAnswer,
   DraftRequestInput,
@@ -12,7 +14,16 @@ import type {
   ServerProblem,
 } from '@heron/server/types';
 
-export type { Account, AiStatus, Feedback, Me, ModelChoice, ModelLibrary };
+export type {
+  Account,
+  AiSettings,
+  AiSettingsView,
+  AiStatus,
+  Feedback,
+  Me,
+  ModelChoice,
+  ModelLibrary,
+};
 export type { StoredModel } from '@heron/server/types';
 export type ApiProblem = ServerProblem | 'offline';
 
@@ -96,6 +107,8 @@ export const removeModel = (id: string) => send('DELETE', `models/${id}`);
 export const saveModelChoice = (choice: ModelChoice) => send('PUT', 'model-choice', choice);
 
 export const loadAiStatus = () => get<AiStatus>('ai');
+export const loadAiSettings = () => get<AiSettingsView>('ai/settings');
+export const saveAiSettings = (settings: AiSettings) => send('PUT', 'ai/settings', settings);
 /** How often the page asks whether a draft is ready. */
 const DRAFT_POLL = 2000;
 

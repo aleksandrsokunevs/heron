@@ -5,7 +5,15 @@ import { jsonFromAnswer } from '@heron/models/custom/prompt';
 import { createTranslator } from '@heron/models/i18n';
 import { validateLesson, type Lesson, type LessonIssue } from '@heron/schema';
 
-export { AiError, type AiProblem, type AiProvider } from './provider.ts';
+export {
+  AiError,
+  DEFAULT_THINKING,
+  THINKING_LEVELS,
+  type AiOptions,
+  type AiProblem,
+  type AiProvider,
+  type ThinkingLevel,
+} from './provider.ts';
 
 /** Models that an AI can set up from text alone: find-error needs a drawing, custom a model file. */
 export const DRAFT_MODELS: readonly ModelId[] = MODEL_IDS.filter(

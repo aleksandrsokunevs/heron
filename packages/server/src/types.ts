@@ -1,3 +1,4 @@
+import { THINKING_LEVELS } from '@heron/ai';
 import { z } from 'zod';
 
 // The site uses these schemas too, and its policy forbids code that is made while it runs.
@@ -189,6 +190,27 @@ export const draftRequestSchema = z.strictObject({
   minutes: z.int().min(10).max(240),
 });
 export type DraftRequestInput = z.infer<typeof draftRequestSchema>;
+
+export const aiSettingsSchema = z.strictObject({
+  /** A name of the API, such as `gemini-flash-latest`. */
+  model: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[a-z0-9][a-z0-9.-]*$/),
+  thinking: z.enum(THINKING_LEVELS),
+  /** Drafts for each person a day; 0 leaves only copying the prompt. */
+  dailyLimit: z.int().min(0).max(1000),
+});
+export type AiSettings = z.infer<typeof aiSettingsSchema>;
+
+/** What an administrator sees: the settings, and what they are without changes. */
+export type AiSettingsView = {
+  settings: AiSettings;
+  defaults: AiSettings;
+  /** Whether the server has a key; it is set only where the server runs. */
+  key: boolean;
+};
 
 export type AiStatus = {
   /** False when the server has no key: then only copying the prompt works. */

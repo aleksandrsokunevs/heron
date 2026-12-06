@@ -10,6 +10,7 @@ import {
   type Me,
 } from '../api.ts';
 import '../bar/bar.ts';
+import './ai-settings.ts';
 import { t } from '../messages.ts';
 
 const formatDate = (iso: string) =>
@@ -82,7 +83,8 @@ export class HeronAccount extends LitElement {
                         </button>`
                     : nothing
                 }
-                ${me.admin && me.signIn ? this.renderAccounts(me) : nothing}`
+                ${me.admin && me.signIn ? this.renderAccounts(me) : nothing}
+                ${me.admin ? html`<heron-ai-settings></heron-ai-settings>` : nothing}`
             : nothing
         }
       </main>`;

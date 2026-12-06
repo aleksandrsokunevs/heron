@@ -97,6 +97,8 @@ heron/
 - Gemini caur adapteri (`packages/ai`), REST ar `fetch`, bez SDK. Modelis no `GEMINI_MODEL`, noklusējums `gemini-flash-latest`.
 - API atslēga ir tikai serverī (`GEMINI_API_KEY` Portainer stack), viena visiem. Pārlūks to nekad neredz. Katram lietotājam ir dienas limits.
 - Kopēšanas un ielīmēšanas ceļš jebkuram AI paliek līdzās. Tas strādā arī bez atslēgas vai tad, kad limits ir beidzies.
+- Domāšanas līmenis pēc noklusējuma `medium` (ar modeļa noklusējumu melnraksts ilga >90 s). Modeli, domāšanas līmeni un dienas limitu administrators maina lapā Konts (`settings`, nosaukums `ai`); vides mainīgie ir noklusējums, atslēga tikai vidē.
+- Melnraksts top fonā (`POST /api/ai/lesson` → darbs, lapa jautā ik pēc 2 s), jo Cloudflare tunelis pieprasījumu pārtrauc pēc 100 s.
 - Pie AI pogas ir pastāvīgs teksts, ka teksts tiek nosūtīts Google Gemini un ka personas datus rakstīt nedrīkst.
 
 ## Heron zīmols

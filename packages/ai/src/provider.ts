@@ -20,9 +20,23 @@ export class AiError extends Error {
   }
 }
 
+/** How long the model may reason before it answers; `default` leaves it to the model. */
+export const THINKING_LEVELS = ['default', 'low', 'medium', 'high'] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+/** The author's choice (2026-12-06): the default level of Gemini took over 90 s for a lesson. */
+export const DEFAULT_THINKING: ThinkingLevel = 'medium';
+
+export type AiOptions = {
+  json?: boolean;
+  signal?: AbortSignal;
+  /** Instead of the model the provider was made with. */
+  model?: string;
+  thinking?: ThinkingLevel;
+};
+
 export type AiProvider = {
   /** Shown to the person, for example "Google Gemini". */
   readonly name: string;
   /** The text of the answer; JSON when `json` is set. */
-  generate(prompt: string, options?: { json?: boolean; signal?: AbortSignal }): Promise<string>;
+  generate(prompt: string, options?: AiOptions): Promise<string>;
 };

@@ -106,3 +106,14 @@ heron-bar + .people {
 .feedback:empty {
   display: none;
 }
+
+.ai-settings {
+  max-width: 36rem;
+}
+.ai-settings .limit input {
+  width: 8rem;
+}
+.ai-settings .buttons {
+  align-items: center;
+  margin-top: 1rem;
+}

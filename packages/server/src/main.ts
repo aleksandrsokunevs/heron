@@ -12,7 +12,9 @@ const auth = readAuth(process.env, hostname);
 
 const key = process.env['GEMINI_API_KEY'];
 const ai = {
-  provider: key ? gemini({ apiKey: key, model: process.env['GEMINI_MODEL'] || undefined }) : null,
+  provider: key ? gemini({ apiKey: key }) : null,
+  // Only defaults: an administrator can change them on the page of the account.
+  model: process.env['GEMINI_MODEL'] || undefined,
   dailyLimit: Number(process.env['HERON_AI_DAILY_LIMIT'] || 20),
 };
 

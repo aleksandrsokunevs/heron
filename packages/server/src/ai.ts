@@ -2,21 +2,28 @@ import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import {
   AiError,
+  DEFAULT_THINKING,
   DRAFT_MODELS,
   draftFromAnswer,
   lessonPrompt,
   repairPrompt,
   type AiProvider,
 } from '@heron/ai';
+import { GEMINI_MODEL } from '@heron/ai/gemini';
 import { Refusal } from './database.ts';
-import type {
-  AiStatus,
-  DraftAnswer,
-  DraftRequestInput,
-  ModelChoice,
-  ServerProblem,
-  User,
+import {
+  aiSettingsSchema,
+  type AiSettings,
+  type AiSettingsView,
+  type AiStatus,
+  type DraftAnswer,
+  type DraftRequestInput,
+  type ModelChoice,
+  type ServerProblem,
+  type User,
 } from './types.ts';
+
+const DEFAULTS: AiSettings = { model: GEMINI_MODEL, thinking: DEFAULT_THINKING, dailyLimit: 20 };
 
 /** How long a finished draft waits for the page that asked for it. */
 const KEEP_JOB = 10 * 60_000;
@@ -35,15 +42,32 @@ export const today = (date = new Date()) =>
 export class AiDrafts {
   private readonly db: DatabaseSync;
   private readonly provider: AiProvider | null;
-  private readonly limit: number;
+  /** From the settings of the server; an administrator can change them on the site. */
+  private readonly defaults: AiSettings;
   /** People whose draft is being made: one at a time each. */
   private readonly working = new Set<string>();
   private readonly jobs = new Map<string, Job>();
 
-  constructor(db: DatabaseSync, provider: AiProvider | null, limit: number) {
+  constructor(db: DatabaseSync, provider: AiProvider | null, defaults: Partial<AiSettings> = {}) {
     this.db = db;
     this.provider = provider;
-    this.limit = limit;
+    this.defaults = { ...DEFAULTS, ...defaults };
+  }
+
+  settings(): AiSettings {
+    const row = this.db.prepare("SELECT value FROM settings WHERE name = 'ai'").get();
+    const saved = aiSettingsSchema.safeParse(row && JSON.parse(row['value'] as string));
+    return saved.success ? saved.data : this.defaults;
+  }
+
+  view(): AiSettingsView {
+    return { settings: this.settings(), defaults: this.defaults, key: this.provider !== null };
+  }
+
+  saveSettings(settings: AiSettings): void {
+    this.db
+      .prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('ai', ?)")
+      .run(JSON.stringify(settings));
   }
 
   private used(user: string): number {
@@ -54,11 +78,12 @@ export class AiDrafts {
   }
 
   status(user: string): AiStatus {
+    const limit = this.settings().dailyLimit;
     return {
       available: this.provider !== null,
       provider: this.provider?.name ?? '',
-      remaining: Math.max(0, this.limit - this.used(user)),
-      limit: this.limit,
+      remaining: Math.max(0, limit - this.used(user)),
+      limit,
     };
   }
 
@@ -77,7 +102,7 @@ export class AiDrafts {
     const { provider } = this;
     if (!provider) throw new Refusal('unavailable');
     if (this.working.has(user)) throw new Refusal('busy');
-    if (this.used(user) >= this.limit) throw new Refusal('limit');
+    if (this.used(user) >= this.settings().dailyLimit) throw new Refusal('limit');
     this.working.add(user);
     this.count(user);
     return provider;
@@ -144,8 +169,9 @@ export class AiDrafts {
       const models = DRAFT_MODELS.filter((id) => !choice.hidden.includes(id));
       const prompt = lessonPrompt({ topic, details, minutes, models });
       const author = { author: user.name, today: today() };
+      const { model, thinking } = this.settings();
       const ask = (text: string) =>
-        provider.generate(text, { json: true, ...(signal && { signal }) });
+        provider.generate(text, { json: true, model, thinking, ...(signal && { signal }) });
       const answer = await ask(prompt);
       const first = draftFromAnswer(answer, author);
       if (first.ok) return { lesson: first.lesson };

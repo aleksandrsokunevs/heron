@@ -43,6 +43,19 @@ describe('gemini', () => {
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'medium' });
   });
 
+  it('takes the model and the thinking level of each request', async () => {
+    const { calls, send } = fake(200, reply('a'));
+    const ai = gemini({ apiKey: 'k', fetch: send });
+    await ai.generate('b', { model: 'gemini-cits', thinking: 'high' });
+    await ai.generate('b', { thinking: 'default' });
+    expect(calls[0]?.url).toContain('/gemini-cits:generateContent');
+    expect(JSON.parse(String(calls[0]?.init.body)).generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: 'high',
+    });
+    expect(calls[1]?.url).toContain('/gemini-flash-latest:generateContent');
+    expect(JSON.parse(String(calls[1]?.init.body)).generationConfig.thinkingConfig).toBeUndefined();
+  });
+
   it('asks without a thinking level when the model does not know it', async () => {
     const bodies: { generationConfig: { thinkingConfig?: unknown } }[] = [];
     const send = (async (_url: string, init: RequestInit) => {

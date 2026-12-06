@@ -1,14 +1,12 @@
 // Google Gemini over its REST API, without the SDK. Only the server calls it: the key never
 // reaches the browser.
-import { AiError, type AiProvider } from './provider.ts';
+import { AiError, DEFAULT_THINKING, type AiProvider } from './provider.ts';
 
 export const GEMINI_MODEL = 'gemini-flash-latest';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 /** A whole lesson can take a few minutes; the server makes it in the background. */
 const TIME_LIMIT = 240_000;
 const MAX_OUTPUT = 32_768;
-/** The author's choice (2026-12-06): the default level of the model took over 90 s. */
-const THINKING = 'medium';
 /** Pauses before asking again when the service is busy. */
 const RETRIES = [3000, 10_000];
 
@@ -46,11 +44,14 @@ export function gemini({
   timeLimit = TIME_LIMIT,
   retries = RETRIES,
 }: GeminiOptions): AiProvider {
-  // Turned off when the model does not know the setting.
-  let thinking = true;
+  /** Models that do not know a thinking level: they are asked without it. */
+  const unthinking = new Set<string>();
   return {
     name: 'Google Gemini',
-    async generate(prompt, { json = false, signal } = {}) {
+    async generate(prompt, options = {}) {
+      const { json = false, signal, thinking: level = DEFAULT_THINKING } = options;
+      const name = options.model || model;
+      const thinking = () => level !== 'default' && !unthinking.has(name);
       const timeout = AbortSignal.timeout(timeLimit);
       const stop = signal ? AbortSignal.any([signal, timeout]) : timeout;
       const body = () =>
@@ -59,13 +60,13 @@ export function gemini({
           generationConfig: {
             maxOutputTokens: MAX_OUTPUT,
             ...(json && { responseMimeType: 'application/json' }),
-            ...(thinking && { thinkingConfig: { thinkingLevel: THINKING } }),
+            ...(thinking() && { thinkingConfig: { thinkingLevel: level } }),
           },
         });
       let response: Response;
       for (let attempt = 0; ; attempt++) {
         try {
-          response = await send(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
+          response = await send(`${ENDPOINT}/${encodeURIComponent(name)}:generateContent`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: body(),
@@ -74,9 +75,9 @@ export function gemini({
         } catch (error) {
           throw new AiError('unavailable', String(error));
         }
-        if (response.status === 400 && thinking) {
-          console.error(`AI: ${model} does not take a thinking level, asking without it`);
-          thinking = false;
+        if (response.status === 400 && thinking()) {
+          console.error(`AI: ${name} does not take a thinking level, asking without it`);
+          unthinking.add(name);
           attempt--;
           continue;
         }

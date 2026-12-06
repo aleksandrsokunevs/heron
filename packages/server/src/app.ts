@@ -17,6 +17,7 @@ import { Sources } from './sources.ts';
 import {
   accountChangeSchema,
   brandSchema,
+  aiSettingsSchema,
   draftRequestSchema,
   draftId,
   draftSchema,
@@ -93,7 +94,7 @@ export type Options = {
   /** Null if there is no sign-in: then there is one person, who owns everything. */
   auth: AuthOptions | null;
   /** Without a provider only copying the prompt into another AI works. */
-  ai?: { provider: AiProvider | null; dailyLimit: number } | undefined;
+  ai?: { provider: AiProvider | null; dailyLimit: number; model?: string | undefined } | undefined;
 };
 
 /** The site with accounts, drafts, the source library, the brand of the school and feedback. */
@@ -104,7 +105,10 @@ export function createApp({ data, site, auth: authOptions, ai }: Options) {
   const drafts = new Drafts(db);
   const feedback = new FeedbackBox(db);
   const models = new Models(db);
-  const drafter = new AiDrafts(db, ai?.provider ?? null, ai?.dailyLimit ?? 0);
+  const drafter = new AiDrafts(db, ai?.provider ?? null, {
+    dailyLimit: ai?.dailyLimit ?? 0,
+    ...(ai?.model && { model: ai.model }),
+  });
   const auth = authOptions && new Auth(authOptions, accounts);
   const local = auth
     ? null
@@ -338,6 +342,17 @@ export function createApp({ data, site, auth: authOptions, ai }: Options) {
   });
 
   app.get('/api/ai', (c) => c.json(drafter.status(c.var.user.id)));
+
+  app.get('/api/ai/settings', (c) => {
+    onlyAdmin(c);
+    return c.json(drafter.view());
+  });
+
+  app.put('/api/ai/settings', json, async (c) => {
+    onlyAdmin(c);
+    drafter.saveSettings(await read(c, aiSettingsSchema));
+    return c.body(null, 204);
+  });
 
   // A draft is made in the background: the page asks for it until it is ready.
   app.post('/api/ai/lesson', json, async (c) => {

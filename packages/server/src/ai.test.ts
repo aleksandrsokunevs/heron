@@ -47,7 +47,7 @@ describe('AiDrafts', () => {
     const person = (subject: string) =>
       accounts.enter({ subject, name: subject, email: '', admin: false }) as User;
     return {
-      drafter: new AiDrafts(db, provider, limit),
+      drafter: new AiDrafts(db, provider, { dailyLimit: limit }),
       anna: person('anna'),
       juris: person('juris'),
       db,
@@ -142,6 +142,33 @@ describe('AiDrafts', () => {
     db.close();
   });
 
+  it('asks with the settings, which an administrator can change', async () => {
+    const options: unknown[] = [];
+    const provider: AiProvider = {
+      name: 'Tests',
+      generate: async (_, given) => {
+        options.push({ model: given?.model, thinking: given?.thinking });
+        return JSON.stringify(LESSON);
+      },
+    };
+    const { drafter, anna, db } = setup(provider, 3);
+    expect(drafter.view()).toEqual({
+      settings: { model: 'gemini-flash-latest', thinking: 'medium', dailyLimit: 3 },
+      defaults: { model: 'gemini-flash-latest', thinking: 'medium', dailyLimit: 3 },
+      key: true,
+    });
+    await drafter.lesson(anna, noChoice, request);
+    drafter.saveSettings({ model: 'gemini-cits', thinking: 'high', dailyLimit: 1 });
+    expect(drafter.status(anna.id)).toMatchObject({ remaining: 0, limit: 1 });
+    drafter.saveSettings({ model: 'gemini-cits', thinking: 'high', dailyLimit: 2 });
+    await drafter.lesson(anna, noChoice, request);
+    expect(options).toEqual([
+      { model: 'gemini-flash-latest', thinking: 'medium' },
+      { model: 'gemini-cits', thinking: 'high' },
+    ]);
+    db.close();
+  });
+
   it('is unavailable without a key', async () => {
     const { drafter, anna, db } = setup(null);
     expect(drafter.status(anna.id).available).toBe(false);
@@ -168,7 +195,7 @@ describe('AiDrafts jobs', () => {
       name: 'Lēns',
       generate: () => new Promise((resolve) => (answer = resolve)),
     };
-    const drafter = new AiDrafts(db, provider, 5);
+    const drafter = new AiDrafts(db, provider, { dailyLimit: 5 });
     const id = drafter.start(anna, noChoice, request);
     expect(drafter.job(anna.id, id)).toEqual({ working: true });
     expect(() => drafter.job(juris.id, id)).toThrow('missing');
@@ -199,13 +226,13 @@ describe('AiDrafts jobs', () => {
           }),
         ),
     };
-    const drafter = new AiDrafts(db, provider, 5);
+    const drafter = new AiDrafts(db, provider, { dailyLimit: 5 });
     const id = drafter.start(anna, noChoice, request);
     expect(drafter.cancel(anna.id, id)).toBe(true);
     expect(stopped).toBe(true);
     expect(() => drafter.job(anna.id, id)).toThrow('missing');
 
-    const failing = new AiDrafts(db, fakeAi(new AiError('quota')).provider, 5);
+    const failing = new AiDrafts(db, fakeAi(new AiError('quota')).provider, { dailyLimit: 5 });
     await new Promise((resolve) => setTimeout(resolve));
     const next = failing.start(anna, noChoice, request);
     await new Promise((resolve) => setTimeout(resolve));

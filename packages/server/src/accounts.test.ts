@@ -256,6 +256,18 @@ describe('what belongs to whom', () => {
     expect(await anna.get('/api/brand')).toEqual(brand);
     expect(await admin.status('PUT', '/api/brand', { name: 'x' })).toBe(400);
   });
+
+  it('lets only an administrator see and change the AI settings', async () => {
+    const anna = await signIn(ANNA);
+    const admin = await signIn(ADMIN);
+    const settings = { model: 'gemini-cits', thinking: 'low', dailyLimit: 5 };
+    expect(await anna.status('GET', '/api/ai/settings')).toBe(403);
+    expect(await anna.status('PUT', '/api/ai/settings', settings)).toBe(403);
+    expect(await admin.status('PUT', '/api/ai/settings', settings)).toBe(204);
+    expect(await admin.get('/api/ai/settings')).toMatchObject({ settings });
+    expect(await anna.get('/api/ai')).toMatchObject({ limit: 5 });
+    expect(await admin.status('PUT', '/api/ai/settings', { ...settings, model: 'a/b' })).toBe(400);
+  });
 });
 
 describe('the library of models', () => {
