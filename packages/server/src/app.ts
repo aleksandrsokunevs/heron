@@ -5,7 +5,9 @@ import { Hono, type Context } from 'hono';
 import { compress } from 'hono/compress';
 import { bodyLimit } from 'hono/body-limit';
 import type { z } from 'zod';
+import type { AiProvider } from '@heron/ai';
 import { Accounts } from './accounts.ts';
+import { AiDrafts } from './ai.ts';
 import { Auth, type AuthOptions } from './auth.ts';
 import { openDatabase, Refusal } from './database.ts';
 import { Drafts } from './drafts.ts';
@@ -15,6 +17,7 @@ import { Sources } from './sources.ts';
 import {
   accountChangeSchema,
   brandSchema,
+  draftRequestSchema,
   draftId,
   draftSchema,
   feedbackChangeSchema,
@@ -57,7 +60,16 @@ const LESSON_POLICY = "frame-ancestors 'self'";
 const FILE_POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'";
 
-const STATUS: Record<ServerProblem, 400 | 401 | 403 | 404 | 409 | 413 | 415 | 500> = {
+const STATUS: Record<
+  ServerProblem,
+  400 | 401 | 403 | 404 | 409 | 413 | 415 | 422 | 429 | 500 | 502 | 503
+> = {
+  limit: 429,
+  busy: 409,
+  quota: 503,
+  refused: 422,
+  long: 502,
+  unavailable: 503,
   type: 415,
   content: 415,
   size: 413,
@@ -80,16 +92,19 @@ export type Options = {
   site: string;
   /** Null if there is no sign-in: then there is one person, who owns everything. */
   auth: AuthOptions | null;
+  /** Without a provider only copying the prompt into another AI works. */
+  ai?: { provider: AiProvider | null; dailyLimit: number } | undefined;
 };
 
 /** The site with accounts, drafts, the source library, the brand of the school and feedback. */
-export function createApp({ data, site, auth: authOptions }: Options) {
+export function createApp({ data, site, auth: authOptions, ai }: Options) {
   const db = openDatabase(data);
   const accounts = new Accounts(db);
   const sources = new Sources(db, data);
   const drafts = new Drafts(db);
   const feedback = new FeedbackBox(db);
   const models = new Models(db);
+  const drafter = new AiDrafts(db, ai?.provider ?? null, ai?.dailyLimit ?? 0);
   const auth = authOptions && new Auth(authOptions, accounts);
   const local = auth
     ? null
@@ -320,6 +335,14 @@ export function createApp({ data, site, auth: authOptions }: Options) {
   app.put('/api/model-choice', json, async (c) => {
     models.saveChoice(c.var.user.id, await read(c, modelChoiceSchema));
     return c.body(null, 204);
+  });
+
+  app.get('/api/ai', (c) => c.json(drafter.status(c.var.user.id)));
+
+  app.post('/api/ai/lesson', json, async (c) => {
+    const request = await read(c, draftRequestSchema);
+    const { user } = c.var;
+    return c.json(await drafter.lesson(user, models.choice(user.id), request, c.req.raw.signal));
   });
 
   app.all('/api/*', () => problem('missing'));

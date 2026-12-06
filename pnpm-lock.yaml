@@ -225,6 +225,15 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11))
 
+  packages/ai:
+    dependencies:
+      '@heron/models':
+        specifier: workspace:*
+        version: link:../models
+      '@heron/schema':
+        specifier: workspace:*
+        version: link:../schema
+
   packages/export:
     dependencies:
       '@heron/models':
@@ -297,9 +306,15 @@ importers:
 
   packages/server:
     dependencies:
+      '@heron/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@heron/models':
         specifier: workspace:*
         version: link:../models
+      '@heron/schema':
+        specifier: workspace:*
+        version: link:../schema
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
@@ -315,6 +330,9 @@ importers:
 
   packages/site:
     dependencies:
+      '@heron/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@heron/export':
         specifier: workspace:*
         version: link:../export

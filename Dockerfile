@@ -2,6 +2,7 @@
 FROM node:26-alpine AS build
 WORKDIR /heron
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/ai/package.json packages/ai/
 COPY packages/export/package.json packages/export/
 COPY packages/models/package.json packages/models/
 COPY packages/player/package.json packages/player/
@@ -13,10 +14,11 @@ RUN npm install --global --silent "$(node -p "require('./package.json').packageM
 COPY . .
 # Node strips types only outside node_modules, so the server keeps the layout of the workspace:
 # @heron/models is a link to packages/models, as in development, and not a copy in node_modules.
+# The server also needs @heron/schema and @heron/ai, which check and draft lessons.
 RUN pnpm build \
  && mkdir -p /server/packages \
  && cp package.json pnpm-workspace.yaml pnpm-lock.yaml /server/ \
- && cp -r packages/server packages/models /server/packages/ \
+ && cp -r packages/server packages/models packages/schema packages/ai /server/packages/ \
  && cd /server \
  && rm -rf packages/*/node_modules \
  && find packages -name '*.test.ts' -delete \

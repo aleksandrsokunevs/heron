@@ -112,6 +112,14 @@ export const MIGRATIONS = [
     value TEXT NOT NULL,
     PRIMARY KEY (user_id, name)
   ) STRICT`,
+
+  // How many lesson drafts each person has asked an AI for on each day.
+  `CREATE TABLE ai_usage (
+    user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    count INTEGER NOT NULL,
+    PRIMARY KEY (user_id, day)
+  ) STRICT`,
 ];
 
 export function openDatabase(folder: string): DatabaseSync {

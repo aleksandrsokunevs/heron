@@ -91,6 +91,14 @@ heron/
 - "Pieprasīt modeli": atsauksme ar veidu `model`, ja failā modeli nevar aprakstīt un vajag jaunu iebūvētu komponenti.
 - Katrs skolotājs izvēlas, kurus iebūvētos un bāzes modeļus redaktors piedāvā (`user_settings`, nosaukums `models`).
 
+## AI (autora lēmumi 2026-12-06)
+
+- Pirmā AI funkcija: **nodarbības melnraksts**. Skolotājs ieraksta tēmu, mērķus un ilgumu, AI atbild ar nodarbības JSON, un Heron to pārbauda ar shēmu (modeļu konfigurācijas ar `describe()` tekstu). Pēc tam melnraksts atveras redaktorā.
+- Gemini caur adapteri (`packages/ai`), REST ar `fetch`, bez SDK. Modelis no `GEMINI_MODEL`, noklusējums `gemini-flash-latest`.
+- API atslēga ir tikai serverī (`GEMINI_API_KEY` Portainer stack), viena visiem. Pārlūks to nekad neredz. Katram lietotājam ir dienas limits.
+- Kopēšanas un ielīmēšanas ceļš jebkuram AI paliek līdzās. Tas strādā arī bez atslēgas vai tad, kad limits ir beidzies.
+- Pie AI pogas ir pastāvīgs teksts, ka teksts tiek nosūtīts Google Gemini un ka personas datus rakstīt nedrīkst.
+
 ## Heron zīmols
 
 Papīrs, grafīts un bronza, IBM Plex, eolipila logo (`packages/player/src/logo`, nekrāsot un nestiept). Krāsas ir mainīgajos

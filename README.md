@@ -128,6 +128,15 @@ Melnraksti un avoti ir redzami tikai to īpašniekam, arī administratoram ne. A
 bet nemaina. Atsauksmes par Heron sūta ar pogu **Atsauksme**, un administrators uz tām atbild. Kas pieder kontam, to
 glabā arī datubāzes kopijas, tāpēc izdzēsta konta dati pazūd tikai tad, kad beidzas kopiju glabāšanas laiks.
 
+Nodarbības melnrakstu ar AI var izveidot bez iestatījumiem: Heron sagatavo uzdevumu, ko skolotājs ielīmē jebkurā AI
+tērzēšanā. Lai Heron pats sūtītu uzdevumu Google Gemini, vajag API atslēgu. Tā paliek serverī, un pārlūks to neredz.
+
+| Mainīgais | Vērtība |
+|---|---|
+| `GEMINI_API_KEY` | Gemini API atslēga ([Google AI Studio](https://aistudio.google.com/apikey)) |
+| `GEMINI_MODEL` | modelis; noklusējums `gemini-flash-latest` |
+| `HERON_AI_DAILY_LIMIT` | cik melnrakstu katrs lietotājs var izveidot dienā; noklusējums 20 |
+
 Datubāzes kopija, kamēr serveris strādā (izveido `/data/heron-backup.db` un to pārbauda):
 
 ```bash

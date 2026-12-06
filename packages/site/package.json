@@ -5,6 +5,7 @@
   "license": "EUPL-1.2",
   "type": "module",
   "dependencies": {
+    "@heron/ai": "workspace:*",
     "@heron/export": "workspace:*",
     "@heron/models": "workspace:*",
     "@heron/player": "workspace:*",

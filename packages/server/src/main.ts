@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { gemini } from '@heron/ai/gemini';
 import { readAuth } from './auth.ts';
 import { listen } from './listen.ts';
 
@@ -9,15 +10,22 @@ const hostname = process.env['HOST'] ?? '127.0.0.1';
 
 const auth = readAuth(process.env, hostname);
 
+const key = process.env['GEMINI_API_KEY'];
+const ai = {
+  provider: key ? gemini({ apiKey: key, model: process.env['GEMINI_MODEL'] || undefined }) : null,
+  dailyLimit: Number(process.env['HERON_AI_DAILY_LIMIT'] || 20),
+};
+
 const { port, stop } = await listen({
   data,
   site,
   auth,
+  ai,
   hostname,
   port: Number(process.env['PORT'] ?? 8080),
 });
 console.log(
-  `Heron: http://${hostname}:${port}, data in ${data}, ${auth ? `sign-in at ${auth.issuer}` : 'without sign-in'}`,
+  `Heron: http://${hostname}:${port}, data in ${data}, ${auth ? `sign-in at ${auth.issuer}` : 'without sign-in'}, ${ai.provider ? 'with' : 'without'} Gemini`,
 );
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

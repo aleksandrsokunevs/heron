@@ -187,3 +187,65 @@ dialog.new-lesson h3 {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Melnraksts ar AI */
+.new-lesson .blank + .blank {
+  padding-top: var(--space-4);
+}
+.ai-draft .intro,
+.ai-draft .other > p {
+  margin: 0 0 var(--space-4);
+  max-width: 44em;
+  color: var(--muted);
+}
+.ai-draft form .field {
+  margin-bottom: var(--space-4);
+}
+.ai-draft .minutes input {
+  width: 8rem;
+}
+.ai-draft .privacy {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--accent);
+  max-width: 44em;
+}
+.ai-draft .generate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.ai-draft .generate p,
+.ai-draft .note {
+  margin: 0;
+}
+.ai-draft .left {
+  color: var(--muted);
+}
+.ai-draft .issues {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+.ai-draft .other {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.ai-draft .other summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ai-draft .other[open] summary {
+  margin-bottom: var(--space-3);
+}
+.ai-draft .copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ai-draft .other .field {
+  margin-bottom: var(--space-3);
+}

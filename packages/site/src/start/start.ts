@@ -19,6 +19,8 @@ import '../bar/bar.ts';
 import { t } from '../messages.ts';
 import { LESSONS } from '../lessons.ts';
 import { plain } from '../plain.ts';
+import type { HeronAiDraft } from './ai-draft.ts';
+import './ai-draft.ts';
 import { renderSample } from './sample.ts';
 
 const SHOWN_ISSUES = 5;
@@ -221,7 +223,10 @@ export class HeronStart extends LitElement {
           }
         </main>
       </div>
-      ${this.renderChoice()}`;
+      ${this.renderChoice()}
+      <heron-ai-draft
+        @lesson=${(event: CustomEvent<Lesson>) => void this.edit(event.detail)}
+      ></heron-ai-draft>`;
   }
 
   private get sampleActions() {
@@ -269,6 +274,19 @@ export class HeronStart extends LitElement {
           ${t('start.blank')}
         </button>
         <p>${t('start.blankText')}</p>
+      </div>
+      <div class="blank">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          @click=${() => {
+            close();
+            void this.querySelector<HeronAiDraft>('heron-ai-draft')?.open();
+          }}
+        >
+          ${t('start.ai')}
+        </button>
+        <p>${t('start.aiText')}</p>
       </div>
       <section aria-labelledby="samples">
         <h3 id="samples">${t('start.lessons')}</h3>

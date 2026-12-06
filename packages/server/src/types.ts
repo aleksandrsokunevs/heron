@@ -182,7 +182,37 @@ export type StoredModel = {
 };
 export type ModelLibrary = { models: StoredModel[]; choice: ModelChoice };
 
+/** What a teacher asks for; the limits are those of `DRAFT_LIMITS` in @heron/ai. */
+export const draftRequestSchema = z.strictObject({
+  topic: z.string().trim().min(1).max(300),
+  details: z.string().trim().max(2000).optional(),
+  minutes: z.int().min(10).max(240),
+});
+export type DraftRequestInput = z.infer<typeof draftRequestSchema>;
+
+export type AiStatus = {
+  /** False when the server has no key: then only copying the prompt works. */
+  available: boolean;
+  provider: string;
+  /** Drafts left for today. */
+  remaining: number;
+  limit: number;
+};
+
+/** A lesson, or what was still wrong with the answer after the AI had tried to correct it. */
+export type DraftAnswer =
+  { lesson: unknown } | { issues: { path: string; message: string }[]; answer: string };
+
 export type ServerProblem =
+  /** The daily limit of AI drafts is used up. */
+  | 'limit'
+  /** A draft for this person is being made already. */
+  | 'busy'
+  /** Problems of the AI service, as `AiProblem` names them. */
+  | 'quota'
+  | 'refused'
+  | 'long'
+  | 'unavailable'
   | 'type'
   | 'size'
   | 'empty'

@@ -1,5 +1,8 @@
 import type {
   Account,
+  AiStatus,
+  DraftAnswer,
+  DraftRequestInput,
   Feedback,
   FeedbackStatus,
   Me,
@@ -9,7 +12,7 @@ import type {
   ServerProblem,
 } from '@heron/server/types';
 
-export type { Account, Feedback, Me, ModelChoice, ModelLibrary };
+export type { Account, AiStatus, Feedback, Me, ModelChoice, ModelLibrary };
 export type { StoredModel } from '@heron/server/types';
 export type ApiProblem = ServerProblem | 'offline';
 
@@ -91,3 +94,10 @@ export const shareModel = (id: string, shared: boolean) =>
   send('PATCH', `models/${id}`, { shared });
 export const removeModel = (id: string) => send('DELETE', `models/${id}`);
 export const saveModelChoice = (choice: ModelChoice) => send('PUT', 'model-choice', choice);
+
+export const loadAiStatus = () => get<AiStatus>('ai');
+/** A lesson from the AI of the server; cancelling the signal stops it. */
+export const draftLesson = async (request: DraftRequestInput, signal: AbortSignal) =>
+  (await (
+    await call('ai/lesson', { method: 'POST', body: JSON.stringify(request), signal })
+  ).json()) as DraftAnswer;
