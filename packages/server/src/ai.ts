@@ -117,11 +117,10 @@ export class AiDrafts {
     return id;
   }
 
-  /** What has become of a job; a finished one is given only once. */
+  /** What has become of a job. A finished one stays a while, in case its answer got lost. */
   job(user: string, id: string): Job['state'] {
     const job = this.jobs.get(id);
     if (job?.user !== user) throw new Refusal('missing');
-    if (!('working' in job.state)) this.jobs.delete(id);
     return job.state;
   }
 

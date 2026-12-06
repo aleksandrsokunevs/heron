@@ -53,7 +53,7 @@ describe('gemini', () => {
 
   it('names each problem', async () => {
     const ask = (status: number, body: unknown) =>
-      problemOf(gemini({ apiKey: 'k', fetch: fake(status, body).send }).generate('x'));
+      problemOf(gemini({ apiKey: 'k', fetch: fake(status, body).send, retries: [] }).generate('x'));
     expect(await ask(429, {})).toBe('quota');
     expect(await ask(503, {})).toBe('unavailable');
     expect(await ask(400, {})).toBe('failed');
@@ -61,6 +61,21 @@ describe('gemini', () => {
     expect(await ask(200, reply('', 'SAFETY'))).toBe('refused');
     expect(await ask(200, reply('{"tit', 'MAX_TOKENS'))).toBe('long');
     expect(await ask(200, {})).toBe('failed');
+  });
+
+  it('tries again when the model is overloaded', async () => {
+    const statuses = [503, 500, 200];
+    let calls = 0;
+    const send = (async () => {
+      const status = statuses[calls++] ?? 200;
+      return new Response(JSON.stringify(status === 200 ? reply('labi') : {}), { status });
+    }) as typeof fetch;
+    expect(await gemini({ apiKey: 'k', fetch: send, retries: [1, 1] }).generate('x')).toBe('labi');
+    expect(calls).toBe(3);
+    calls = 0;
+    const once = gemini({ apiKey: 'k', fetch: send, retries: [1] });
+    expect(await problemOf(once.generate('x'))).toBe('unavailable');
+    expect(calls).toBe(2);
   });
 
   it('gives up when the service does not answer in time', async () => {

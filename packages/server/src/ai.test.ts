@@ -236,8 +236,10 @@ describe('/api/ai', () => {
     let ready = await app.request(`/api/ai/lesson/${id}`);
     while (ready.status === 202) ready = await app.request(`/api/ai/lesson/${id}`);
     expect(ready.status).toBe(200);
-    expect((await ready.json()) as unknown).toHaveProperty('lesson.title', 'Spiediens');
-    // It is given once.
+    expect((await ready.json()) as unknown).toHaveProperty('answer.lesson.title', 'Spiediens');
+    // Asking again gives the same, in case the answer got lost on the way.
+    expect((await app.request(`/api/ai/lesson/${id}`)).status).toBe(200);
+    expect((await app.request(`/api/ai/lesson/${id}`, { method: 'DELETE' })).status).toBe(204);
     expect((await app.request(`/api/ai/lesson/${id}`)).status).toBe(404);
     const again = await post(request);
     expect(again.status).toBe(429);

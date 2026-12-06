@@ -348,8 +348,8 @@ export function createApp({ data, site, auth: authOptions, ai }: Options) {
 
   app.get('/api/ai/lesson/:id', (c) => {
     const state = drafter.job(c.var.user.id, c.req.param('id'));
-    if ('working' in state) return c.json({ working: true }, 202);
-    return 'answer' in state ? c.json(state.answer) : problem(state.problem);
+    // A failed draft is still an answer of this request: a proxy may replace the page of an error.
+    return c.json(state, 'working' in state ? 202 : 200);
   });
 
   app.delete('/api/ai/lesson/:id', (c) =>

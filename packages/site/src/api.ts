@@ -132,6 +132,10 @@ export async function draftLesson(request: DraftRequestInput, signal: AbortSigna
       if (problemOf(error) === 'offline' && !signal.aborted && ++lost < 5) continue;
       throw error;
     }
-    if (response.status !== 202) return (await response.json()) as DraftAnswer;
+    if (response.status === 202) continue;
+    void call(`ai/lesson/${id}`, { method: 'DELETE' }).catch(() => {});
+    const state = (await response.json()) as { answer: DraftAnswer } | { problem: ServerProblem };
+    if ('problem' in state) throw new ApiError(state.problem);
+    return state.answer;
   }
 }
