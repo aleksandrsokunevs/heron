@@ -1,4 +1,4 @@
-# Design Brief: Heron vietne (heron.okunevs.pro)
+# Design Brief: Heron vietne
 
 ## Problēma
 

@@ -6,8 +6,28 @@ un visi uzreiz redz rezultātu. Gatavu nodarbību eksportē kā **vienu HTML fai
 
 Nosaukums dots par godu Hēronam no Aleksandrijas.
 
-> Statuss: prototips ar sākumlapu un vienkāršu redaktoru. Specifikācijas: [0. posms](docs/SPEC-0-prototips.md),
-> [0.1 eksporta mērķi](docs/SPEC-0.1-eksporta-merki.md).
+> **In English.** Heron is an open-source tool for teachers of technical subjects (mechatronics, pneumatics,
+> electronics, control, IT). A lesson is built around tested interactive models, such as a PID loop, a pneumatic
+> cylinder or a subnet calculator, and is exported as one self-contained HTML file that works offline: one file for
+> students and one for presenting in class. An AI (Gemini) can write a first draft of a lesson. The interface and the
+> documentation are in Latvian; the code and its comments are in English. Licence: EUPL-1.2.
+
+> Statuss: darbojas pilotā vienā skolā. Formāts un API vēl var mainīties. Specifikācijas:
+> [0. posms](docs/SPEC-0-prototips.md), [0.1 eksporta mērķi](docs/SPEC-0.1-eksporta-merki.md),
+> [modeļa fails](docs/MODELA-FAILS.md).
+
+## Ko Heron prot
+
+- **Bloki:** teksts, formula, attēls, interaktīvs modelis, jautājumi pašpārbaudei, skolotāja piezīme, SQL vaicājums
+  sagatavotā datubāzē un īsa JavaScript programma ar gaidīto izvadi.
+- **Modeļi:** PID regulators, 2-pozīciju regulators, cilindra spēks un ātrums, pneimatikas shēmas soļi, Oma likums un
+  dalītāji, RC un RL uzlāde, formulu kalkulators, "Atrodi kļūdu shēmā", apakštīklu (CIDR) kalkulators un OSI
+  iekapsulēšana. Katra modeļa fiziku pārbauda testi ar zināmām vērtībām.
+- **Savi modeļi** bez koda: deklaratīvs fails ar parametriem, formulām un testiem ([apraksts](docs/MODELA-FAILS.md),
+  paraugi mapē `examples/models`). Tos var kopīgot ar kolēģiem.
+- **AI melnraksts:** skolotājs ieraksta tēmu un ilgumu, AI uzraksta nodarbību, un Heron to pārbauda pirms atvēršanas
+  redaktorā. AI aizpilda tikai modeļu iestatījumus, simulāciju kodu tas neraksta.
+- **Avotu glabātuve, konti ar OpenID Connect pieteikšanos, skolas zīmols un atsauksmes.**
 
 ## Kā palaist
 
@@ -15,17 +35,20 @@ Vajadzīgs [Node.js](https://nodejs.org) 24 vai jaunāks un [pnpm](https://pnpm.
 
 ```bash
 pnpm install
-pnpm dev
+pnpm build
+pnpm start
 ```
 
-Pārlūkā atver adresi, ko parāda `pnpm dev`. Sākumlapā ir gatavās nodarbības un poga jaunas nodarbības veidošanai.
-Redaktorā maina tekstu, formulas, jautājumus un modeļa vērtības, blakus uzreiz redzams rezultāts.
+Pārlūkā atver http://127.0.0.1:8080. Bez pieteikšanās iestatījumiem serveris strādā vienam cilvēkam un tikai šajā
+datorā. Izstrādei otrā logā palaid `pnpm dev`: tad izmaiņas kodā redzamas uzreiz, un dati nāk no `pnpm start`.
+
+Sākumlapā ir gatavās nodarbības un poga jaunas nodarbības veidošanai. Redaktorā maina tekstu, formulas, jautājumus un modeļa vērtības, blakus uzreiz redzams rezultāts.
 
 Tekstu un formulas redaktorā veido vizuāli: ar rīkjoslu, tabulām un formulu pogām. Poga **Markdown** vai **LaTeX** parāda
 pierakstu, ko var arī ielīmēt no citurienes. Formulu teksta vidū Markdown pierakstā liek starp dolāra zīmēm: `$K_p$`.
 
-Melnraksti glabājas tikai tajā pārlūkā, kurā tie veidoti. Tos pārnes ar avota failu (JSON): redaktorā lejupielādē,
-citā datorā atver sākumlapā. Attēli avota failā ir iekšā.
+Melnraksti glabājas serverī, kontā; kamēr serveris izmaiņas nav saņēmis, pārlūkā ir to kopija. Nodarbību pārnes ar
+avota failu (JSON): redaktorā lejupielādē, citā Heron atver sākumlapā. Attēli avota failā ir iekšā.
 
 ### Titulslaids un izkārtojums
 
@@ -143,7 +166,7 @@ mainīgie ir tikai noklusējums, uz ko var atgriezties ar pogu **Servera noklus�
 Datubāzes kopija, kamēr serveris strādā (izveido `/data/heron-backup.db` un to pārbauda):
 
 ```bash
-docker exec heron node server/src/backup.ts
+docker exec heron node packages/server/src/backup.ts
 ```
 
 Bez Docker: `pnpm build`, tad `pnpm start`. Dati tad ir mapē `data`.
@@ -152,7 +175,7 @@ Bez Docker: `pnpm build`, tad `pnpm start`. Dati tad ir mapē `data`.
 
 | Komanda | Ko dara |
 |---|---|
-| `pnpm dev` | sākumlapa un redaktors pārlūkā, izmaiņas redzamas uzreiz; glabātuvei otrā logā palaid `pnpm start` |
+| `pnpm dev` | vietne ar izmaiņām uzreiz; dati nāk no `pnpm start`, kam jāstrādā otrā logā |
 | `pnpm start` | serveris ar uzbūvēto vietni un glabātuvi, http://127.0.0.1:8080 |
 | `pnpm build` | tipu pārbaude, atskaņotāji un vietne (`packages/site/dist`) |
 | `pnpm test` | vienību, fizikas un komponentu testi |
@@ -168,10 +191,16 @@ Bez Docker: `pnpm build`, tad `pnpm start`. Dati tad ir mapē `data`.
 | `packages/schema` | nodarbības formāts (Zod shēma, JSON Schema) |
 | `packages/models` | interaktīvie modeļi un to fizikas kodols |
 | `packages/player` | divi atskaņotāji: mācību un prezentācijas |
+| `packages/ai` | AI adapteris (Gemini) un nodarbības melnraksta uzdevums |
 | `packages/export` | komandrinda: nodarbības JSON → HTML faili |
 | `packages/server` | vietnes serveris: pieteikšanās, konti, melnraksti, avoti, atsauksmes (Hono, SQLite) |
 | `packages/site` | sākumlapa, redaktors, glabātuve, skolas zīmols, konts, atsauksmes |
 | `examples` | paraugnodarbības |
+
+## Līdzdalība
+
+Kļūdas un ieteikumus raksti GitHub *Issues*. Kā palaist testus un ko ievērot kodā: [CONTRIBUTING.md](CONTRIBUTING.md).
+Par drošības problēmām raksti privāti, kā aprakstīts [SECURITY.md](SECURITY.md).
 
 ## Licence
 

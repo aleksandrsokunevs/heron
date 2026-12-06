@@ -5,7 +5,6 @@ Heron ir open-source rīks interaktīvu mācību materiālu veidošanai tehniska
 ko var rādīt klasē kā prezentāciju un dot skolēniem patstāvīgam darbam. Kodols ir
 **interaktīvi modeļi**: skolotājs maina parametru (piem., PID Kp) un visi uzreiz redz rezultātu.
 
-Pilna koncepcija: https://claude.ai/artifact/PYRNeV5vP2RHgXAzrKCwT7
 Iedvesma: LBTU kursa materiāls START.html (viens bezsaistes HTML fails ar uzdevumiem,
 teoriju, pašpārbaudēm un veidlapām).
 
@@ -18,7 +17,7 @@ teoriju, pašpārbaudēm un veidlapām).
 | Satura licence | CC BY-SA 4.0 pēc noklusējuma, maināma katram materiālam |
 | Pieeja | Izmantot gatavo atvērtā koda komponentu, kur vien iespējams; savs kods tikai tur, kur risinājuma nav |
 | AI API | Gemini (caur adapteri, lai vēlāk var pievienot citus) |
-| Izvietošana | Docker Compose uz autora mājas servera (Ubuntu, Portainer, Cloudflare Tunnel, Pocket ID OIDC) |
+| Izvietošana | Viens Docker konteiners aiz OIDC pieteikšanās (autora serverī: Portainer, Cloudflare Tunnel, Pocket ID) |
 
 ## Pamatprincipi
 
@@ -39,12 +38,13 @@ teoriju, pašpārbaudēm un veidlapām).
 ## Tehnoloģijas
 
 - TypeScript (strict), pnpm workspaces monorepo, Vite
-- Modeļi: Web Components ar Lit; grafiki uPlot vai tīrs SVG
+- Modeļi: Web Components ar Lit; grafiki tīrā SVG
 - Shēma: Zod → TS tipi + JSON Schema
-- Testi: Vitest (unit + modeļu fizika), Playwright (eksportētā faila pārbaude)
-- Vēlāk: Tiptap redaktors, Reveal.js prezentācijām, Hono + SQLite serveris, Gemini adapteris
+- Redaktors: Tiptap (teksts), MathLive (formulas); SQL bloks: sql.js
+- Serveris: Hono + node:sqlite; AI: Gemini caur adapteri (`packages/ai`)
+- Testi: Vitest (unit + modeļu fizika), Playwright (eksportētie faili un vietne, Chromium un Firefox)
 
-## Repozitorija struktūra (mērķis)
+## Repozitorija struktūra
 
 ```
 heron/
@@ -52,9 +52,10 @@ heron/
     schema/      # Zod shēma nodarbībai, blokiem, metadatiem
     models/      # Lit Web Components: <heron-pid-step> u.c. + fizikas kodols (tīras funkcijas)
     player/      # atskaņotājs: apmācības un prezentācijas režīms, progress localStorage
+    ai/          # AI adapteris (Gemini) un nodarbības melnraksta uzdevums
     export/      # CLI: lesson.json -> mācību fails un prezentācija (SPEC 0.1)
     server/      # Hono + node:sqlite: vietne, pieteikšanās (OIDC), konti, melnraksti, avoti, zīmols, atsauksmes (/data: heron.db, files/)
-    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, modeļu bāze, skolas zīmols, konts, atsauksmes (heron.okunevs.pro)
+    site/        # sākumlapa, redaktors (Tiptap, MathLive), avotu glabātuve, modeļu bāze, skolas zīmols, konts, atsauksmes
   examples/      # paraugnodarbības JSON: pid-ievads, pneimatikas-pamati, rc-kedes (skaitļus pārbauda testi); models/ ar modeļu failiem
   docs/          # specifikācijas pa posmiem
 ```
