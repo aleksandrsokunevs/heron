@@ -7,11 +7,8 @@ const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 /** A whole lesson can take a few minutes; the server makes it in the background. */
 const TIME_LIMIT = 240_000;
 const MAX_OUTPUT = 32_768;
-/**
- * A lesson needs writing more than reasoning, and the default level of the model makes the
- * teacher wait a minute or more longer.
- */
-const THINKING = 'low';
+/** The author's choice (2026-12-06): the default level of the model took over 90 s. */
+const THINKING = 'medium';
 /** Pauses before asking again when the service is busy. */
 const RETRIES = [3000, 10_000];
 

@@ -40,7 +40,7 @@ describe('gemini', () => {
     const body = JSON.parse(String(call?.init.body));
     expect(body.contents[0].parts[0].text).toBe('Sveiki');
     expect(body.generationConfig.responseMimeType).toBe('application/json');
-    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'medium' });
   });
 
   it('asks without a thinking level when the model does not know it', async () => {
