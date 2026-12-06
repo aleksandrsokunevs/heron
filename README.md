@@ -6,6 +6,8 @@ un visi uzreiz redz rezultātu. Gatavu nodarbību eksportē kā **vienu HTML fai
 
 Nosaukums dots par godu Hēronam no Aleksandrijas.
 
+![Prezentācijas slaids ar PID modeli](docs/screenshots/prezentacija-pid.png)
+
 > **In English.** Heron is an open-source tool for teachers of technical subjects (mechatronics, pneumatics,
 > electronics, control, IT). A lesson is built around tested interactive models, such as a PID loop, a pneumatic
 > cylinder or a subnet calculator, and is exported as one self-contained HTML file that works offline: one file for
@@ -41,6 +43,8 @@ pnpm start
 
 Pārlūkā atver http://127.0.0.1:8080. Bez pieteikšanās iestatījumiem serveris strādā vienam cilvēkam un tikai šajā
 datorā. Izstrādei otrā logā palaid `pnpm dev`: tad izmaiņas kodā redzamas uzreiz, un dati nāk no `pnpm start`.
+
+![Redaktors: lapas, bloki un priekšskatījums](docs/screenshots/redaktors.png)
 
 Sākumlapā ir gatavās nodarbības un poga jaunas nodarbības veidošanai. Redaktorā maina tekstu, formulas, jautājumus un modeļa vērtības, blakus uzreiz redzams rezultāts.
 
